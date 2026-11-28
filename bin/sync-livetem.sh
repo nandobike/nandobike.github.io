@@ -1,21 +1,22 @@
 #!/usr/bin/env bash
-# Copy the Live HRTEM page from its source repo (fresnel-vis) into assets/livetem/.
-# fresnel-vis/livetem is the only place to edit it; this folder is a published copy.
+# Copy the Live HRTEM app from its source repo (live-tem, github.com/nandobike/live-tem) into assets/livetem/.
+# live-tem/app is the only place to edit it; this folder is a published copy.
+# Normally run by live-tem's bin/release.sh, which tags the version first.
 #
-#   bin/sync-livetem.sh [path/to/fresnel-vis]     (default: ../fresnel-vis)
+#   bin/sync-livetem.sh [path/to/live-tem]     (default: ../live-tem)
 #
 # Refuses to copy uncommitted changes, so every published copy maps to a commit,
 # recorded in assets/livetem/SOURCE.
 set -euo pipefail
 
 SITE="$(cd "$(dirname "$0")/.." && pwd)"
-SRC_REPO="$(cd "${1:-$SITE/../fresnel-vis}" && pwd)"
-SRC="$SRC_REPO/livetem"
+SRC_REPO="$(cd "${1:-$SITE/../live-tem}" && pwd)"
+SRC="$SRC_REPO/app"
 DST="$SITE/assets/livetem"
 
-[ -f "$SRC/index.html" ] || { echo "No livetem/index.html in $SRC_REPO" >&2; exit 1; }
-if [ -n "$(git -C "$SRC_REPO" status --porcelain -- livetem)" ]; then
-  echo "fresnel-vis/livetem has uncommitted changes; commit them first." >&2
+[ -f "$SRC/index.html" ] || { echo "No app/index.html in $SRC_REPO" >&2; exit 1; }
+if [ -n "$(git -C "$SRC_REPO" status --porcelain -- app)" ]; then
+  echo "live-tem/app has uncommitted changes; commit them first." >&2
   exit 1
 fi
 
@@ -25,6 +26,6 @@ cp -r "$SRC/index.html" "$SRC/structures.json" "$SRC/LICENSE.txt" "$SRC/atoms" "
 
 commit="$(git -C "$SRC_REPO" rev-parse --short HEAD)"
 version="$(grep -oE 'const VERSION = "[^"]+"' "$SRC/index.html" | cut -d'"' -f2)"
-printf 'Copied from fresnel-vis/livetem, v%s, commit %s. Edit it there, then run bin/sync-livetem.sh.\n' \
+printf 'Copied from live-tem/app, v%s, commit %s. Edit it there and release with its bin/release.sh.\n' \
   "$version" "$commit" > "$DST/SOURCE"
-echo "assets/livetem <- fresnel-vis@$commit (v$version)"
+echo "assets/livetem <- live-tem@$commit (v$version)"
