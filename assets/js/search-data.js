@@ -1752,9 +1752,9 @@ ninja.data = [{
           description: "Interactive energy landscapes for Lennard-Jones particle permeation through graphene nanowindows",
           section: "Projects",handler: () => {
               window.location.href = "/projects/0_nanowindow_landscapes/";
-            },},{id: "projects-live-hrtem",
-          title: 'Live HRTEM',
-          description: "Simulated HRTEM of disordered carbons, computed live in the browser (WebGPU multislice)",
+            },},{id: "projects-live-hrtem-tempura",
+          title: 'Live HRTEM (TEMPURA)',
+          description: "Simulated HRTEM of carbons and other materials, computed live in the browser (WebGPU multislice). TEMPURA = TEM Pictures, Updated in Real time, Anywhere",
           section: "Projects",handler: () => {
               window.location.href = "/projects/1_livetem/";
             },},{id: "teaching-applied-research",
