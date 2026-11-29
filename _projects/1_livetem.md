@@ -1,7 +1,7 @@
 ---
 layout: page
-title: Live HRTEM
-description: Simulated HRTEM of disordered carbons, computed live in the browser (WebGPU multislice)
+title: Live HRTEM (TEMPURA)
+description: Simulated HRTEM of carbons and other materials, computed live in the browser (WebGPU multislice). TEMPURA = TEM Pictures, Updated in Real time, Anywhere
 img: assets/img/livetem.jpg
 redirect: /assets/livetem/
 importance: 1

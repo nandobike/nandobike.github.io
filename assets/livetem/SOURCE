@@ -1,1 +1,1 @@
-Copied from fresnel-vis/livetem, v1.3.0, commit 66476bb. Edit it there, then run bin/sync-livetem.sh.
+Copied from live-tem/app, v1.3.0, commit c9681b1. Edit it there and release with its bin/release.sh.

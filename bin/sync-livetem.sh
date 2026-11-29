@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Copy the Live HRTEM app from its source repo (live-tem, github.com/nandobike/live-tem) into assets/livetem/.
+# Copy the TEMPURA app (called Live HRTEM until 2026-11-28) from its source repo (live-tem, github.com/nandobike/live-tem) into assets/livetem/.
 # live-tem/app is the only place to edit it; this folder is a published copy.
 # Normally run by live-tem's bin/release.sh, which tags the version first.
 #

@@ -1,4 +1,4 @@
-Live HRTEM: simulated high-resolution transmission electron microscopy of
+TEMPURA: simulated high-resolution transmission electron microscopy of
 disordered carbons, computed live in the browser
 
 Copyright (c) 2026 Fernando Vallejos-Burgos. All rights reserved.

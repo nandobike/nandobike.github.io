@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Live HRTEM · simulated microscopy of disordered carbons</title>
-<meta name="description" content="Simulated HRTEM of 78 disordered carbons, computed live in the browser by a WebGPU multislice simulation: tilt the specimen, turn the focus, watch the micrograph form.">
+<title>TEMPURA · live HRTEM simulation in the browser</title>
+<meta name="description" content="TEMPURA: simulated HRTEM of 78 disordered carbons and other materials, computed live in the browser by a WebGPU multislice simulation: tilt the specimen, turn the focus, watch the micrograph form.">
 <script>
 // Theme: follow vallejos.cl's light/dark toggle (localStorage "theme" = dark | light | system), else the OS setting.
 function themeOf() {
@@ -13,6 +13,35 @@ function themeOf() {
   return matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
 }
 document.documentElement.setAttribute("data-theme", themeOf());
+</script>
+<script>
+// Startup guard, in plain ES5 so that it runs in any browser, even one that cannot parse the app's script below.
+// Until the first image is on the screen (the app sets window.__ltOK), a script error, a reported failure
+// (window.__ltFail) or 60 s without an image shows a banner that says why, instead of an empty page.
+(function () {
+  var errs = [], shown = false;
+  function show() {
+    if (window.__ltOK) return;
+    var b = document.getElementById("fail");
+    if (!b) { shown = false; return; }
+    b.hidden = false; shown = true;
+    document.getElementById("failwhy").textContent = errs.map(function (m) { return window.__ltT ? window.__ltT(m) : m; }).join("\n");
+    document.getElementById("failinfo").textContent = "TEMPURA " + (window.__ltVersion || "") + " · stage: " +
+      (window.__ltStage || "script not running") + "\n" + navigator.userAgent + "\n" + errs.join("\n");
+  }
+  window.__ltFail = function (msg) { errs.push(msg); show(); };
+  window.__ltFailShow = function () { if (shown) show(); };   // again, in the language just chosen
+  window.addEventListener("error", function (e) {
+    if (e && e.message) { errs.push(e.message + (e.lineno ? " (line " + e.lineno + ")" : "")); show(); }
+  });
+  window.addEventListener("unhandledrejection", function (e) {
+    var r = e && e.reason; errs.push("Unhandled: " + (r && r.message ? r.message : String(r))); show();
+  });
+  setTimeout(function () {
+    if (!window.__ltOK) { errs.push("No image after 60 s" + (window.__ltStage ? " (stuck at: " + window.__ltStage + ")" : " (the app's script never started)")); show(); }
+  }, 60000);
+  document.addEventListener("DOMContentLoaded", function () { if (errs.length && !shown) show(); });
+})();
 </script>
 <style>
 /* VOICE work: a microscope console for carbon scientists, playful only in that it really runs
@@ -24,7 +53,7 @@ document.documentElement.setAttribute("data-theme", themeOf());
    LAYOUT laptop: stage | screen | optics; 720px: screen on top, stage and optics side by side; phone: screen, stage, optics */
 :root{color-scheme:light;--bg:#fbfbfa;--panel:#ffffff;--panel2:#f3f3f0;--line:#e1e0db;--hover:#b9b8b2;--axis:#a9a8a2;--ink:#1f1f1e;--dim:#62625d;--phos:#2f7a0c;--onphos:#1d4a06;--beam:#1f78b4;--hot:#b85c00;
   --kr:#ecebe7;--kb:#ffffff;--kbs:#c9c8c2;--kt:#9a9993;
-  --sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,"Roboto Mono",monospace}
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue","Hiragino Sans","Yu Gothic UI","Noto Sans CJK JP",sans-serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,"Roboto Mono",monospace}
 :root[data-theme="dark"]{color-scheme:dark;--bg:#0f1214;--panel:#171b1e;--panel2:#1e2327;--line:#2c3338;--hover:#4a565e;--axis:#4a565e;--ink:#e9ece7;--dim:#a0aaa4;--phos:#a6f26b;--onphos:#efffe0;--beam:#8fd3ff;--hot:#ffb35c;
   --kr:#101315;--kb:#2a3136;--kbs:#3a444b;--kt:#55616a}
 *{box-sizing:border-box;min-width:0}
@@ -34,8 +63,13 @@ body{margin:0;font:15px/1.5 var(--sans);overflow-x:clip}
 .wrap{max-width:1580px;margin:auto;padding-left:max(3vw,16px,env(safe-area-inset-left,0px));padding-right:max(3vw,16px,env(safe-area-inset-right,0px))}
 .top{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:8px 28px;padding-block:20px 12px}
 h1{font-size:clamp(30px,3.2vw,42px);line-height:1.05;letter-spacing:-.02em;margin:0;font-weight:600}
+.tag{color:var(--dim);margin:4px 0 0;font-size:15px}.tag b{color:var(--ink);font-weight:600}
 .sub{color:var(--dim);margin:8px 0 0;max-width:68ch}
 .eng{font:13px/1.45 var(--mono);color:var(--dim);text-align:right;max-width:46ch}
+.eng button{font-size:13px;padding:2px 9px;min-height:28px;margin-top:4px}
+.gpubox{margin-bottom:12px;padding:12px 18px 14px;border:1px solid var(--line);border-radius:10px;background:var(--panel);font-size:14px;max-width:820px;margin-left:auto}
+.gpubox h2{margin:0 0 6px}.gpubox ol{margin:0;padding-left:1.4em}.gpubox p{margin:8px 0 0;color:var(--dim)}
+.side{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
 .eng b{color:var(--phos);font-weight:500}
 .eng .warn{color:var(--hot)}
 .deck{display:grid;gap:16px;grid-template-columns:minmax(0,310px) minmax(0,1fr) minmax(0,300px);grid-template-areas:"spec scope console";align-items:start;padding-bottom:20px}
@@ -47,7 +81,8 @@ h2{font-size:15px;font-weight:600;margin:16px 0 8px;letter-spacing:0}
 .panel>h2:first-child{margin-top:0}
 .stage{position:relative;aspect-ratio:1;border-radius:8px;overflow:hidden;background:radial-gradient(120% 90% at 50% 30%,#1c2328,#0b0e10);touch-action:none;cursor:grab}
 .stage:active{cursor:grabbing}
-.stage canvas{position:absolute;inset:0;width:100%;height:100%}
+.stage::before,.screen::before{content:"";display:block;padding-top:100%}   /* square without aspect-ratio (Safari < 15) */
+.stage canvas{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%}
 .hint{position:absolute;left:10px;bottom:8px;font-size:13px;color:#a0aaa4;pointer-events:none}
 .seg{display:flex;flex-wrap:wrap;gap:4px}
 .view{margin-top:8px}
@@ -77,7 +112,7 @@ output.over{color:var(--hot)}
 .stat.busy{color:var(--hot)}.stat.busy i{background:var(--hot);animation:pulse .9s ease-in-out infinite}
 .stat.err{color:var(--hot)}.stat.err i{background:var(--hot)}
 @keyframes pulse{50%{opacity:.2}}
-.perfrow{width:min(100%,calc(100svh - 150px));min-width:min(100%,340px);margin:4px auto 0;text-align:right}
+.perfrow{width:min(100%,calc(100vh - 150px));width:min(100%,calc(100svh - 150px));min-width:min(100%,340px);margin:4px auto 0;text-align:right}
 .chip{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);padding:6px 14px;border-radius:99px;background:rgba(5,6,5,.72);color:#ffb35c;font:500 14px/1.3 var(--mono);pointer-events:none;display:flex;align-items:center;gap:8px}
 .chip::before{content:"";width:9px;height:9px;border-radius:50%;background:#ffb35c;animation:pulse .9s ease-in-out infinite}
 @media (prefers-reduced-motion:reduce){.stat.busy i,.chip::before{animation:none}}
@@ -90,20 +125,30 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;heigh
 input[type=range]::-moz-range-track{height:4px;background:var(--line);border-radius:2px}
 input[type=range]::-moz-range-thumb{width:13px;height:13px;border-radius:50%;background:var(--ink);border:3px solid var(--panel)}
 .full{width:100%;margin-top:12px}
-.screen{position:relative;width:min(100%,calc(100svh - 150px));min-width:min(100%,340px);aspect-ratio:1;margin-inline:auto;background:#050605;border-radius:6px;overflow:hidden;touch-action:none}
-.screen>canvas{position:absolute;inset:0;width:100%;height:100%}
+.up{display:flex;align-items:center;gap:8px;margin:4px 0 2px}
+.upbtn{position:relative;flex:1;display:block;text-align:center;font-size:14px;color:var(--ink);background:var(--panel2);border:1px dashed var(--hover);border-radius:7px;padding:7px 11px;cursor:pointer}
+.upbtn:hover{border-color:var(--ink)}.upbtn:focus-within{outline:2px solid var(--phos);outline-offset:2px}
+.upbtn input{position:absolute;opacity:0;width:1px;height:1px;overflow:hidden}
+.private{font-size:13px;color:var(--dim);margin:2px 0 4px;line-height:1.4}
+.uppanel{margin:4px 0 6px}.uppanel .seg{margin-top:6px}.note.err{font-weight:600}
+.elkey{margin:2px 0 0;font-size:14px;display:flex;flex-wrap:wrap;gap:2px 12px}.elkey span{white-space:nowrap}.elkey i{display:inline-block;width:.7em;height:.7em;border-radius:50%;margin-right:5px;border:1px solid var(--line)}.elkey[hidden],.bels[hidden]{display:none}
+.bels{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-top:6px;font-size:14px}.bels .lab{font-size:13px;color:var(--dim)}.bels input{width:4.2em;font:14px var(--mono);color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:4px 6px}
+.upbox{display:flex;align-items:center;gap:6px;margin-top:6px}.upbox .lab{flex:none;font-size:13px;color:var(--dim)}
+.upbox input{width:0;flex:1;font:14px var(--mono);color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:5px 6px}
+.screen{position:relative;width:min(100%,calc(100vh - 150px));width:min(100%,calc(100svh - 150px));min-width:min(100%,340px);aspect-ratio:1;margin-left:auto;margin-right:auto;background:#050605;border-radius:6px;overflow:hidden;touch-action:none}
+.screen>canvas{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%}
 #fftc{left:auto;bottom:auto;top:10px;right:10px;width:27%;height:auto;aspect-ratio:1;border:1px solid rgba(255,255,255,.35);border-radius:4px}
 .hud{position:absolute;left:12px;top:10px;font:500 13px/1.45 var(--mono);color:#fff;text-shadow:0 0 3px #000,0 0 6px #000;pointer-events:none;max-width:calc(73% - 32px)}
 .hud.br{left:auto;top:auto;right:12px;bottom:10px;text-align:right}
-.wait{position:absolute;inset:0;display:grid;place-items:center;color:var(--dim);font-size:15px;pointer-events:none}
-.bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:10px auto 0;width:min(100%,calc(100svh - 150px));min-width:min(100%,340px)}
+.wait{position:absolute;top:0;right:0;bottom:0;left:0;display:grid;place-items:center;color:var(--dim);font-size:15px;pointer-events:none}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:10px auto 0;width:min(100%,calc(100vh - 150px));width:min(100%,calc(100svh - 150px));min-width:min(100%,340px)}
 .perf{font:13px/1.4 var(--mono);color:var(--dim)}
-.ctfbox{width:min(100%,calc(100svh - 150px));min-width:min(100%,340px);margin:12px auto 0}
+.ctfbox{width:min(100%,calc(100vh - 150px));width:min(100%,calc(100svh - 150px));min-width:min(100%,340px);margin:12px auto 0}
 .ctfhead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 12px}
 .ctfhead h2{margin:0}
 .ctfhead span{font-size:14px;color:var(--dim)}
 .fig{position:relative;height:140px;margin-top:4px}
-.fig>canvas{position:absolute;inset:0;width:100%;height:100%}
+.fig>canvas{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%}
 .focus{display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;align-items:center;margin-top:12px;padding:10px;background:var(--panel2);border-radius:8px}
 #knob{width:96px;height:96px;touch-action:none;cursor:ns-resize;border-radius:50%}
 .kr{fill:var(--kr);stroke:var(--line);stroke-width:2}
@@ -119,18 +164,35 @@ input[type=range]::-moz-range-thumb{width:13px;height:13px;border-radius:50%;bac
 .foot p{max-width:100ch;margin:0 0 6px}
 .foot .legal{margin-top:14px;padding-top:10px;border-top:1px solid var(--line);font-size:13px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 24px;max-width:none}
 .foot a{color:var(--beam);text-decoration:none}.foot a:hover{text-decoration:underline}
-@media(max-width:600px){.hud.br{display:none}.eng{text-align:left}}
+@media(max-width:600px){.hud.br{display:none}.eng{text-align:left}.side{align-items:flex-start}}
+.fail{margin:12px;padding:12px 16px;border:2px solid var(--hot);border-radius:8px;background:var(--panel);color:var(--ink);font-size:15px;line-height:1.45}
+.fail p{margin:0 0 8px}.fail pre{white-space:pre-wrap;word-break:break-all;font:12px/1.4 var(--mono);color:var(--dim)}
+.nogl{position:absolute;left:0;right:0;top:45%;margin:0;text-align:center;color:#a0aaa4;font-size:14px}
 </style>
 </head>
 <body>
 
+<div class="fail" id="fail" role="alert" hidden>
+  <p><b>The microscope could not start.</b> <span id="failwhy"></span></p>
+  <p>If the reason mentions fetch or loading, check the connection and reload the page. Otherwise, TEMPURA needs a
+    browser from 2020 or later (Chrome or Edge 80, Firefox 74, Safari 13.1 or newer); without WebGPU it runs on the
+    CPU, more slowly. If your browser is recent, please send the details below to the author.</p>
+  <details><summary>Details</summary><pre id="failinfo"></pre></details>
+  <button type="button" onclick="document.getElementById('fail').hidden=true">Dismiss</button>
+</div>
+
 <header class="wrap top">
   <div>
-    <h1>Live HRTEM</h1>
-    <p class="sub">Tilt the specimen, turn the focus and watch the micrograph form. Each of the 78 virtual carbons, plus reference crystals, nanotubes, twisted bilayers, an onion, a nanocone and schwarzites, is imaged by a multislice simulation that reruns on your graphics card as you work the controls.</p>
+    <h1>TEMPURA</h1>
+    <p class="tag" data-raw lang="en"><b>TEM</b> <b>P</b>ictures, <b>U</b>pdated in <b>R</b>eal time, <b>A</b>nywhere</p>
+    <p class="sub">Tilt the specimen, turn the focus and watch the micrograph form. Each of the 78 virtual carbons, plus reference crystals, nanotubes, twisted bilayers, an onion, a nanocone and schwarzites, oxidised graphite decorated with gold, and a few other materials, is imaged by a multislice simulation that reruns on your graphics card as you work the controls.</p>
   </div>
-  <div class="eng" id="eng">Starting the microscope…</div>
+  <div class="side">
+    <div class="seg" id="lang" role="group" aria-label="Language"><button type="button" data-v="en" lang="en" aria-pressed="true" data-raw>English</button><button type="button" data-v="ja" lang="ja" aria-pressed="false" data-raw>日本語</button></div>
+    <div class="eng" id="eng">Starting the microscope…</div>
+  </div>
 </header>
+<div class="wrap"><div class="gpubox" id="gpubox" role="region" aria-label="How to get the GPU version" hidden></div></div>
 
 <main class="wrap deck">
   <section class="panel spec" aria-label="Specimen stage">
@@ -139,6 +201,15 @@ input[type=range]::-moz-range-thumb{width:13px;height:13px;border-radius:50%;bac
     <h2>Specimen<button class="tip" type="button" data-k="spec" aria-label="What is this?">?</button></h2>
     <div class="pick"><button id="prev" aria-label="Previous structure">‹</button><select id="struct" aria-label="Structure"></select><button id="next" aria-label="Next structure">›</button></div>
     <p class="facts" id="facts"></p>
+    <p class="elkey" id="elkey" hidden></p>
+    <div class="up"><label class="upbtn"><input type="file" id="upfile" accept=".xyz,.extxyz,.pdb,.ent,.txt"><span>Load your structure…</span></label><button class="tip" type="button" data-k="up" aria-label="What is this?">?</button></div>
+    <p class="private" id="upprivate">🔒 Private: your file is read and simulated only on this computer, in this page. Nothing is uploaded or stored anywhere.</p>
+    <div class="uppanel" id="uppanel" hidden>
+      <p class="tinfo" id="upinfo"></p>
+      <p class="note" id="upwarn" hidden></p>
+      <div class="upbox"><span class="lab">Box (Å)</span><input id="upLx" inputmode="decimal" aria-label="Box Lx in Å" placeholder="Lx"><input id="upLy" inputmode="decimal" aria-label="Box Ly in Å" placeholder="Ly"><input id="upLz" inputmode="decimal" aria-label="Box Lz in Å" placeholder="Lz"></div>
+      <div class="seg" id="upmode"><button data-v="periodic">Periodic box</button><button data-v="iso">Isolated object</button></div>
+    </div>
     <div class="row" id="lsrow" hidden><span class="lab"><label for="ls">Layer spacing</label><button class="tip" type="button" data-k="ls" aria-label="What is this?">?</button></span><output id="lsv"></output><input type="range" class="lim" id="ls" min="2.8" max="8" step="0.01" value="3.35" style="--lo:7.69%;--hi:100%"></div>
     <p class="tinfo" id="lsi" hidden>Graphite 3.35 Å · turbostratic 3.44 Å · graphite oxide about 6–9 Å</p>
     <div class="row" id="twrow" hidden><span class="lab"><label for="tw">Layer rotation</label><button class="tip" type="button" data-k="tw" aria-label="What is this?">?</button></span><output id="twv"></output><input type="range" id="tw" min="0" max="30" step="0.1" value="30"></div>
@@ -154,6 +225,8 @@ input[type=range]::-moz-range-thumb{width:13px;height:13px;border-radius:50%;bac
     <div class="row"><span class="lab"><label for="tk">Temperature</label><button class="tip" type="button" data-k="tk" aria-label="What is this?">?</button></span><output id="tkv"></output><input type="range" class="lim" id="tk" min="4" max="3000" step="1" value="293" style="--lo:0%;--hi:52.40%"></div>
     <p class="tinfo" id="tki"></p>
     <p class="note" id="tknote" hidden>Hotter than a heating holder reaches (about 1300 °C). Real carbon would also start to anneal; here only the vibrations grow.</p>
+    <div class="bels" id="bels" hidden></div>
+    <p class="tinfo" id="belnote" hidden>Only carbon's vibration follows the temperature. Other elements keep the B set here (0.5 Å² unless you change it). Absorption by thermal diffuse scattering is not calculated, which matters most for heavy elements.</p>
     <button class="full" id="rst">Reset stage</button>
   </section>
 
@@ -161,6 +234,7 @@ input[type=range]::-moz-range-thumb{width:13px;height:13px;border-radius:50%;bac
     <div class="screen" id="screen"><canvas id="scr"></canvas><canvas id="fftc"></canvas><div class="hud" id="hud"></div><div class="hud br" id="hud2"></div><div class="wait" id="wait">Computing the exit wave…</div><div class="chip" id="chip" hidden>Computing…</div></div>
     <div class="bar"><div class="seg" id="zoom"><button data-v="1">×1</button><button data-v="2">×2</button><button data-v="4">×4</button></div><button id="bFFT" aria-pressed="true">Live FFT</button><button id="bPh" aria-pressed="false">Phosphor screen</button><button class="tip" type="button" data-k="scr" aria-label="What is this?">?</button><span class="stat busy" id="stat" role="status" aria-live="polite"><i></i><span id="statt">Starting…</span></span></div>
     <div class="bar"><button id="bPub">Publication image</button><button class="tip" type="button" data-k="pub" aria-label="What is this?">?</button><span class="perf" style="margin-left:auto" id="perf"></span></div>
+    <p class="note" id="qnote" hidden></p>
     <div class="ctfbox"><div class="ctfhead"><h2>Contrast transfer<button class="tip" type="button" data-k="ctf" aria-label="What is this?">?</button></h2><span id="res"></span></div><div class="fig"><canvas id="ctf"></canvas></div></div>
   </section>
 
@@ -186,32 +260,278 @@ input[type=range]::-moz-range-thumb{width:13px;height:13px;border-radius:50%;bac
 </main>
 
 <footer class="wrap foot">
-  <p>The specimen is a film cut from the periodic structure, perpendicular to the chosen cell axis, and laterally continuous. The double-tilt holder turns it in the fixed vertical beam, so the beam's path through the film grows as 1/cos(tilt). Tilt α goes to ±90° and β to ±70°, past what a standard holder allows (beyond ±70° the film becomes a finite flake); at high tilt the slices are made thicker (shown under the screen) to keep the simulation live. The simulated window is 1.2 nm wider than the field on every side, so tilted films have no wrap-around seams. At zero tilt, with the beam along c and one cell of thickness, the image matches the gallery's HRTEM view, which in turn correlates at r ≈ 0.93 with the paper's MacTempas images.</p>
-  <p>Physics: Kirkland's carbon scattering factors, phase grating and Fresnel propagation with a 2/3 band limit, and Debye–Waller damping of thermal vibrations, with B from a Debye model calibrated to B = 0.5 Å² at 20 °C (θ<sub>D</sub> ≈ 800 K). Focal spread is averaged over 7 Gauss–Hermite foci, and beam divergence is a quasi-coherent envelope. Noise is Poisson at the set dose, seen through a detector with a 0.8 Å⁻¹ Gaussian MTF.</p>
+  <p>The specimen is a film cut from the periodic structure, perpendicular to the chosen cell axis, and laterally continuous. The double-tilt holder turns it in the fixed vertical beam, so the beam's path through the film grows as 1/cos(tilt). Tilt α goes to ±90° and β to ±70°, past what a standard holder allows (beyond ±70° the film becomes a finite flake); at high tilt the slices are made thicker (shown under the screen) to keep the simulation live. The simulated window extends past the field on every side by a margin that follows the optics (2.4 nm at the starting conditions), so tilted films have no wrap-around seams in the field. At zero tilt, with the beam along c and one cell of thickness, the image matches the gallery's HRTEM view, which in turn correlates at r ≈ 0.93 with the paper's MacTempas images.</p>
+  <p data-html>Physics: Kirkland's scattering factors (Z = 1–103), phase grating and Fresnel propagation with a 2/3 band limit, and Debye–Waller damping of thermal vibrations, with B from a Debye model calibrated to B = 0.5 Å² at 20 °C (θ<sub>D</sub> ≈ 800 K). Focal spread is averaged over 7 Gauss–Hermite foci, and over the directions of the beam (divergence) to second order in the angle, in six coherent waves per focus, with what they leave out added back as a uniform term. Noise is Poisson at the set dose, seen through a detector with a 0.8 Å⁻¹ Gaussian MTF.</p>
   <p class="legal"><span>© 2026 Fernando Vallejos-Burgos · made with the assistance of Claude Opus 5.5 · v<span id="ver"></span></span>
     <span>All rights reserved: code and data may not be copied, redistributed or reused without written permission · <a href="https://vallejos.cl/">vallejos.cl</a></span></p>
 </footer>
 <div id="tipbox" role="tooltip" hidden></div>
 
 <script>
+// ---------- languages ----------
+// The page is written in English. In Japanese, __ltT(text) looks each text up in JA: the whole text, then its parts
+// between " · ", then patterns with {0}, {1} (their contents are looked up too). A text without an entry stays English
+// and is noted in __ltMissing (tests/test_i18n.py checks that nothing is missing). Plain ES5, like the start-up guard, so
+// that the start-up banner is translated even in browsers that cannot parse the app. Publication images stay in English.
+(function () {
+var JA = {
+"TEMPURA · live HRTEM simulation in the browser": "TEMPURA · ブラウザーで動く HRTEM 像のリアルタイムシミュレーション",
+// start-up banner
+"The microscope could not start.": "顕微鏡を起動できませんでした。",
+"If the reason mentions fetch or loading, check the connection and reload the page. Otherwise, TEMPURA needs a browser from 2020 or later (Chrome or Edge 80, Firefox 74, Safari 13.1 or newer); without WebGPU it runs on the CPU, more slowly. If your browser is recent, please send the details below to the author.": "原因に fetch や loading とある場合は、通信状態を確認してページを再読み込みしてください。それ以外の場合、TEMPURA には 2020 年以降のブラウザー（Chrome / Edge 80、Firefox 74、Safari 13.1 以上）が必要です。WebGPU がなければ CPU で動作しますが、速度は落ちます。新しいブラウザーでもこの表示が出る場合は、下の詳細情報を作者までお送りください。",
+"Details": "詳細", "Dismiss": "閉じる",
+"No image after 60 s (the app's script never started)": "60 秒たっても像が得られません（アプリのスクリプトが起動していません）",
+"No image after 60 s (stuck at: {0})": "60 秒たっても像が得られません（停止箇所: {0}）",
+"No image after 60 s": "60 秒たっても像が得られません",
+"The viewing screen has no height: this browser does not support the page layout.": "観察スクリーンの高さが 0 です。このブラウザーはページのレイアウトに対応していません。",
+"Could not start: {0}": "起動できませんでした: {0}",
+"Simulation error: {0}": "シミュレーションエラー: {0}",
+// header and engine
+"Tilt the specimen, turn the focus and watch the micrograph form. Each of the 78 virtual carbons, plus reference crystals, nanotubes, twisted bilayers, an onion, a nanocone and schwarzites, oxidised graphite decorated with gold, and a few other materials, is imaged by a multislice simulation that reruns on your graphics card as you work the controls.": "試料を傾け、フォーカスを回すと、その場で顕微鏡像が変わります。78 種類の仮想炭素のほか、参照結晶、ナノチューブ、ツイスト二層グラフェン、カーボンオニオン、ナノコーン、シュワルツァイト、金で装飾した酸化黒鉛、その他いくつかの物質を収録しています。像はマルチスライス法で計算し、操作のたびにお使いのグラフィックスカードで再計算します。",
+"Starting the microscope…": "顕微鏡を起動しています…",
+"Language": "言語",
+"<span class=\"warn\">Calculations run very slowly on this computer or in this browser. Images come coarse first.</span> {0}": "<span class=\"warn\">このコンピューターまたはブラウザーでは計算が非常に遅くなっています。まず粗い像を表示します。</span> {0}",
+"<b>CPU</b> worker": "<b>CPU</b>（ワーカー）", "<b>CPU</b> main thread": "<b>CPU</b>（メインスレッド）",
+"{0} grid, {1} Å slices": "{0} グリッド、スライス厚 {1} Å",
+"<span class=\"warn\">WebGPU failed on this computer: {0}.</span> {1}": "<span class=\"warn\">このコンピューターでは WebGPU が正常に動作しませんでした: {0}。</span> {1}",
+"{0}, so grids are {1} while tilting and {2} at rest, refined to {3} when the controls rest": "{0}。グリッドは傾斜中 {1}、静止時 {2}、操作が止まると {3} で再計算",
+"{0}, so grids are {1} while tilting and {2} at rest": "{0}。グリッドは傾斜中 {1}、静止時 {2}",
+"running on the processor instead": "代わりに CPU で計算しています",
+"only a software GPU (no hardware acceleration) here": "ソフトウェア GPU のみ（ハードウェアアクセラレーションなし）",
+"WebGPU unavailable here": "この環境では WebGPU を利用できません",
+"{0} took more than {1} s": "{0}に {1} 秒以上かかりました",
+"the GPU self-check": "GPU の自己診断", "the GPU request": "GPU の取得", "setting up the GPU grid": "GPU グリッドの準備",
+"the exit wave on the GPU": "GPU での出射波の計算", "the image on the GPU": "GPU での像の計算", "the frame on the GPU": "GPU でのフレームの計算",
+"the publication grid": "論文用画像のグリッドの準備", "the publication exit wave": "論文用画像の出射波の計算", "the publication image": "論文用画像の計算", "the publication frame": "論文用画像のフレームの計算",
+"its results differ from the CPU's (r = {0})": "計算結果が CPU と一致しません（r = {0}）",
+"the engine returned an invalid image (NaN)": "計算エンジンが無効な像（NaN）を返しました",
+"the engine returned a blank image": "計算エンジンが空の像を返しました",
+"GPU device lost: {0}": "GPU との接続が失われました: {0}", "GPU device lost": "GPU との接続が失われました", "GPU error": "GPU エラー",
+"the CPU worker stopped: {0}": "CPU ワーカーが停止しました: {0}", "the CPU worker sent an unreadable message": "CPU ワーカーから読み取れないメッセージが届きました",
+"3D view needs WebGL 2": "3D 表示には WebGL 2 が必要です",
+"3D view unavailable: {0}": "3D 表示を利用できません: {0}", "3D view stopped: the graphics context was lost": "3D 表示が停止しました（グラフィックスコンテキストが失われました）",
+"How to get the GPU version": "GPU 版を使うには",
+"The address contains ?cpu, which turns the GPU off. Remove it and reload the page.": "アドレスに ?cpu が付いているため、GPU を使わない設定になっています。?cpu を消して、ページを再読み込みしてください。",
+"WebGPU needs a secure connection. Open the page with an address that starts with https.": "WebGPU には安全な接続が必要です。https で始まるアドレスで開いてください。",
+"This browser offers WebGPU, but it failed on this computer. Update the browser and the graphics driver, then reload the page.": "このブラウザーは WebGPU に対応していますが、このコンピューターでは正常に動作しませんでした。ブラウザーとグラフィックスドライバーを更新し、ページを再読み込みしてください。",
+"If it still fails, try another browser (Chrome, Edge, Firefox or Safari).": "それでも動作しない場合は、別のブラウザー（Chrome、Edge、Firefox、Safari）をお試しください。",
+"Update to iOS or iPadOS 26 or later.": "iOS または iPadOS を 26 以降に更新します。",
+"Reload the page in Safari.": "Safari でページを再読み込みします。",
+"Use an up-to-date Chrome (121 or later, Android 12 or later). Not every phone has a suitable graphics chip.": "最新の Chrome（121 以降、Android 12 以降）を使います。機種によっては、グラフィックスチップが対応していません。",
+"Type about:config in the address bar, press Enter and accept the warning.": "アドレスバーに about:config と入力して Enter キーを押し、警告を承認します。",
+"Search for dom.webgpu.enabled and double-click it, so that it says true.": "dom.webgpu.enabled を検索し、ダブルクリックして値を true にします。",
+"Reload this page.": "このページを再読み込みします。",
+"Update the browser: Chrome needs version 144 or later with Intel graphics, 147 or later with NVIDIA graphics.": "ブラウザーを更新します。Chrome の場合、Intel のグラフィックスでは 144 以降、NVIDIA では 147 以降が必要です。",
+"In Settings › System, turn on “Use graphics acceleration when available” and restart the browser.": "設定 › システム で「グラフィック アクセラレーションが使用可能な場合は使用する」をオンにし、ブラウザーを再起動します。",
+"Or use Firefox: open this page there and follow the same link for the steps.": "または Firefox でこのページを開き、同じボタンから手順を確認してください。",
+"Firefox needs version 145 or later on an Apple silicon Mac with macOS 26. On other Macs, use Chrome or Edge.": "Firefox の場合、macOS 26 の Apple シリコン Mac でバージョン 145 以降が必要です。それ以外の Mac では Chrome または Edge を使ってください。",
+"Safari needs version 26 or later. Update it, or use Chrome or Edge.": "Safari はバージョン 26 以降が必要です。更新するか、Chrome または Edge を使ってください。",
+"Update Firefox to version 141 or later, or use Chrome or Edge.": "Firefox を 141 以降に更新するか、Chrome または Edge を使ってください。",
+"Update the browser (Chrome or Edge 113 or later).": "ブラウザーを更新します（Chrome または Edge 113 以降）。",
+"This page is shown inside another page. If the steps do not help, open it on its own, in its own tab.": "このページは別のページの中に表示されています。上の手順で解決しない場合は、単独のタブで開いてください。",
+"The images follow the same physics either way; the GPU computes them faster and on a finer grid. A computer managed by a company may have the GPU blocked.": "どちらでも同じ物理モデルで計算しますが、GPU のほうが速く、より細かいグリッドで計算できます。会社が管理するコンピューターでは、GPU の使用が制限されている場合があります。",
+// specimen panel
+"Specimen stage": "試料ステージ", "Viewing screen": "観察スクリーン", "Microscope controls": "顕微鏡の操作パネル", "What is this?": "この項目の説明",
+"Drag to tilt": "ドラッグ: 傾斜", "Shift-drag to orbit": "Shift+ドラッグ: 視点",
+"Oblique view": "斜めから見る", "Camera's view": "カメラ側から見る",
+"Specimen": "試料", "Previous structure": "前の構造", "Next structure": "次の構造", "Structure": "構造",
+"Load your structure…": "自分の構造を読み込む…",
+"🔒 Private: your file is read and simulated only on this computer, in this page. Nothing is uploaded or stored anywhere.": "🔒 非公開: ファイルの読み込みと計算は、このコンピューター上のこのページ内だけで行います。アップロードや保存は一切しません。",
+"Box (Å)": "セル (Å)", "Box Lx in Å": "セルの Lx (Å)", "Box Ly in Å": "セルの Ly (Å)", "Box Lz in Å": "セルの Lz (Å)",
+"Periodic box": "周期セル", "Isolated object": "孤立した物体",
+"Layer spacing": "層間隔", "Graphite 3.35 Å · turbostratic 3.44 Å · graphite oxide about 6–9 Å": "黒鉛 3.35 Å · 乱層構造 3.44 Å · 酸化黒鉛 約 6–9 Å",
+"Layer rotation": "層の回転", "0° Bernal (AB) graphite · 30° fully turbostratic": "0°: ベルナル (AB) 積層の黒鉛 · 30°: 完全な乱層構造",
+"Squeezed below 3.2 Å: that takes pressures of several GPa.": "3.2 Å 未満まで圧縮しています。実際には数 GPa の圧力が必要です。",
+"Beam along cell axis": "電子線に平行なセル軸", "Specimen shape": "試料の形状", "Continuous film": "連続膜", "Flake": "薄片",
+"Past ±70° a continuous film would be microns thick along the beam, so the specimen is now a finite flake: the box on the stage.": "±70° を超えると連続膜は電子線方向に極端に厚くなるため、試料を有限の薄片（ステージ上の枠）に切り替えました。",
+"Tilt α": "傾斜 α", "Tilt β": "傾斜 β",
+"Beyond a standard double-tilt holder (α ±40°, β ±30°): possible here, not on most microscopes.": "標準的な二軸傾斜ホルダーの範囲（α ±40°、β ±30°）を超えています。ここでは可能ですが、ほとんどの顕微鏡ではできません。",
+"Thickness": "厚さ", "Temperature": "温度",
+"Hotter than a heating holder reaches (about 1300 °C). Real carbon would also start to anneal; here only the vibrations grow.": "加熱ホルダーの到達温度（約 1300 °C）を超えています。実際の炭素では構造変化も始まりますが、ここでは原子振動だけが大きくなります。",
+"Reset stage": "ステージを初期位置に戻す",
+// screen
+"Computing the exit wave…": "出射波を計算しています…", "Computing…": "計算中…", "Live FFT": "ライブ FFT", "Phosphor screen": "蛍光板", "Starting…": "起動中…",
+"Publication image": "論文用画像", "Contrast transfer": "コントラスト伝達",
+// optics
+"Optics": "光学系", "High tension (kV)": "加速電圧 (kV)",
+"Above 300 kV: only a handful of high-voltage microscopes exist (1–1.25 MV); Osaka's reached 3 MV.": "300 kV 超: 超高圧電子顕微鏡（1–1.25 MV）は世界に数えるほどしかありません。大阪大学の装置は 3 MV に達しました。",
+"Focus": "フォーカス", "Scherzer": "シェルツァー", "Gaussian": "ガウス",
+"Spherical aberration Cs": "球面収差 Cs", "Focus spread": "焦点の広がり", "Beam divergence": "照射角の広がり", "Objective aperture": "対物絞り", "Out": "なし",
+"Camera": "カメラ", "Dose": "電子線量", "Shot noise": "ショットノイズ", "Live frames": "ライブ表示", "Presets": "プリセット",
+// footer
+"The specimen is a film cut from the periodic structure, perpendicular to the chosen cell axis, and laterally continuous. The double-tilt holder turns it in the fixed vertical beam, so the beam's path through the film grows as 1/cos(tilt). Tilt α goes to ±90° and β to ±70°, past what a standard holder allows (beyond ±70° the film becomes a finite flake); at high tilt the slices are made thicker (shown under the screen) to keep the simulation live. The simulated window extends past the field on every side by a margin that follows the optics (2.4 nm at the starting conditions), so tilted films have no wrap-around seams in the field. At zero tilt, with the beam along c and one cell of thickness, the image matches the gallery's HRTEM view, which in turn correlates at r ≈ 0.93 with the paper's MacTempas images.": "試料は、周期構造を選んだセル軸に垂直に切り出した、面内に連続した膜です。電子線は鉛直方向に固定され、二軸傾斜ホルダーが試料を傾けるので、膜を通る電子線の経路は 1/cos(傾斜角) に比例して長くなります。傾斜は α が ±90°、β が ±70° までで、標準的なホルダーの範囲を超えます（±70° を超えると膜は有限の薄片になります）。高傾斜では、リアルタイム性を保つためスライスを厚くします（スクリーンの下に表示）。計算領域は視野より四方に広く、その余白は光学条件に応じて決まる（初期条件では 2.4 nm）ため、傾斜した膜でも視野内に周期境界の継ぎ目は現れません。傾斜 0°、電子線が c 軸に平行、厚さ 1 セルのとき、像はギャラリーの HRTEM 表示と一致し、その表示と論文の MacTempas 像との相関は r ≈ 0.93 です。",
+"Physics: Kirkland's scattering factors (Z = 1–103), phase grating and Fresnel propagation with a 2/3 band limit, and Debye–Waller damping of thermal vibrations, with B from a Debye model calibrated to B = 0.5 Å² at 20 °C (θ<sub>D</sub> ≈ 800 K). Focal spread is averaged over 7 Gauss–Hermite foci, and over the directions of the beam (divergence) to second order in the angle, in six coherent waves per focus, with what they leave out added back as a uniform term. Noise is Poisson at the set dose, seen through a detector with a 0.8 Å⁻¹ Gaussian MTF.": "物理モデル: Kirkland による炭素の散乱因子、位相格子とフレネル伝播（2/3 の帯域制限）、および熱振動によるデバイ・ワラー減衰。B はデバイモデルから求め、20 °C で B = 0.5 Å²（θ<sub>D</sub> ≈ 800 K）となるように較正しています。焦点の広がりは 7 点のガウス・エルミート求積で平均し、照射角の広がりは、角度の 2 次まで考慮した 6 個のコヒーレント波（焦点ごと）で平均し、残りの強度は一様な項として補います。ノイズは設定した線量でのポアソンノイズで、0.8 Å⁻¹ のガウス型 MTF をもつ検出器を通して観察します。",
+"made with the assistance of Claude Opus 5.5": "Claude Opus 5.5 の支援を受けて制作",
+"All rights reserved: code and data may not be copied, redistributed or reused without written permission ·": "無断転載禁止: コードおよびデータを、書面による許可なく複製、再配布、再利用することはできません ·",
+// readouts
+"{0} nm (1 cell)": "{0} nm（1 セル）", "noise off": "ノイズなし", "noise-free": "ノイズなし", "your structure": "読み込んだ構造",
+"Gaussian focus": "ガウスフォーカス", "underfocus": "アンダーフォーカス", "overfocus": "オーバーフォーカス",
+"Atoms vibrate by {0} Å rms per direction": "原子の振動は各方向に rms {0} Å",
+"{0} atoms": "{0} 原子", "isolated object in a {0} nm box": "{0} nm の箱の中の孤立した物体", "cell {0} nm": "セル {0} nm",
+"{0} slices of {1} Å": "{0} スライス（各 {1} Å）", "{0}, {1} slices": "{0}、{1} スライス", "{0} slices": "{0} スライス",
+"First zero {0}": "最初のゼロ点 {0}", "information limit {0}": "情報限界 {0}", "beyond 0.1 nm": "0.1 nm より微細", "set by divergence": "照射角の広がりで決まる",
+"e⁻ beam": "電子線",
+"Computing the exit wave": "出射波を計算中", "Computing the image": "像を計算中", "contrast transfer": "コントラスト伝達",
+"Image ready in {0} s": "像の計算完了（{0} 秒）", "Image ready": "像の計算完了", "{0}, refining to {1}…": "{0}、{1} で再計算中…",
+"live noise {0} fps": "ライブノイズ {0} fps", "still frame": "静止画", "publication image saved": "論文用画像を保存しました",
+"Preview while you move": "操作中はプレビュー", "full quality when you stop": "停止すると高精度で計算",
+"Rendering the publication image": "論文用画像を計算中", "{0}, {1} Å slices": "{0}、スライス厚 {1} Å", "Publication image failed: {0}": "論文用画像を作成できませんでした: {0}",
+// menu
+"Your structure": "読み込んだ構造", "file": "ファイル", "Reference crystals": "参照結晶", "Twisted and curved": "ねじれた炭素・曲がった炭素", "Virtual carbons": "仮想炭素",
+"Graphite (AB)": "黒鉛（AB 積層）", "Graphene, one sheet": "グラフェン（1 層）", "SWCNT (10,10)": "単層カーボンナノチューブ (10,10)", "MWCNT, 4 walls": "多層カーボンナノチューブ（4 層）",
+"SWCNT bundle (10,10)": "単層カーボンナノチューブの束 (10,10)", "C60 crystal (fullerite)": "C60 結晶（フラーライト）", "Diamond, along [110]": "ダイヤモンド（[110] 方向）",
+"Twisted bilayer graphene, 4.41°": "ツイスト二層グラフェン 4.41°", "Twisted bilayer graphene, 9.43°": "ツイスト二層グラフェン 9.43°", "Turbostratic graphite": "乱層構造黒鉛",
+"Carbon onion, 6 shells": "カーボンオニオン（6 層）", "Nanocone, 1 pentagon (113°), 4 walls": "ナノコーン（五員環 1 個、113°、4 層）",
+"Schwarzite 6.8² P (0.77 nm cell)": "シュワルツァイト 6.8² P（セル 0.77 nm）", "Schwarzite P, leapfrog (1.28 nm cell)": "シュワルツァイト P, leapfrog（セル 1.28 nm）", "Schwarzite P, leapfrog² (2.15 nm cell)": "シュワルツァイト P, leapfrog²（セル 2.15 nm）",
+// presets
+"Paper conditions": "論文の条件", "120 kV, Cs 0.5 mm, Scherzer, 20 °C": "120 kV、Cs 0.5 mm、シェルツァー、20 °C",
+"Phase contrast vanishes": "位相コントラストが消える", "Strong underfocus": "強いアンダーフォーカス", "Fresnel fringes, 200 nm": "フレネル縞、200 nm",
+"Corrected 80 kV": "収差補正 80 kV", "Cs 0.01 mm, low spread": "Cs 0.01 mm、小さい焦点の広がり", "Low dose": "低線量", "300 e/Å², live frames": "300 e/Å²、ライブ表示",
+"Lattice filter": "格子フィルター", "12 mrad aperture": "12 mrad の絞り", "Hot stage": "加熱ステージ", "Corrected 80 kV at 1300 °C": "収差補正 80 kV、1300 °C",
+// your structure: messages
+"The cell is neither rectangular nor hexagonal (a = b at 120° or 60°, c perpendicular to both). Other cells are not supported for now.": "セルが直方体でも六方晶（a = b、なす角 120° または 60°、c はその両方に垂直）でもありません。現在、ほかのセルには対応していません。",
+"The hexagonal cell is converted to a rectangular one with twice the atoms.": "六方晶のセルを、原子数が 2 倍の直方体のセルに変換しました。",
+"The cell has a zero or negative edge.": "セルの辺の長さが 0 または負です。",
+"Not an xyz file: line 1 should be the number of atoms.": "xyz ファイルではありません。1 行目は原子数でなければなりません。",
+"Could not read the Lattice=\"…\" cell (9 numbers).": "Lattice=\"…\" のセル（9 個の数値）を読み取れません。",
+"Line 1 says {0} atoms, but the file has only {1} atom lines.": "1 行目の原子数は {0} ですが、原子の行は {1} 行しかありません。",
+"Line {0}: expected an element and x y z.": "{0} 行目: 元素記号と x y z が必要です。",
+"Line {0}: could not read the coordinates.": "{0} 行目: 座標を読み取れません。",
+"Line {0}: could not read the CRYST1 cell.": "{0} 行目: CRYST1 のセルを読み取れません。",
+"Only the first frame of the file is used.": "ファイルの最初のフレームだけを使います。",
+"Only the first model of the file is used.": "ファイルの最初のモデルだけを使います。",
+"The PDB cell (α {0}°, β {1}°, γ {2}°) is neither rectangular nor hexagonal. Other cells are not supported for now.": "PDB のセル（α {0}°、β {1}°、γ {2}°）は直方体でも六方晶でもありません。現在、ほかのセルには対応していません。",
+"No ATOM or HETATM records in the PDB file.": "PDB ファイルに ATOM または HETATM の行がありません。",
+"Atom type {0} is read as carbon (a file with a single numeric atom type).": "原子種 {0} を炭素として読み込みます（数値の原子種が 1 種類だけのファイル）。",
+"The atom types are numbers, read as atomic numbers.": "原子種が数値なので、原子番号として読み込みます。",
+"Unknown element: {0}. The element column should hold symbols (C, Si, Au) or atomic numbers up to 103.": "不明な元素です: {0}。元素の欄には元素記号（C、Si、Au など）または 103 までの原子番号を書いてください。",
+"atoms/{0}.txt: {1} atoms, {2} expected": "atoms/{0}.txt: 原子数が {1} です（{2} のはずです）",
+"More than 255 elements.": "元素の種類が 255 を超えています。",
+"Lattice defects": "格子欠陥", "Graphene, three Stone–Thrower–Wales defects": "グラフェン（Stone–Thrower–Wales 欠陥 3 個）", "Graphite with an interstitial loop, edge-on": "格子間原子ループをもつ黒鉛（横から）", "Graphite with a vacancy loop, edge-on": "空孔ループをもつ黒鉛（横から）",
+"Filled nanotubes": "内包ナノチューブ", "Zigzag sulfur chain in a nanotube": "ナノチューブ内のジグザグ硫黄鎖", "Linear sulfur chain in a nanotube": "ナノチューブ内の直線状硫黄鎖",
+"Oxidised graphite": "酸化された黒鉛", "Graphite with an etch pit, one layer deep": "深さ 1 層のエッチピットをもつ黒鉛", "The same pit, its edge decorated with gold": "同じピット（縁を金で装飾）", "Hexagonal pit, decorated with gold": "六角形のピット（金で装飾）",
+"Other materials": "その他の物質", "Hexagonal boron nitride, one sheet": "六方晶窒化ホウ素（1 層）", "Molybdenum disulfide, one layer": "二硫化モリブデン（1 層）", "Strontium titanate, along [001]": "チタン酸ストロンチウム（[001] 方向）", "Gold, along [001]": "金（[001] 方向）",
+"Only carbon's vibration follows the temperature. Other elements keep the B set here (0.5 Å² unless you change it). Absorption by thermal diffuse scattering is not calculated, which matters most for heavy elements.": "温度に応じて変わるのは炭素の熱振動だけです。ほかの元素は、ここで設定した B（変更しなければ 0.5 Å²）を使います。熱散漫散乱による吸収は計算しません。重い元素ほど影響が大きくなります。",
+"B (Å²)": "B (Å²)",
+"Heavy atoms need slices of {0} Å and pixels of {1} Å; this image used {2} Å and {3} Å, so it is approximate.": "重い原子には厚さ {0} Å のスライスと {1} Å のピクセルが必要ですが、この像は {2} Å と {3} Å で計算したため近似的です。",
+"{0} % of the electrons scattered past the limit of the grid, so the image is approximate. A thinner specimen helps.": "電子の {0} % が計算グリッドの限界を超えて散乱したため、この像は近似的です。試料を薄くすると改善します。",
+"Thick specimen of very heavy atoms: even at the finest setting, expect errors of several per cent of the mean intensity.": "非常に重い原子からなる厚い試料です。最も細かい設定でも、平均強度の数 % の誤差があります。",
+"{0} atoms: {1}": "{0} 原子: {1}",
+"Type the box edges Lx, Ly, Lz in Å to use a periodic box.": "周期セルを使うには、セルの辺 Lx、Ly、Lz を Å 単位で入力してください。",
+"The box is over {0} nm along an axis: too large for the image grid. Cut a smaller piece.": "セルの辺が {0} nm を超えており、計算グリッドに収まりません。小さく切り出してください。",
+"{0} atoms is more than this page handles ({1}).": "{0} 原子は、このページで扱える上限（{1}）を超えています。",
+"The cell is small, so it is repeated {0} to {1} nm.": "セルが小さいため、{0} 回繰り返して {1} nm にしました。",
+"The object is over {0} nm across: too large for the image grid.": "物体の大きさが {0} nm を超えており、計算グリッドに収まりません。",
+"{0} pairs of atoms are closer than 0.6 Å: check the box (periodic copies may overlap).": "{0} 組の原子間距離が 0.6 Å 未満です。セルを確認してください（周期像が重なっている可能性があります）。",
+"{0} pairs of atoms are closer than 0.6 Å.": "{0} 組の原子間距離が 0.6 Å 未満です。", "Over 1000": "1000 以上",
+"isolated object in vacuum": "真空中の孤立した物体", "periodic box {0} nm": "周期セル {0} nm", "{0} carbon atoms": "炭素 {0} 原子", "no periodic box in the file": "ファイルに周期セルの情報なし",
+"box xyz": "セル付き xyz", "extended xyz": "拡張 xyz",
+"The file is {0} MB; the limit is {1} MB.": "ファイルは {0} MB です。上限は {1} MB です。", "Could not read the file.": "ファイルを読み取れません。",
+// "?" tips, by their data-k
+"tip:up": "コンピューターにある原子構造ファイルを読み込みます。ページ上にファイルをドロップすることもできます。データは非公開です。読み込みも計算もこのコンピューター上のこのページ内で行い、サーバーへの送信も保存もしません（再読み込みすると消えます）。対応形式: 2 行目に周期セル Lx Ly Lz (Å) を書いた xyz、Lattice=\"…\" を含む拡張 xyz、CRYST1 のセルを含む PDB。原子番号 103 までのすべての元素を計算します。不明な元素記号があると読み込みません。セルの情報がない構造は真空中の孤立した物体とみなし、自由に回転できる薄片として結像します。実際に周期的な構造なら、セルを入力して「周期セル」を選んでください。小さいセルは 4 nm 以上になるまで繰り返します。対応するのは直方体と六方晶（a = b、なす角 120° または 60°）のセルで、六方晶のセルは原子数が 2 倍の直方体に変換します。",
+"tip:spec": "参照結晶（黒鉛やナノチューブなど。横から見た状態で開きます。層やチューブの軸方向から見るには電子線を c に切り替えます）、ねじれた炭素と曲がった炭素（モアレがセル内で繰り返す整合角のツイスト二層グラフェン、層の回転をスライダーで変えられる乱層構造黒鉛、6 層のオニオン、4 層のナノコーン、Schwarz P 曲面上の負曲率炭素であるシュワルツァイト）、酸化された黒鉛（Hennig や Yang らの金装飾法にならったモデル。深さ 1 層のピットで、O2 による円形と原子状酸素による六角形があり、縁に金のあるものとないものがあります。金粒子の大きさは仮定です）、Thrower が研究した格子欠陥（グラフェンの Stone–Thrower–Wales 欠陥、黒鉛の格子間原子ループと空孔ループの断面。LCBOP ポテンシャルで緩和）、Fujimori らにならった二層ナノチューブ内の硫黄鎖、その他の物質（窒化ホウ素、二硫化モリブデン、チタン酸ストロンチウム、金）、そして不規則炭素の周期モデルである 78 種類の仮想炭素（密度を表示）から選べます。‹ › ボタン、またはリスト上の矢印キーで順に切り替えられます。",
+"tip:face": "傾斜 0° のとき、周期セルのどの辺を電子線に平行にするかを選びます。膜はその軸に垂直に切り出します。",
+"tip:ta": "ホルダー軸 (x) のまわりの試料の回転で、±90° まで傾けられます。標準的な二軸傾斜ホルダーは約 ±40°、トモグラフィー用ホルダーは ±70° 以上です。スライダーのオレンジ色の部分は標準的なホルダーの範囲外です。膜を通る電子線の経路は 1/cos(傾斜角) に比例して長くなります。±70° を超えると試料は有限の薄片になり、90° では端面に沿って見ることになります。",
+"tip:shape": "連続膜: 実際の薄膜のように面内に限りなく続き、電子線の経路は 1/cos(傾斜角) に比例して長くなります。薄片: 視野と同じ大きさの有限の試料片（ステージ上の枠）で、真横になるまで回せます。α が ±70° を超えると自動的に薄片に切り替わります。",
+"tip:tw": "乱層構造黒鉛の層をどれだけ回転させるかを決めます。各層は ±θ の範囲内で層ごとに決まった乱数の角度だけ、それぞれ別の点のまわりに回転します。0° はベルナル (AB) 積層の黒鉛、30° ではあらゆる方位をとります。電子線を c に平行にすると、モアレが変化し、FFT のスポットがリングに広がる様子が見られます。横から見る（電子線が a に平行）と、0.34 nm の縞は残り、面内の格子は薄れます。回転した層はセルの端で周期的につながらないため像の端で切っており、角度が大きいと継ぎ目が見えることがあります。",
+"tip:ls": "黒鉛の層間隔です。天然黒鉛は 3.35 Å、乱層構造炭素は約 3.44 Å、層間化合物や酸化黒鉛は 6–9 Å に達します。0.34 nm の縞と FFT のリングが動く様子を観察してください。3.2 Å 未満（オレンジ色）にするには GPa 級の圧力が必要です。",
+"tip:pub": "現在の表示を高解像度（WebGPU では 2048²、CPU では 1024²、スライス厚 1 Å。WebGPU で重い元素を含む場合は 0.5 または 0.25 Å）で計算し、約 1400 px 以上、300 dpi の PNG として保存します。スケールバー、結像条件、著作権表示が付き、ファイルのメタデータにも記録します。画像内の文字は英語です。GPU では数秒、CPU では最大 1 分ほどかかります。",
+"tip:tb": "二つ目の、直交する軸 (y) のまわりの回転です。二軸傾斜ホルダーではおよそ ±30° までで、スライダーのオレンジ色の部分はシミュレーションでのみ可能な範囲です。",
+"tip:th": "膜の法線方向の厚さです。厚い膜ほど多くの原子が投影で重なり、各層の像は見えにくくなります。初期値は周期セル 1 つ分です。",
+"tip:tk": "試料の温度です。温度が上がると炭素原子の振動が大きくなり（デバイモデル。ほかの元素は下で設定した B のままです）、デバイ・ワラー因子によって像の最も細かい構造が弱まります。振動の振幅はごく小さい（0.1 Å 程度）ため、効果は微細な構造でしか見えません。電子線を c に平行にした黒鉛、またはダイヤモンドで「収差補正 80 kV」プリセットを試してください。変わるのは振動だけで、アニールや黒鉛化は起こりません（それには力場を用いた分子動力学計算が必要です）。クライオホルダーは約 −180 °C、加熱ホルダーは約 1300 °C まで到達します（オレンジ色はそれ以上）。",
+"tip:opt": "対物レンズと照射系です。この二つで、どの空間周波数が像に伝わるかが決まります。スクリーン下のコントラスト伝達のグラフに表示されます。",
+"tip:kv": "加速電圧です。電圧が高いほど電子の波長が短く分解能は高くなりますが、軽元素である炭素のコントラストは弱くなります。実際には約 80 kV を超えると電子が炭素原子をはじき出しますが、ここでは計算していません。1000 kV と 3000 kV（オレンジ色）は、世界に数台しかない超高圧電子顕微鏡の電圧です。",
+"tip:df": "対物レンズのデフォーカスです。つまみを上下にドラッグするか、つまみを選択して矢印キーで操作します。シェルツァーフォーカスでは、最も広い周波数帯で位相コントラストがそろいます。ガウスフォーカスでは、薄い試料はほとんど見えなくなります。",
+"tip:cs": "対物レンズの球面収差です。光軸から離れた電子線ほど強く収束します。シェルツァーフォーカスと点分解能を決めます。収差補正電子顕微鏡では約 0.01 mm まで小さくなります。",
+"tip:sp": "色収差と電子線のエネルギー幅による焦点の広がり（時間的コヒーレンス）です。細かい構造を弱め、情報限界を決めます。",
+"tip:dv": "照射電子線の角度の広がり（空間的コヒーレンス）です。コントラスト伝達が激しく振動するところ、主に大きなデフォーカスで、細かい構造を弱めます。",
+"tip:ap": "後焦点面に置く絞りで、ある角度より大きく散乱された電子を遮ります。小さい絞りほど、低域通過フィルターのように細かい構造とノイズを取り除きます（コントラスト伝達のグラフの網掛け部分）。",
+"tip:cam": "検出器の設定です。線量は像をつくる電子の数を決め、ショットノイズは電子数を乱数で発生させ、ライブ表示は完成した像にカメラの映像のように新しいノイズを与え続けます。像そのものの計算が終わったかどうかは、スクリーン下に表示されます。",
+"tip:ds": "記録する 1 フレームあたりの 1 Å² に入射する電子の数です。電子線に弱い試料の観察のように、線量が低いほど像のノイズが増えます。",
+"tip:scr": "像の拡大と移動（拡大時にドラッグ）ができます。ライブ FFT はフレームのパワースペクトルを示し、0.34 nm（黒鉛 002）と 0.21 nm（黒鉛 100/10）にリングを表示します。「蛍光板」は丸い観察用蛍光板のような表示です。",
+"tip:ctf": "現在の光学条件で、各空間周波数が像のコントラストにどれだけ伝わるかを示します。緑: 伝達関数。破線: 焦点の広がりと照射角の広がりによる減衰包絡線。オレンジ色の線: 黒鉛の層間隔 0.34 nm。網掛け: 絞りで遮られる範囲。",
+"tip:pre": "複数の設定をまとめて変える出発点です。加速電圧を設定するプリセットでは、フォーカスもシェルツァーに合わせます。"
+};
+var lang = "en", pats = [], k, missing = {};
+try { if (/[?&]lang=ja\b/.test(location.search) || localStorage.getItem("lt-lang") === "ja") lang = "ja"; } catch (e) {}
+if (/[?&]lang=en\b/.test(location.search)) lang = "en";
+for (k in JA) if (k.indexOf("{0}") >= 0) pats.push(k);
+pats.sort(function (a, b) { return b.length - a.length; });   // the most specific pattern first
+pats = pats.map(function (p) {
+  return {re: new RegExp("^" + p.replace(/[.*+?^$()|[\]\\\/]/g, "\\$&").replace(/\{\d\}/g, "([\\s\\S]+?)") + "$"), to: JA[p]};
+});
+function has(s) { return Object.prototype.hasOwnProperty.call(JA, s); }
+function find(s) {
+  if (has(s)) return JA[s];
+  if (s.indexOf(" · ") > 0) return s.split(" · ").map(T).join(" · ");
+  for (var i = 0; i < pats.length; i++) { var m = pats[i].re.exec(s); if (m) return pats[i].to.replace(/\{(\d)\}/g, function (_, d) {
+    var v = m[+d + 1], w = /[A-Za-z]{3}/.test(v) ? find(v) : v; return w === null ? v : w; }); }
+  return null;
+}
+function T(s) {
+  if (lang !== "ja" || !s) return s;
+  s = String(s); var r = find(s);
+  if (r === null && /[A-Za-z]{3}/.test(s)) missing[s] = 1;
+  return r === null ? s : r;
+}
+window.__ltT = T; window.__ltMissing = missing;
+window.__ltTip = function (key, en) { if (lang !== "ja") return en; if (has("tip:" + key)) return JA["tip:" + key]; missing["tip:" + key] = 1; return en; };
+window.__ltGetLang = function () { return lang; };
+// Static text: every text node, label and placeholder in the body, with its English original.
+var nodes = [], attrs = [], htmls = [];
+function walk(el) {
+  for (var c = el.firstChild; c; c = c.nextSibling) {
+    if (c.nodeType === 3) { if (/[A-Za-z]{3}/.test(c.nodeValue)) nodes.push([c, c.nodeValue]); }
+    else if (c.nodeType === 1) {
+      if (/^(SCRIPT|STYLE)$/.test(c.tagName) || c.hasAttribute("data-raw")) continue;
+      ["aria-label", "title"].forEach(function (a) { if (c.hasAttribute(a)) attrs.push([c, a, c.getAttribute(a)]); });
+      if (c.hasAttribute("data-html")) htmls.push([c, c.innerHTML]); else walk(c);
+    }
+  }
+}
+function tidy(s) { return s.replace(/\s+/g, " ").replace(/^ | $/g, ""); }
+var title = document.title;
+function apply() {
+  document.documentElement.setAttribute("lang", lang);
+  nodes.forEach(function (n) { n[0].nodeValue = lang === "en" ? n[1] : /^\s*/.exec(n[1])[0] + T(tidy(n[1])) + /\s*$/.exec(n[1])[0]; });
+  attrs.forEach(function (a) { a[0].setAttribute(a[1], T(a[2])); });
+  htmls.forEach(function (h) { h[0].innerHTML = lang === "en" ? h[1] : T(tidy(h[1])); });
+  if (title) document.title = T(title);
+  var b = document.querySelectorAll("#lang button");
+  for (var i = 0; i < b.length; i++) b[i].setAttribute("aria-pressed", String(b[i].getAttribute("data-v") === lang));
+  if (window.__ltFailShow) window.__ltFailShow();
+  if (window.__ltRelabel) window.__ltRelabel();   // the app's own text, once it runs
+}
+walk(document.body); apply();
+document.getElementById("lang").addEventListener("click", function (e) {
+  var v = e.target.getAttribute && e.target.getAttribute("data-v"); if (!v || v === lang) return;
+  lang = v; try { localStorage.setItem("lt-lang", v); } catch (x) {} apply();
+});
+})();
+</script>
+
+<script>
 {
 const $ = id => document.getElementById(id);
+const TR = window.__ltT;   // translation; not "T", which is thickness, temperature or a plot margin below
 const VERSION = "1.3.0";
+window.__ltVersion = 'v'+VERSION;
 $('ver').textContent = VERSION;
-const PAD = 12, KSHOW = 0.9, MTF = 0.8;
-const SANS = 'system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",sans-serif', MONO = 'ui-monospace,"SF Mono",Menlo,Consolas,"Roboto Mono",monospace';
+const KSHOW = 0.9, MTF = 0.8;
+const SANS = 'system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue","Hiragino Sans","Yu Gothic UI","Noto Sans CJK JP",sans-serif', MONO = 'ui-monospace,"SF Mono",Menlo,Consolas,"Roboto Mono",monospace';
 const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 
 /*CORE*/
 function cpuCore(){
-  const KA=[2.12080854e-1,1.99811865e-1,1.68254385e-1],KB=[2.08605417e-1,2.08610186e-1,5.57870773],
-        KC=[1.42048360e-1,3.63830672e-1,8.35012044e-4],KD=[1.33311887,3.80800263,4.03982620e-2];
+  // Kirkland's scattering factors, Z = 1-103 (Kirkland 2020, appendix C; tools/kirkland2020.txt): a1 b1 a2 b2 a3 b3 c1 d1 c2 d2 c3 d3 each
+  const KIRK=("0.00420298324,0.225350888,0.0627762505,0.22536695,0.0300907347,0.225331756,0.0677756695,4.38854001,0.00356609237,0.403884823,0.0276135815,1.44490166;1.87543704e-05,0.212427997,0.0004105958,0.332212279,0.196300059,0.517325152,0.00836015738,0.366668239,0.0295102022,1.37171827,4.65928982e-07,37576.8025;0.0745843816,0.881151424,0.071538225,0.0459142904,0.145315229,0.881301714,1.12125769,18.8483665,0.00251736525,0.159189995,0.358434971,6.12371;0.0611642897,0.0990182132,0.125755034,0.0990272412,0.200831548,1.87392509,0.787242876,9.32794929,0.0015884785,0.0891900236,0.273962031,3.20687658;0.125716066,0.14825883,0.173314452,0.148257216,0.184774811,3.34227311,0.195250221,1.97339463,0.529642075,5.70035553,0.001082305,0.0564857237;0.212080767,0.208605417,0.199811865,0.208610186,0.168254385,5.57870773,0.14204836,1.33311887,0.363830672,3.80800263,0.000835012044,0.040398262;0.533015554,0.290952515,0.0529008883,10.3547896,0.0924159648,10.3540028,0.261799101,2.76252723,0.000880262108,0.0347681236,0.110166555,0.993421736;0.339969204,0.38157028,0.307570172,0.381571436,0.130369072,19.1919745,0.0883326058,0.760635525,0.1965867,2.07401094,0.000996220028,0.0303266869;0.230560593,0.480754213,0.526889648,0.480763895,0.124346755,39.530672,0.00124616894,0.0262181803,0.0720452555,0.592495593,0.153075777,1.59127671;0.408371771,0.588228627,0.454418858,0.588288655,0.144564923,121.246013,0.0591531395,0.46396354,0.124003718,1.23413025,0.00164986037,0.0205869217;0.136471662,0.0499965301,0.770677865,0.881899664,0.156862014,16.1768579,0.996821513,20.013261,0.038030467,0.260516254,0.127685089,0.699559329;0.304384121,0.0842014377,0.756270563,1.64065598,0.101164809,29.7142975,0.0345203403,0.216596094,0.971751327,12.1236852,0.120593012,0.560865838;0.777419424,2.71058227,0.0578312036,71.7532098,0.426386499,0.0913331555,0.11340722,0.448867451,0.790114035,8.66366718,0.0323293496,0.178503463;1.06543892,1.04118455,0.120143691,68.7113368,0.180915263,0.0887533926,1.1206562,3.70062619,0.0305452816,0.214097897,1.59963502,9.99096638;1.05284447,1.3196259,0.299440284,0.12846052,0.117460748,102.190163,0.960643452,2.87477555,0.0263555748,0.182076844,1.3805933,7.49165526;1.01646916,1.69181965,0.441766748,0.174180288,0.121503863,167.011091,0.82796667,2.3034281,0.0233022533,0.15695415,1.18302846,5.85782891;0.944221116,0.240052374,0.437322049,9.30510439,0.254547926,9.30486346,0.0547763323,0.168655688,0.800087488,2.97849774,0.0107488641,0.0684240646;1.06983288,0.287791022,0.424631786,12.4156957,0.243897949,12.4158868,0.0479446296,0.136979796,0.764958952,2.43940729,0.00823128431,0.0527258749;0.692717865,7.1084999,0.965161085,0.357532901,0.148466588,0.0393763275,0.0264645027,0.103591321,1.80883768,32.2845199,0.543900018,1.67791374;0.366902871,0.0614274129,0.866378999,0.570881727,0.6672033,7.82965639,0.487743636,1.32531318,1.82406314,21.0056032,0.0220248453,0.091185345;0.378871777,0.0698910162,0.900022505,0.521061541,0.715288914,7.8770792,0.0188640973,0.0817512708,0.407945949,1.11141388,1.6178654,18.0840759;0.362383267,0.0754707114,0.984232966,0.497757309,0.741715642,8.17659391,0.362555269,0.955524906,1.4915939,16.2221677,0.0161659509,0.0733140839;0.352961378,0.0819204103,0.746791014,8.81189511,1.08364068,0.510646075,1.3901361,14.8901841,0.331273356,0.838543079,0.0140422612,0.0657432678;1.34348379,1.25814353,0.507040328,11.5042811,0.426358955,0.0853660389,0.0117241826,0.0600177061,0.511966516,1.53772451,0.338285828,0.662418319;0.326697613,0.0888813083,0.717297,11.1300198,1.33212464,0.582141104,0.280801702,0.671583145,1.15499241,12.6825395,0.0111984488,0.0532334467;0.313454847,0.0899325756,0.689290016,13.0366038,1.47141531,0.633345291,1.03298688,11.6783425,0.258280285,0.609116446,0.010346069,0.0481610627;0.315878278,0.0946683246,1.60139005,0.699436449,0.656394338,15.6954403,0.936746624,10.939241,0.00977562646,0.0437446816,0.238378578,0.556286483;1.7225463,0.776606908,0.329543044,0.10226236,0.6230072,19.4156207,0.00943496513,0.0398684596,0.854063515,10.4078166,0.221073515,0.51086933;0.358774531,0.106153463,1.76181348,1.01640995,0.636905053,15.3659093,0.00744930667,0.0385345989,0.189002347,0.39842779,0.229619589,0.901419843;0.570893973,0.126534614,1.98908856,2.17781965,0.306060585,37.8619003,0.235600223,0.367019041,0.397061102,0.866419596,0.00685657228,0.0335778823;0.625528464,0.11000565,2.05302901,2.41095786,0.28960812,47.8685736,0.207910594,0.327807224,0.345079617,0.743139061,0.00655634298,0.0309411369;0.59095269,0.118375976,0.53998066,71.8937433,2.00626188,1.39304889,0.749705041,6.8994335,0.183581347,0.364667232,0.00952190743,0.026988865;0.777875218,0.150733157,0.59384815,142.882209,1.95918751,1.74750339,0.179880226,0.331800852,0.863267222,5.85490274,0.00959053427,0.0233777569;0.958390681,0.183775557,0.603851342,196.819224,1.90828931,2.15082053,0.173885956,0.300006024,0.935265145,4.92471215,0.00862254658,0.0212308108;1.1413617,0.21870871,0.518118737,193.916682,1.85731975,2.65755396,0.168217399,0.271719918,0.975705606,4.194825,0.00724187871,0.0199325718;0.32438697,63.1317973,1.31732163,0.254706036,1.79912614,3.23668394,0.00429961425,0.019896561,1.00429433,3.61094513,0.162188197,0.245583672;0.290445351,0.0368420227,2.44201329,1.16013332,0.769435449,16.9591472,1.58687,2.53082574,0.00281617593,0.0188577417,0.12866383,0.210753969;0.0137373086,0.0187469061,1.97548672,6.3607923,1.59261029,0.221992482,0.173263882,0.201624958,4.66280378,25.3027803,0.00161265063,0.0153610568;0.675302747,0.0654331847,0.47028672,106.108709,2.63497677,2.0664354,0.109621746,0.193131925,0.960348773,1.63310938,0.00528921555,0.0166083821;2.64365505,2.20202699,0.554225147,178.260107,0.761376625,0.0767218745,0.00602946891,0.0155143296,0.099163053,0.176175995,0.95678202,1.54330682;0.659532875,0.086614549,1.84545854,5.94774398,1.25584405,0.640851475,0.122253422,0.16664605,0.706638328,1.62853268,0.00262381591,0.00826257859;0.61016012,0.0911628054,1.26544,0.506776025,1.97428762,5.89590381,0.648028962,1.46634108,0.00260380817,0.00784336311,0.113887493,0.15511434;0.855189183,0.102962151,1.66219641,7.64907,1.45575475,1.01639987,0.105445664,0.142303338,0.771657112,1.34659349,0.00220992635,0.00790358976;0.470847093,0.0933029874,1.58180781,0.452831347,2.02419818,7.11489023,0.00197036257,0.00756181595,0.626912639,1.25399858,0.10264132,0.133786087;0.420051553,0.0938882628,1.76266507,0.464441687,2.02735641,8.19346046,0.00145487176,0.00782704517,0.6228096,1.17194153,0.0991529915,0.124532839;2.10475155,8.6860647,2.03884487,0.378924449,0.182067264,0.142921634,0.0952040948,0.1171259,0.591445248,1.07843808,0.00113328676,0.00780252092;2.0798139,9.92540297,0.443170726,0.104920104,1.96515215,0.640103839,0.596130591,0.88959479,0.478016333,1.98509407,0.094645847,0.112744464;1.63657549,12.4540381,2.17927989,1.4513466,0.77130069,0.126695757,0.66419388,0.777659202,0.764563285,1.6607521,0.0861126689,0.105728357;2.24820632,1.51913507,1.64706864,13.0113424,0.788679265,0.106128184,0.0812579069,0.099404562,0.668280346,1.49742063,0.638467475,0.718422635;2.1664462,11.3174909,0.688691021,0.110131285,1.92431751,0.674464853,0.565359888,0.73356461,0.918683861,10.2310312,0.0780542213,0.0931104308;1.73662114,0.884334719,0.99987138,0.138462121,2.13972409,11.9666432,0.560566526,0.67267288,0.993772747,8.72330411,0.0737374982,0.0878577715;2.09383882,12.6856869,1.56940519,1.21236537,1.30941993,0.166633292,0.0698067804,0.0830817576,1.04969537,7.43147857,0.555594354,0.617487676;1.60186925,0.195031538,1.98510264,13.6976183,1.482262,1.80304795,0.553807199,0.56791234,1.11728722,6.40879878,0.0660720847,0.0786615429;1.60015487,2.92913354,1.71644581,15.588299,1.84968351,0.222525983,0.0623813648,0.0745581223,1.21387555,5.56013271,0.554051946,0.521994521;2.95236854,6.01461952,0.428105721,46.4151246,1.89599233,0.180109756,0.0548012938,0.0712799633,4.708386,45.6702799,0.590356719,0.47023631;3.19434243,9.27352241,1.98289586,0.228741632,0.155121052,0.0382000231,0.0673222354,0.0730961745,4.48474211,29.5703565,0.542674414,0.408647015;2.05036425,0.220348417,0.142114311,0.0396438056,3.23538151,9.56979169,0.0634683429,0.0692443091,3.97960586,25.3178406,0.520116711,0.383614098;3.22990759,9.94660135,0.157618307,0.0415378676,2.13477838,0.240480572,0.501907609,0.366252019,3.8088901,24.3275968,0.0596625028,0.0659653503;0.158189324,0.0391309056,3.18141995,10.4139545,2.2762214,0.281671757,3.97705472,26.1872978,0.0558448277,0.0630921695,0.485207954,0.354234369;0.181379417,0.0437324793,3.17616396,10.7842572,2.35221519,0.305571833,3.83125763,25.4745408,0.0525889976,0.0602676073,0.470090742,0.339017003;0.192986811,0.043778597,2.43756023,0.329336996,3.17248504,11.1259996,3.58105414,24.6709586,0.456529394,0.324990282,0.0494812177,0.05765531;0.212002595,0.0457703608,3.16891754,11.4536599,2.51503494,0.355561054,0.444080845,0.311953363,3.36742101,24.0291435,0.0465652543,0.0552266819;2.59355002,0.382452612,3.16557522,11.7675155,0.229402652,0.0476642249,0.43225778,0.299719833,3.1726192,23.4462738,0.0437958317,0.052944068;3.19144939,12.0224655,2.55766431,0.408338876,0.332681934,0.0585819814,0.041424313,0.0506771477,2.61036728,19.9344244,0.420526863,0.28568624;0.259407462,0.0504689354,3.16177855,12.3140183,2.75095751,0.438337626,2.79247686,22.3797309,0.0385931001,0.0487920992,0.410881708,0.277622892;3.16055396,12.5470414,2.82751709,0.467899094,0.275140255,0.0523226982,0.40096716,0.267614884,2.63110834,21.9498166,0.0361333817,0.0468871497;0.288642467,0.0540507687,2.90567296,0.497581077,3.15960159,12.7599505,0.391280259,0.258151831,2.48596038,21.5400972,0.0337664478,0.0450664323;3.15573213,12.9729009,0.31151956,0.0581399387,2.97722406,0.531213394,0.381563854,0.249195776,2.40247532,21.3627616,0.0315224214,0.0433253257;3.1559197,13.1232407,0.32254471,0.0597223323,3.05569053,0.561876773,0.02928451,0.0416534255,0.372487205,0.240821967,2.27833695,21.0034185;3.10794704,0.606347847,3.14091221,13.3705269,0.375660454,0.072981474,0.361901097,0.232652051,2.45409082,21.2695209,0.027238399,0.0399969597;3.11446863,13.8968881,0.539634353,0.0891708508,3.06460915,0.679919563,0.0258563745,0.0382808522,2.13983556,18.0078788,0.347788231,0.222706591;3.01166899,0.710401889,3.16284788,13.8262192,0.633421771,0.0948486572,0.341417198,0.214129678,1.53566013,15.5298698,0.0240723773,0.036783369;3.20236821,13.8446369,0.830098413,0.118381581,2.86552297,0.766369118,0.0224813887,0.0352934622,1.40165263,14.6148877,0.333740596,0.205704486;0.924906855,0.128663377,2.75554557,0.765826479,3.3044006,13.447117,0.329973862,0.198218895,1.09916444,13.5087534,0.0206498883,0.0338918459;1.96952105,49.883062,1.21726619,0.133243809,4.10391685,1.84396916,0.0290791978,0.0284192813,0.230696669,0.190968784,0.608840299,1.37090356;2.06385867,40.5671697,1.29603406,0.146559047,3.96920673,1.82561596,0.0269835487,0.0284172045,0.231083999,0.179765184,0.630466774,1.38911543;2.21522726,32.446409,1.37573155,0.160920048,3.78244405,1.78756553,0.024464324,0.0282909938,0.236932016,0.170692368,0.648471412,1.3792839;0.98469794,0.160910839,2.73987079,0.718971667,3.61696715,12.9281016,0.302885602,0.170134854,0.278370726,1.49862703,0.0152124129,0.0283510822;0.961263398,0.170932277,3.6958103,12.9335319,2.77567491,0.68999707,0.295414176,0.16352551,0.311475743,1.39200901,0.0143237267,0.0271265337;1.29200491,0.183432865,2.75161478,0.942368371,3.49387949,14.6235654,0.277304636,0.155110144,0.43023281,1.2887167,0.0148294351,0.0261903834;3.7596473,13.5041513,3.21195904,0.666330993,0.647767825,0.0922518234,0.276123274,0.150312897,0.31883881,1.12565588,0.0131668419,0.0248879842;1.00795975,0.117268427,3.09796153,0.880453235,3.61296864,14.7325812,0.262401476,0.143491014,0.405621995,1.04103506,0.0131812509,0.0239575415;1.59826875,0.156897471,4.38233925,2.47094692,2.06074719,57.2438972,0.194426023,0.132979109,0.822704978,0.956532528,0.0233226953,0.0223038435;1.71463223,97.9262841,2.1411596,0.210193717,4.37512413,3.66948812,0.021621668,0.0198456144,0.197843837,0.133758807,0.65204792,0.780432104;1.48047794,125.943919,2.0917463,0.183803008,4.75246033,4.19890596,0.0185643958,0.0181383503,0.205859375,0.133035404,0.713540948,0.703031938;0.630022295,0.140909762,3.80962881,30.851554,3.89756067,0.651559763,0.2407551,0.108899672,2.62868577,6.42383261,0.0314285931,0.0242346699;5.23288135,8.60599536,2.48604205,0.304543982,0.323431354,0.0387759096,0.255403596,0.128717724,0.553607228,0.536977452,0.00575278889,0.012941779;1.44192685,0.118740873,3.55291725,1.0173975,3.91259586,63.1814783,0.216173519,0.0955806441,3.94191605,35.0602732,0.0460422605,0.0220850385;1.45864127,0.107760494,4.18945405,88.9090649,3.65866182,1.05088931,0.208479229,0.0909335557,3.16528117,31.3297788,0.0523892556,0.0208807697;1.19014064,0.0773468729,2.55380607,0.659693681,4.68110181,12.8013896,0.226121303,0.108632194,0.358250545,0.456765664,0.0078226395,0.0162623474;4.68537504,14.4503632,2.98413708,0.556438592,0.891988061,0.0669512914,0.224825384,0.103235396,0.304444846,0.427255647,0.00948162708,0.0177730611;4.63343606,16.3377267,3.18157056,0.569517868,0.876455075,0.0688860012,0.221685477,0.098425455,0.2729171,0.409470917,0.0111737298,0.018621541;4.56773888,19.0992795,3.40325179,0.590099634,0.861841923,0.0703204851,0.21972887,0.093633428,0.238176903,0.393554882,0.0138306499,0.0194437286;5.45671123,10.189272,0.111687906,0.0398131313,3.30260343,0.314622212,0.184568319,0.10422086,0.493644263,0.46308054,3.57484743,21.9369542;5.38321999,10.7289857,0.123343236,0.0415137806,3.4646909,0.339326208,0.175437132,0.0998932346,3.39800073,21.1601535,0.469459519,0.45199697;5.38402377,11.1211419,3.49861264,0.35675021,0.188039547,0.0539853583,0.169143137,0.0960082633,3.19595016,18.0694389,0.464393059,0.436318197;3.66090688,0.384420906,0.203054678,0.0548547131,5.30697515,11.7150262,0.160934046,0.0921020329,3.04808401,17.3525367,0.443610295,0.427132359;3.9415039,0.418246722,5.16915345,12.5201788,0.161941074,0.0481540117,0.415299561,0.424913856,2.91761325,19.0899693,0.151474927,0.0881568925;4.09780623,0.446021145,5.10079393,13.1768613,0.174617289,0.0502742829,2.76774658,18.4815393,0.144496639,0.0846232592,0.402772109,0.4176401;4.2493482,0.475263933,5.03556594,13.8570834,0.188920613,0.0526975158,0.394356058,0.411193751,2.612131,17.8537905,0.138001927,0.0812774434;0.200942931,0.0548366518,4.40119869,0.504248434,4.97250102,14.5721366,2.47530599,17.2978308,0.386883197,0.405043898,0.131936095,0.0780821071;0.216052899,0.0583584058,4.91106799,15.3264212,4.5486287,0.53443476,2.36114249,16.8164803,0.126277292,0.0750304633,0.381364501,0.399305852;4.86738014,16.032052,0.319974401,0.0670871138,4.58872425,0.577039373,0.121482448,0.0722275899,2.31639872,14.1279737,0.379258137,0.389973484").split(';');
+  const kirk=Z=>KIRK[Z-1].split(',').map(Number);
   const TPA=47.877645,M0=510998.95,HC=12398.4198,BDW=0.5;
   const GH={x:[-2.6519613568352334,-1.6735516287674714,-0.8162878828589646,0,0.8162878828589646,1.6735516287674714,2.6519613568352334],
             w:[0.0005482688559722182,0.03075712396758651,0.24012317860501273,0.45714285714285713,0.24012317860501273,0.03075712396758651,0.0005482688559722182]};
   const lam=E=>HC/Math.sqrt(E*(2*M0+E));
   const sig=E=>2*Math.PI/(lam(E)*E)*(M0+E)/(2*M0+E);
-  const fe=q2=>KA[0]/(q2+KB[0])+KA[1]/(q2+KB[1])+KA[2]/(q2+KB[2])+KC[0]*Math.exp(-KD[0]*q2)+KC[1]*Math.exp(-KD[1]*q2)+KC[2]*Math.exp(-KD[2]*q2);
+  const fe=(k,q2)=>k[0]/(q2+k[1])+k[2]/(q2+k[3])+k[4]/(q2+k[5])+k[6]*Math.exp(-k[7]*q2)+k[8]*Math.exp(-k[9]*q2)+k[10]*Math.exp(-k[11]*q2);
   const sinc=x=>x===0?1:Math.sin(Math.PI*x)/(Math.PI*x);
   function makeFFT(n){
     const logn=Math.round(Math.log2(n)),rev=new Uint32Array(n),cs=new Float64Array(n/2),sn=new Float64Array(n/2),tr=new Float64Array(n),ti=new Float64Array(n);
@@ -231,43 +551,82 @@ function cpuCore(){
   }
   let g=null;
   function grid(n,W){
-    const dx=W/n,N2=n*n,kx=new Float64Array(n),kmax=2/3*(n/2-1)/W,k2=new Float32Array(N2),vk=new Float32Array(N2);
+    const dx=W/n,N2=n*n,kx=new Float64Array(n),kmax=2/3*(n/2-1)/W,k2=new Float32Array(N2);
     for(let i=0;i<n;i++)kx[i]=(i<n/2?i:i-n)/W;
-    for(let y=0;y<n;y++)for(let x=0;x<n;x++){const i=y*n+x,q2=kx[x]*kx[x]+kx[y]*kx[y];k2[i]=q2;
-      if(q2<=kmax*kmax){const c=(sinc(kx[x]*dx)*sinc(kx[y]*dx))**2;vk[i]=TPA*fe(q2)/Math.max(c,1e-3)/(dx*dx)}}
-    g={n,W,dx,N2,k2,vk0:vk,kmax2:kmax*kmax,fft:makeFFT(n),pr:null,pi:null,I:null};
+    for(let y=0;y<n;y++)for(let x=0;x<n;x++){const i=y*n+x;k2[i]=kx[x]*kx[x]+kx[y]*kx[y]}
+    g={n,W,dx,N2,k2,kx,kmax2:kmax*kmax,fft:makeFFT(n),pr:null,pi:null,I:null,vk:{},flux:0};
   }
-  function exitWave(xy,offs,nz,dz,E,B=BDW){
-    const {n,N2,k2,vk0,kmax2,fft}=g,l=lam(E),s=sig(E),vk=new Float32Array(N2);
-    for(let i=0;i<N2;i++)vk[i]=vk0[i]*Math.exp(-B*k2[i]/4);
-    const pr=new Float32Array(N2).fill(1),pi=new Float32Array(N2),ar=new Float32Array(N2),ai=new Float32Array(N2),cr=new Float32Array(N2),ci=new Float32Array(N2);
-    for(let i=0;i<N2;i++)if(k2[i]<=kmax2){const p=-Math.PI*l*dz*k2[i];cr[i]=Math.cos(p);ci[i]=Math.sin(p)}
-    for(let j=0;j<nz;j++){
-      if(offs[j+1]>offs[j]){
-        ar.fill(0);ai.fill(0);
-        for(let a=offs[j];a<offs[j+1];a++){const fx=xy[2*a],fy=xy[2*a+1],ix=Math.floor(fx),iy=Math.floor(fy),wx=fx-ix,wy=fy-iy,x0=ix%n,x1=(ix+1)%n,y0=(iy%n)*n,y1=((iy+1)%n)*n;
+  // Potential of one atom of element Z on the grid (k-space, before the Debye-Waller factor), kept per element.
+  function vkOf(Z){
+    if(g.vk[Z])return g.vk[Z];
+    const {n,N2,k2,kx,kmax2,dx}=g,k=kirk(Z),vk=new Float32Array(N2);
+    for(let y=0;y<n;y++)for(let x=0;x<n;x++){const i=y*n+x,q2=kx[x]*kx[x]+kx[y]*kx[y];
+      if(q2<=kmax2){const c=(sinc(kx[x]*dx)*sinc(kx[y]*dx))**2;vk[i]=TPA*fe(k,q2)/Math.max(c,1e-3)/(dx*dx)}}
+    return g.vk[Z]=vk}
+  // sp lists the elements, {Z, B}; a number means carbon with that B. The atoms of slice j and element s are
+  // offs[j*ns+s] to offs[j*ns+s+1]. Slices j0..j1-1 of the exit wave; the wave is kept between calls, so a long calculation can run in chunks and be
+  // abandoned between them (CPU refinement, LT-14). j0 = 0 starts a new wave.
+  const list=sp=>typeof sp==='number'?[{Z:6,B:sp}]:sp;
+  function exitWave(xy,offs,nz,dz,E,sp=BDW,j0=0,j1=nz){
+    const {n,N2,k2,kmax2,fft}=g;let x=g.ex;
+    if(j0===0||!x){const l=lam(E),s=sig(E),els=list(sp),vks=els.map(e=>{const v=vkOf(e.Z),o=new Float32Array(N2);for(let i=0;i<N2;i++)o[i]=v[i]*Math.exp(-e.B*k2[i]/4);return o});
+      const pr=new Float32Array(N2).fill(1),pi=new Float32Array(N2),ar=new Float32Array(N2),ai=new Float32Array(N2),cr=new Float32Array(N2),ci=new Float32Array(N2);
+      for(let i=0;i<N2;i++)if(k2[i]<=kmax2){const p=-Math.PI*l*dz*k2[i];cr[i]=Math.cos(p);ci[i]=Math.sin(p)}
+      x=g.ex={xy,offs,s,vks,pr,pi,ar,ai,cr,ci,br:els.length>1?new Float32Array(N2):null,bi:els.length>1?new Float32Array(N2):null}}
+    const {s,vks,pr,pi,ar,ai,cr,ci,br,bi}=x,ns=vks.length;xy=x.xy;offs=x.offs;
+    for(let j=j0;j<j1;j++){
+      const o0=j*ns;let used=0;for(let t=0;t<ns;t++)if(offs[o0+t+1]>offs[o0+t])used++;
+      if(used){let done=0;
+       for(let t=0;t<ns;t++){if(offs[o0+t+1]===offs[o0+t])continue;
+        const vk=vks[t];ar.fill(0);ai.fill(0);
+        for(let a=offs[o0+t];a<offs[o0+t+1];a++){const fx=xy[2*a],fy=xy[2*a+1],ix=Math.floor(fx),iy=Math.floor(fy),wx=fx-ix,wy=fy-iy,x0=ix%n,x1=(ix+1)%n,y0=(iy%n)*n,y1=((iy+1)%n)*n;
           ar[y0+x0]+=(1-wx)*(1-wy);ar[y0+x1]+=wx*(1-wy);ar[y1+x0]+=(1-wx)*wy;ar[y1+x1]+=wx*wy}
         fft(ar,ai,-1);
         for(let i=0;i<N2;i++){ar[i]*=vk[i];ai[i]*=vk[i]}
-        fft(ar,ai,1);
-        for(let i=0;i<N2;i++){const p=s*ar[i],c=Math.cos(p),sn=Math.sin(p),r=pr[i],m=pi[i];pr[i]=r*c-m*sn;pi[i]=r*sn+m*c}
+        if(used===1)break;                                   // one element in this slice: no sum needed
+        if(done++===0){br.set(ar);bi.set(ai)}else for(let i=0;i<N2;i++){br[i]+=ar[i];bi[i]+=ai[i]}
+       }
+        const vr=used>1?br:ar,vi=used>1?bi:ai;fft(vr,vi,1);
+        for(let i=0;i<N2;i++){const p=s*vr[i],c=Math.cos(p),sn=Math.sin(p),r=pr[i],m=pi[i];pr[i]=r*c-m*sn;pi[i]=r*sn+m*c}
       }
       fft(pr,pi,-1);
       for(let i=0;i<N2;i++){const r=pr[i],m=pi[i];pr[i]=r*cr[i]-m*ci[i];pi[i]=r*ci[i]+m*cr[i]}
       if(j<nz-1)fft(pr,pi,1);
     }
-    g.pr=pr;g.pi=pi;
+    if(j1>=nz){let f=0;for(let i=0;i<N2;i++)f+=pr[i]*pr[i]+pi[i]*pi[i];   // the fraction of the electrons the band limit kept
+      g.flux=f/N2/N2;g.pr=pr;g.pi=pi;g.ex=null}
+    return g.flux
   }
+  // Spatial coherence (LT-17). For illumination direction kb (Gaussian, standard deviation sd per axis) the lens multiplies
+  // the wave at k by exp(-i chi(k + kb)). To second order in kb that is exp(-i[G x + qr x^2 + qt y^2]), x and y along and
+  // across k: G = dchi/dk, taken at the specimen's mid-plane (zm above the exit plane), and qr = 3 q, qt = q, q = pi Cs l^3 k^2 (half the second
+  // derivatives, without those of the direct beam). c gets its expansion in Hermite polynomials of kb, in closed form:
+  // order 0 (1 wave), 1 (+2) and 2 (+3). Adding the modes' intensities adds the images of all directions. It replaces the envelope
+  // product exp(-(pi a/l)^2 g^2), which is its order 0 to first order in kb. validation/coherence.py compares it with one multislice per direction.
+  function coherence(c,G,q,sd,co,si,nm){
+    const s2=sd*sd,dr=6*s2*q,dt=2*s2*q,nr=1+dr*dr,nt=1+dt*dt,h=G*G*s2/2/nr,e=Math.exp(-h)/Math.sqrt(Math.sqrt(nr*nt)),ph=h*dr-0.5*(Math.atan(dr)+Math.atan(dt)),ur=e*Math.cos(ph),ui=e*Math.sin(ph);
+    c[0]=ur;c[1]=ui;if(nm<3)return;
+    const t=-G*sd/nr,mr=t*dr,mi=t,vr=ur*mr-ui*mi,vi=ur*mi+ui*mr;   // m = -i G sd/(1 + i dr)
+    c[2]=vr*co;c[3]=vi*co;c[4]=vr*si;c[5]=vi*si;if(nm<6)return;
+    const ar=mr*mr-mi*mi+1/nr-1,ai=2*mr*mi-dr/nr,br=1/nt-1,bi=-dt/nt,cc=co*co,ss=si*si,cs=co*si,put=(j,x,y)=>{c[j]=ur*x-ui*y;c[j+1]=ur*y+ui*x};
+    put(6,(ar*cc+br*ss)*Math.SQRT1_2,(ai*cc+bi*ss)*Math.SQRT1_2);put(8,(ar*ss+br*cc)*Math.SQRT1_2,(ai*ss+bi*cc)*Math.SQRT1_2);put(10,(ar-br)*cs,(ai-bi)*cs)}
   function image(o){
-    const {N2,k2,kmax2,fft,pr,pi}=g,l=lam(o.E),nodes=o.spread>0?GH:{x:[0],w:[1]};
-    const I=new Float32Array(N2),br=new Float32Array(N2),bi=new Float32Array(N2),ap2=o.ap>0?(o.ap/l)**2:Infinity,a2=(Math.PI*o.alpha/l)**2;
-    for(let q=0;q<nodes.x.length;q++){const f=o.df+Math.SQRT2*o.spread*nodes.x[q];
-      for(let i=0;i<N2;i++){const K2=k2[i];if(K2>kmax2||K2>ap2){br[i]=0;bi[i]=0;continue}
-        const k=Math.sqrt(K2),chi=Math.PI*l*K2*(0.5*o.cs*l*l*K2-f),t=o.cs*l*l*l*k*K2-f*l*k,e=Math.exp(-a2*t*t),c=Math.cos(chi)*e,s=Math.sin(chi)*e;
-        br[i]=pr[i]*c+pi[i]*s;bi[i]=pi[i]*c-pr[i]*s}
-      fft(br,bi,1);
-      const w=nodes.w[q];for(let i=0;i<N2;i++)I[i]+=w*(br[i]*br[i]+bi[i]*bi[i]);
+    const {n,N2,k2,kmax2,fft,pr,pi}=g,l=lam(o.E),nodes=o.spread>0?GH:{x:[0],w:[1]};
+    const I=new Float32Array(N2),br=new Float32Array(N2),bi=new Float32Array(N2),ap2=o.ap>0?(o.ap/l)**2:Infinity;
+    // LT-17, coherent modes: see coherence() below. M = order (number of waves 1, 3 or 6 per focus), M < 0: the plain envelope.
+    const M=o.M==null?-1:o.M,nm=M<=0?1:M===1?3:6,sd=o.alpha/l/Math.SQRT2,a4=M<0?0:Math.PI*o.cs*l*l*l,W=g.W,zm=M<0?0:(o.zm||0),c=new Float64Array(12);let bg=0;
+    for(let q=0;q<nodes.x.length;q++){const f=o.df+Math.SQRT2*o.spread*nodes.x[q],w=nodes.w[q];
+      for(let m=0;m<nm;m++){
+        for(let i=0;i<N2;i++){const K2=k2[i];if(K2>kmax2||K2>ap2){br[i]=0;bi[i]=0;continue}
+          const k=Math.sqrt(K2),x=i%n,y=(i/n)|0,co=k>0?(x<n/2?x:x-n)/W/k:1,si=k>0?(y<n/2?y:y-n)/W/k:0;
+          coherence(c,2*Math.PI*(o.cs*l*l*l*K2-(f-zm)*l)*k,a4*K2,sd,co,si,nm);
+          const chi=Math.PI*l*K2*(0.5*o.cs*l*l*K2-f),cc=Math.cos(chi),s=-Math.sin(chi),ur=cc*c[2*m]-s*c[2*m+1],ui=cc*c[2*m+1]+s*c[2*m];
+          br[i]=pr[i]*ur-pi[i]*ui;bi[i]=pr[i]*ui+pi[i]*ur;
+          if(m===0){let d=1;for(let j=0;j<2*nm;j++)d-=c[j]*c[j];bg+=w*(pr[i]*pr[i]+pi[i]*pi[i])*d}}   // LT-13: what the modes leave out of the diagonal is a uniform term
+        fft(br,bi,1);
+        for(let i=0;i<N2;i++)I[i]+=w*(br[i]*br[i]+bi[i]*bi[i])}
     }
+    bg/=N2*N2;for(let i=0;i<N2;i++)I[i]+=bg;
     g.I=I;
   }
   function frame(o){
@@ -290,7 +649,7 @@ function cpuCore(){
     for(let r=0;r<K;r++)for(let c=0;c<K;c++){const v=o.kk-r,u=c-o.kk;dif[r*K+c]=ps[((v+n)%n)*n+(u+n)%n]}
     return {img,dif};
   }
-  return {grid,exitWave,image,frame,lam,sig,GH,get g(){return g}};
+  return {grid,exitWave,image,frame,lam,sig,kirk,list,GH,get g(){return g}};
 }
 /*/CORE*/
 
@@ -298,41 +657,62 @@ const core = cpuCore();
 const WORKER = `const core=(${cpuCore.toString()})();
 onmessage=e=>{const d=e.data;try{let r=null;
   if(d.cmd==='grid')core.grid(d.n,d.W);
-  else if(d.cmd==='exit')core.exitWave(d.xy,d.offs,d.nz,d.dz,d.E,d.B);
+  else if(d.cmd==='exit')r=core.exitWave(d.xy,d.offs,d.nz,d.dz,d.E,d.B,d.j0,d.j1);
   else if(d.cmd==='image')core.image(d.o);
   else if(d.cmd==='frame'){r=core.frame(d.o);postMessage({id:d.id,r},[r.img.buffer,r.dif.buffer]);return}
   postMessage({id:d.id,r})}catch(err){postMessage({id:d.id,err:String(err)})}};`;
 
 class CPUEngine{
-  constructor(){Object.assign(this,{kind:'cpu',final:512,preview:256,dzFinal:2,dzPrev:2,q:new Map(),id:0,w:null,core:null})}
-  static async create(){const e=new CPUEngine();await e.init();return e}
+  constructor(){Object.assign(this,{kind:'cpu',final:512,preview:256,dzFinal:2,dzPrev:2,q:new Map(),id:0,w:null,core:null,ref:null,n:0})}
+  // ref: a second worker that refines the resting view to 1024² (LT-14); only with real workers, never on the main thread
+  static async create(refine=true){const e=new CPUEngine();await e.init();if(refine)await e.bench();
+    // not on small devices (fewer than 4 threads): there a second busy worker mostly costs battery and heat
+    if(refine&&e.w&&!e.slow&&(navigator.hardwareConcurrency||2)>=4&&!/[?&]norefine\b/.test(location.search)){const r=new CPUEngine();r.final=1024;await r.init();if(r.w)e.ref=r}
+    return e}
   async init(){
     try{
       const w=new Worker(URL.createObjectURL(new Blob([WORKER],{type:'text/javascript'})));
       w.onmessage=e=>{const p=this.q.get(e.data.id);if(!p)return;this.q.delete(e.data.id);e.data.err?p.rej(new Error(e.data.err)):p.res(e.data.r)};
+      // a worker that dies (out of memory on a big grid, for example) must not leave calls waiting forever
+      const die=m=>{for(const p of this.q.values())p.rej(new Error(m));this.q.clear();this.dead=m};
+      w.onerror=e=>{e.preventDefault&&e.preventDefault();die('the CPU worker stopped: '+(e.message||'error'))};
+      w.onmessageerror=()=>die('the CPU worker sent an unreadable message');
       this.w=w;
       const ok=await Promise.race([this.call({cmd:'ping'}).then(()=>true),new Promise(r=>setTimeout(()=>r(false),2500))]);
       if(!ok){w.terminate();this.w=null}
     }catch(e){this.w=null}
-    if(!this.w)this.core=cpuCore();
+    if(!this.w){this.core=cpuCore();this.dead=''}   // a worker that never started (blocked by a page policy) is replaced, not dead
   }
+  // LT-19: some browsers run this engine 10-60 times slower (the compiler off or not yet warm, an old processor). A small exit wave is timed at
+  // the start, repeated until it is warm (at most 1.5 s) and the fastest taken; if 040 at 512² would take over 5 s, images come coarse first (256², 4 Å), an outdated exit wave is
+  // abandoned between slices, and there is no 1024² refinement.
+  async bench(){const n=128,nz=4,N=40,r=mulberry(5);let best=Infinity,sum=0;await this.grid(n,32);
+    for(let i=0;i<12&&sum<1500;i++){const xy=new Float32Array(2*N),offs=Uint32Array.from({length:nz+1},(_,j)=>j*N/nz);for(let a=0;a<2*N;a++)xy[a]=r()*n;
+      const t0=performance.now();await this.exit(xy,offs,nz,2,120e3,0.5);const t=performance.now()-t0;sum+=t;if(t<best)best=t}
+    this.rate=best/cost(nz,n,1);this.slow=this.rate*cost(28,512,1)>5000;if(this.slow)this.dzPrev=4}
   call(msg,tr=[]){
+    if(this.dead)return Promise.reject(new Error(this.dead));
     if(!this.w)return new Promise((res,rej)=>setTimeout(()=>{try{res(this.direct(msg))}catch(e){rej(e)}},0));
     const id=++this.id;msg.id=id;
     return new Promise((res,rej)=>{this.q.set(id,{res,rej});this.w.postMessage(msg,tr)});
   }
   direct(m){const c=this.core;
-    if(m.cmd==='grid')c.grid(m.n,m.W);else if(m.cmd==='exit')c.exitWave(m.xy,m.offs,m.nz,m.dz,m.E,m.B);
+    if(m.cmd==='grid')c.grid(m.n,m.W);else if(m.cmd==='exit')return c.exitWave(m.xy,m.offs,m.nz,m.dz,m.E,m.B,m.j0,m.j1);
     else if(m.cmd==='image')c.image(m.o);else if(m.cmd==='frame')return c.frame(m.o);return null}
-  grid(n,W){return this.call({cmd:'grid',n,W})}
-  exit(xy,offs,nz,dz,E,B=0.5){return this.call({cmd:'exit',xy,offs,nz,dz,E,B},[xy.buffer,offs.buffer])}
+  grid(n,W){this.n=n;return this.call({cmd:'grid',n,W})}
+  // With abort(), the wave is computed in chunks of slices (about 2 M pixel-slices each) and abandoned between chunks.
+  exit(xy,offs,nz,dz,E,B=0.5,abort=null){
+    if(!abort)return this.call({cmd:'exit',xy,offs,nz,dz,E,B,j0:0,j1:nz},[xy.buffer,offs.buffer]);
+    const CH=this.slow?1:Math.max(1,Math.round(8*(512/this.n)**2));
+    return (async()=>{let flux;for(let j0=0;j0<nz;j0+=CH){if(j0&&abort())throw Object.assign(new Error('superseded'),{superseded:true});
+      const j1=Math.min(nz,j0+CH);flux=await this.call(j0?{cmd:'exit',nz,dz,E,B,j0,j1}:{cmd:'exit',xy,offs,nz,dz,E,B,j0,j1},j0?[]:[xy.buffer,offs.buffer])}return flux})()}
   image(o){return this.call({cmd:'image',o})}
   frame(o){return this.call({cmd:'frame',o})}
-  label(){return `<b>CPU</b> ${this.w?'worker':'main thread'} · ${GPUEngine.soft?'only a software GPU (no hardware acceleration) here':'WebGPU unavailable here'}, so grids are ${this.preview}² while tilting and ${this.final}² at rest`}
+  label(){return `${GPUEngine.why?gpuFailed(GPUEngine.why):''}${this.slow?'<span class="warn">Calculations run very slowly on this computer or in this browser. Images come coarse first.</span> ':''}<b>CPU</b> ${this.w?'worker':'main thread'} · ${GPUEngine.why?'running on the processor instead':GPUEngine.soft?'only a software GPU (no hardware acceleration) here':'WebGPU unavailable here'}, so grids are ${this.preview}² while tilting and ${this.final}² at rest${this.ref?`, refined to ${this.ref.final}² when the controls rest`:''}`}
 }
 
 const WGSL = `
-struct U{n:u32,m:u32,x0:u32,kk:u32,W:f32,lam:f32,sig:f32,dz:f32,f:f32,cs:f32,a2:f32,ap2:f32,wgt:f32,lamD:f32,mtf:f32,seed:u32,kmax2:f32,mode:u32,start:u32,cnt:u32,bdw:f32,p0:f32,p1:f32,p2:f32};
+struct U{n:u32,m:u32,x0:u32,kk:u32,W:f32,lam:f32,sig:f32,dz:f32,f:f32,cs:f32,a2:f32,ap2:f32,wgt:f32,lamD:f32,mtf:f32,seed:u32,kmax2:f32,mode:u32,start:u32,cnt:u32,bdw:f32,p0:f32,p1:f32,p2:f32,k0:vec4f,k1:vec4f,k2:vec4f};
 @group(0) @binding(0) var<uniform> u:U;
 @group(0) @binding(1) var<storage,read_write> A:array<vec2f>;
 @group(0) @binding(2) var<storage,read_write> PSI:array<vec2f>;
@@ -347,8 +727,7 @@ fn cis(p:f32)->vec2f{let r=p-TAU*round(p/TAU);return vec2f(cos(r),sin(r));}
 fn kv(i:u32)->vec2f{let x=i%u.n;let y=i/u.n;let h=u.n/2u;
   return vec2f(f32(i32(x)-select(0,i32(u.n),x>=h)),f32(i32(y)-select(0,i32(u.n),y>=h)))/u.W;}
 fn sinc(x:f32)->f32{if(abs(x)<1e-6){return 1.0;}return sin(PI*x)/(PI*x);}
-fn fe(q:f32)->f32{return 0.212080854/(q+0.208605417)+0.199811865/(q+0.208610186)+0.168254385/(q+5.57870773)
-  +0.14204836*exp(-1.33311887*q)+0.363830672*exp(-3.80800263*q)+0.000835012044*exp(-0.040398262*q);}
+fn fe(q:f32)->f32{return u.k0.x/(q+u.k0.y)+u.k0.z/(q+u.k0.w)+u.k1.x/(q+u.k1.y)+u.k1.z*exp(-u.k1.w*q)+u.k2.x*exp(-u.k2.y*q)+u.k2.z*exp(-u.k2.w*q);}
 fn pcg(v:u32)->u32{let s=v*747796405u+2891336453u;let w=((s>>((s>>28u)+4u))^s)*277803737u;return (w>>22u)^w;}
 fn rf(s:u32)->f32{return (f32(s>>8u)+0.5)/16777216.0;}
 @compute @workgroup_size(256) fn initpsi(@builtin(global_invocation_id) g:vec3u){let i=g.x;if(i>=u.n*u.n){return;}PSI[i]=vec2f(1.0,0.0);}
@@ -363,19 +742,43 @@ fn rf(s:u32)->f32{return (f32(s>>8u)+0.5)/16777216.0;}
 @compute @workgroup_size(256) fn rho2a(@builtin(global_invocation_id) g:vec3u){let i=g.x;if(i>=u.n*u.n){return;}
   A[i]=vec2f(f32(atomicLoad(&RHO[i]))/SC,0.0);atomicStore(&RHO[i],0);}
 @compute @workgroup_size(256) fn mulvk(@builtin(global_invocation_id) g:vec3u){let i=g.x;if(i>=u.n*u.n){return;}
-  let k=kv(i);let q=dot(k,k);if(q>u.kmax2){A[i]=vec2f(0.0);return;}
-  let dx=u.W/f32(u.n);let c=sinc(k.x*dx)*sinc(k.y*dx);
-  A[i]=A[i]*(47.877645*fe(q)*exp(-0.25*u.bdw*q)/max(c*c,1e-3)/(dx*dx));}
+  let k=kv(i);let q=dot(k,k);var v=vec2f(0.0);
+  if(q<=u.kmax2){let dx=u.W/f32(u.n);let c=sinc(k.x*dx)*sinc(k.y*dx);v=A[i]*(47.877645*fe(q)*exp(-0.25*u.bdw*q)/max(c*c,1e-3)/(dx*dx));}
+  if(u.mode==1u){B[i]=v;}else{B[i]=B[i]+v;}}   // the slice's elements add up in B, in k-space (mode 1: the first of them)
+@compute @workgroup_size(256) fn fluxk(@builtin(global_invocation_id) g:vec3u){let i=g.x;if(i>=u.n*u.n){return;}
+  A[i]=vec2f(dot(PSI[i],PSI[i]),0.0);}
 @compute @workgroup_size(256) fn transmit(@builtin(global_invocation_id) g:vec3u){let i=g.x;if(i>=u.n*u.n){return;}
-  PSI[i]=cmul(PSI[i],cis(u.sig*A[i].x));}
+  PSI[i]=cmul(PSI[i],cis(u.sig*B[i].x));}
 @compute @workgroup_size(256) fn prop(@builtin(global_invocation_id) g:vec3u){let i=g.x;if(i>=u.n*u.n){return;}
   let k=kv(i);let q=dot(k,k);if(q>u.kmax2){PSI[i]=vec2f(0.0);return;}
   PSI[i]=cmul(PSI[i],cis(-PI*u.lam*u.dz*q));}
+// Spatial coherence in modes (LT-17): the CPU core's coherence() says what this computes. p0 = mode (0..5), p1 = mid-plane
+// height zm, p2 = order M (< 0: plain first-order envelope).
+fn expi(h:f32,p:f32)->vec2f{let e=exp(-h);let r=p-TAU*round(p/TAU);return vec2f(e*cos(r),e*sin(r));}
+fn mode(k:vec2f,q:f32,m:u32)->vec2f{
+  let kk=sqrt(q);let l=u.lam;let s2=u.a2/(2.0*PI*PI);let sd=sqrt(s2);let on=u.p2>=0.0;
+  let G=TAU*(u.cs*l*l*l*q-(u.f-select(0.0,u.p1,on))*l)*kk;let a=select(0.0,PI*u.cs*l*l*l*q,on);
+  let dr=6.0*s2*a;let dt=2.0*s2*a;let nr=1.0+dr*dr;let nt=1.0+dt*dt;let h=G*G*s2/2.0/nr;
+  let v=expi(h,h*dr-0.5*(atan(dr)+atan(dt)))/sqrt(sqrt(nr*nt));if(m==0u){return v;}
+  let t=-G*sd/nr;let mm=vec2f(t*dr,t);let d=select(vec2f(1.0,0.0),k/max(kk,1e-9),kk>0.0);
+  if(m==1u){return cmul(v,mm)*d.x;}if(m==2u){return cmul(v,mm)*d.y;}
+  let A=vec2f(mm.x*mm.x-mm.y*mm.y+1.0/nr-1.0,2.0*mm.x*mm.y-dr/nr);let Bt=vec2f(1.0/nt-1.0,-dt/nt);
+  if(m==3u){return cmul(v,A*d.x*d.x+Bt*d.y*d.y)*0.70710678;}if(m==4u){return cmul(v,A*d.y*d.y+Bt*d.x*d.x)*0.70710678;}
+  return cmul(v,A-Bt)*d.x*d.y;}
 @compute @workgroup_size(256) fn ctf(@builtin(global_invocation_id) g:vec3u){let i=g.x;if(i>=u.n*u.n){return;}
   let k=kv(i);let q=dot(k,k);if(q>u.kmax2||q>u.ap2){B[i]=vec2f(0.0);return;}
-  let kk=sqrt(q);let l=u.lam;let chi=PI*l*q*(0.5*u.cs*l*l*q-u.f);
-  let t=u.cs*l*l*l*kk*q-u.f*l*kk;let e=exp(-u.a2*t*t);
-  B[i]=cmul(PSI[i],cis(-chi)*e);}
+  let l=u.lam;let chi=PI*l*q*(0.5*u.cs*l*l*q-u.f);
+  B[i]=cmul(cmul(PSI[i],cis(-chi)),mode(k,q,u32(u.p0)));}
+// LT-13: the modes (or the envelope) leave out part of the diagonal (k' = k'') terms of the transmission
+// cross-coefficient, |psi(k)|^2 A(k) (1 - sum of |mode|^2), which is uniform over the image. bgk sums them per node
+// into A; a forward FFT of A puts the total in A[0]; addbg adds it to every pixel.
+@compute @workgroup_size(256) fn bgk(@builtin(global_invocation_id) g:vec3u){let i=g.x;if(i>=u.n*u.n){return;}
+  let k=kv(i);let q=dot(k,k);var v=0.0;
+  if(q<=u.kmax2&&q<=u.ap2){var d=1.0;let nm=select(select(6u,3u,u.p2<1.5),1u,u.p2<0.5);
+    for(var m=0u;m<nm;m=m+1u){let c=mode(k,q,m);d=d-dot(c,c);}v=dot(PSI[i],PSI[i])*d*u.wgt;}
+  if(u.mode==1u){A[i]=vec2f(v,0.0);}else{A[i]=vec2f(A[i].x+v,0.0);}}
+@compute @workgroup_size(256) fn addbg(@builtin(global_invocation_id) g:vec3u){let i=g.x;if(i>=u.n*u.n){return;}
+  let n2=f32(u.n*u.n);I[i]=I[i]+A[0].x/n2/n2;}
 @compute @workgroup_size(256) fn accum(@builtin(global_invocation_id) g:vec3u){let i=g.x;if(i>=u.n*u.n){return;}
   let s=dot(B[i],B[i])*u.wgt;if(u.mode==1u){I[i]=s;}else{I[i]=I[i]+s;}}
 @compute @workgroup_size(256) fn expose(@builtin(global_invocation_id) g:vec3u){let i=g.x;if(i>=u.n*u.n){return;}
@@ -418,12 +821,12 @@ var<workgroup> sh:array<vec2f,${N}>;
 class GPUEngine{
   static async create(){
     if(!navigator.gpu)return null;
-    const ad=await navigator.gpu.requestAdapter({powerPreference:'high-performance'});
+    const ad=await withTimeout(navigator.gpu.requestAdapter({powerPreference:'high-performance'}),15000,'the GPU request');
     if(!ad)return null;
     // A software adapter (SwiftShader, llvmpipe/lavapipe) runs on the CPU and is slower than the CPU worker at GPU-sized grids.
     const inf=ad.info||{},sw=/swiftshader|llvmpipe|lavapipe|software/i.test([inf.vendor,inf.architecture,inf.device,inf.description].join(' '));
     if(ad.isFallbackAdapter||inf.isFallbackAdapter||sw){GPUEngine.soft=true;return null}
-    const dev=await ad.requestDevice();
+    const dev=await withTimeout(ad.requestDevice(),15000,'the GPU request');
     return new GPUEngine(dev,ad.info||{});
   }
   constructor(dev,info){
@@ -431,23 +834,25 @@ class GPUEngine{
     const d=dev,S=GPUShaderStage.COMPUTE,BU=GPUBufferUsage;
     this.U=d.createBuffer({size:256*512,usage:BU.UNIFORM|BU.COPY_DST});
     const st=b=>({binding:b,visibility:S,buffer:{type:'storage'}});
-    this.bgl=d.createBindGroupLayout({entries:[{binding:0,visibility:S,buffer:{type:'uniform',hasDynamicOffset:true,minBindingSize:96}},st(1),st(2),st(3),{binding:4,visibility:S,buffer:{type:'read-only-storage'}},st(5),st(6),st(7)]});
+    this.bgl=d.createBindGroupLayout({entries:[{binding:0,visibility:S,buffer:{type:'uniform',hasDynamicOffset:true,minBindingSize:144}},st(1),st(2),st(3),{binding:4,visibility:S,buffer:{type:'read-only-storage'}},st(5),st(6),st(7)]});
     const mod=d.createShaderModule({code:WGSL}),pl=d.createPipelineLayout({bindGroupLayouts:[this.bgl]});
     this.p={};
-    for(const e of ['initpsi','deposit','rho2a','mulvk','transmit','prop','ctf','accum','expose','psprep','psout','mtf','crop'])
+    for(const e of ['initpsi','deposit','rho2a','mulvk','fluxk','transmit','prop','ctf','accum','bgk','addbg','expose','psprep','psout','mtf','crop'])
       this.p[e]=d.createComputePipeline({layout:pl,compute:{module:mod,entryPoint:e}});
     this.fbgl=d.createBindGroupLayout({entries:[st(0)]});
     this.fpl=d.createPipelineLayout({bindGroupLayouts:[this.fbgl]});
-    this.lost=false;d.lost.then(()=>{this.lost=true});
+    this.FLX=d.createBuffer({size:8,usage:BU.MAP_READ|BU.COPY_DST});
+    this.lost=false;this.err='';d.lost.then(i=>{this.lost=true;this.err='GPU device lost'+(i&&i.message?': '+i.message:'')});
+    d.onuncapturederror=e=>{this.err=(e.error&&e.error.message)||'GPU error';console.error('WebGPU:',this.err)};
   }
   label(){const i=this.info,name=[...new Set([i.vendor,i.architecture,i.description].filter(Boolean))].join(' ')||'GPU';
-    return `<b>WebGPU</b> · ${name} · ${this.final}² grid, 1 Å slices`}
+    const q=cur&&E===this?restQuality():{n:this.final,dz:this.dzFinal};return `<b>WebGPU</b> · ${name} · ${q.n}² grid, ${q.dz} Å slices`}
   buf(size,usage){return this.dev.createBuffer({size,usage})}
   grid(n,W){
     this.W=W;this.kmax2=(2/3*(n/2-1)/W)**2;
     if(n===this.n)return;
     const BU=GPUBufferUsage,SB=BU.STORAGE|BU.COPY_SRC|BU.COPY_DST;
-    for(const k of ['A','P','B','RHO','I','OUT','READ'])this[k]?.destroy();
+    for(const k of ['A','P','B','RHO','I','OUT','READ'])if(this[k])this[k].destroy();
     this.n=n;const N2=n*n;
     this.A=this.buf(N2*8,SB);this.P=this.buf(N2*8,SB);this.B=this.buf(N2*8,SB);
     this.RHO=this.buf(N2*4,SB);this.I=this.buf(N2*4,SB);
@@ -459,37 +864,52 @@ class GPUEngine{
     this.ensureAT(1<<20,true);
   }
   ensureAT(bytes,force){
-    if(bytes>this.atCap||force){if(bytes>this.atCap){this.AT?.destroy();this.atCap=Math.max(bytes,this.atCap*2,1<<20);this.AT=this.buf(this.atCap,GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_DST)}
-      this.bg=this.dev.createBindGroup({layout:this.bgl,entries:[{binding:0,resource:{buffer:this.U,size:96}},{binding:1,resource:{buffer:this.A}},{binding:2,resource:{buffer:this.P}},{binding:3,resource:{buffer:this.RHO}},{binding:4,resource:{buffer:this.AT}},{binding:5,resource:{buffer:this.I}},{binding:6,resource:{buffer:this.OUT}},{binding:7,resource:{buffer:this.B}}]})}
+    if(bytes>this.atCap||force){if(bytes>this.atCap){if(this.AT)this.AT.destroy();this.atCap=Math.max(bytes,this.atCap*2,1<<20);this.AT=this.buf(this.atCap,GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_DST)}
+      this.bg=this.dev.createBindGroup({layout:this.bgl,entries:[{binding:0,resource:{buffer:this.U,size:144}},{binding:1,resource:{buffer:this.A}},{binding:2,resource:{buffer:this.P}},{binding:3,resource:{buffer:this.RHO}},{binding:4,resource:{buffer:this.AT}},{binding:5,resource:{buffer:this.I}},{binding:6,resource:{buffer:this.OUT}},{binding:7,resource:{buffer:this.B}}]})}
   }
-  ue(ab,j,o){const u=new Uint32Array(ab,j*256,24),f=new Float32Array(ab,j*256,24);f[20]=o.bdw??0.5;
+  ue(ab,j,o){const u=new Uint32Array(ab,j*256,36),f=new Float32Array(ab,j*256,36);if(o.k)f.set(o.k,24);f[20]=o.bdw!=null?o.bdw:0.5;f[21]=o.p0||0;f[22]=o.p1||0;f[23]=o.p2!=null?o.p2:-1;
     u[0]=this.n;u[1]=o.m||0;u[2]=o.x0||0;u[3]=o.kk||0;f[4]=this.W;f[5]=o.lam||0;f[6]=o.sig||0;f[7]=o.dz||0;f[8]=o.f||0;f[9]=o.cs||0;
-    f[10]=o.a2||0;f[11]=o.ap2??1e30;f[12]=o.wgt||0;f[13]=o.lamD||0;f[14]=o.mtf||1;u[15]=o.seed||0;f[16]=this.kmax2;u[17]=o.mode||0;u[18]=o.start||0;u[19]=o.cnt||0}
+    f[10]=o.a2||0;f[11]=o.ap2!=null?o.ap2:1e30;f[12]=o.wgt||0;f[13]=o.lamD||0;f[14]=o.mtf||1;u[15]=o.seed||0;f[16]=this.kmax2;u[17]=o.mode||0;u[18]=o.start||0;u[19]=o.cnt||0}
   pass(fn){const d=this.dev,enc=d.createCommandEncoder(),p=enc.beginComputePass(),G=Math.ceil(this.n*this.n/256);
     const run=(e,j,g=G)=>{p.setPipeline(this.p[e]);p.setBindGroup(0,this.bg,[j*256]);p.dispatchWorkgroups(g)};
     const fft=(k,dir)=>{for(const col of [0,1]){p.setPipeline(this.ffts[`${this.n}${dir}${col}`]);p.setBindGroup(0,this.fb[k]);p.dispatchWorkgroups(this.n)}};
     fn(run,fft);p.end();return enc}
+  // B: the elements {Z, B}, or a number for carbon. Returns the fraction of the electrons the band limit kept.
   async exit(xy,offs,nz,dz,E,B=0.5){
-    const q=this.dev.queue,l=core.lam(E),s=core.sig(E);
+    const q=this.dev.queue,l=core.lam(E),s=core.sig(E),sp=core.list(B),ns=sp.length,ks=sp.map(e=>core.kirk(e.Z));
     this.ensureAT(xy.byteLength);q.writeBuffer(this.AT,0,xy);
-    for(let j0=0;j0<nz;j0+=500){
-      const j1=Math.min(nz,j0+500),ab=new ArrayBuffer(256*(j1-j0));
-      for(let j=j0;j<j1;j++)this.ue(ab,j-j0,{lam:l,sig:s,dz,start:offs[j],cnt:offs[j+1]-offs[j],bdw:B});
+    // one uniform block per element present in a slice, at least one per slice
+    const J=[];for(let j=0;j<nz;j++){const o=j*ns,L=[];for(let t=0;t<ns;t++)if(offs[o+t+1]>offs[o+t])L.push(t);J.push(L.length?L:[-1])}
+    for(let j0=0;j0<nz;){
+      let j1=j0,m=0;while(j1<nz&&m+J[j1].length<=500){m+=J[j1].length;j1++}
+      const ab=new ArrayBuffer(256*m);let e=0;
+      for(let j=j0;j<j1;j++)J[j].forEach((t,i)=>this.ue(ab,e++,t<0?{lam:l,sig:s,dz}:{lam:l,sig:s,dz,start:offs[j*ns+t],cnt:offs[j*ns+t+1]-offs[j*ns+t],bdw:sp[t].B,k:ks[t],mode:i?0:1}));
       q.writeBuffer(this.U,0,ab);
-      q.submit([this.pass((run,fft)=>{
-        if(j0===0)run('initpsi',0);
-        for(let j=j0;j<j1;j++){const c=offs[j+1]-offs[j],e=j-j0;
-          if(c){run('deposit',e,Math.ceil(c/64));run('rho2a',e);fft('A',-1);run('mulvk',e);fft('A',1);run('transmit',e)}
-          fft('P',-1);run('prop',e);if(j<nz-1)fft('P',1)}
-      }).finish()]);
+      const a=j0,b=j1;
+      const enc=this.pass((run,fft)=>{
+        if(a===0)run('initpsi',0);
+        let k=0;
+        for(let j=a;j<b;j++){let used=0;
+          for(const t of J[j]){if(t<0)continue;const c=offs[j*ns+t+1]-offs[j*ns+t];run('deposit',k,Math.ceil(c/64));run('rho2a',k);fft('A',-1);run('mulvk',k);k++;used++}
+          if(!used)k++;
+          if(used){fft('B',1);run('transmit',k-1)}
+          fft('P',-1);run('prop',k-1);if(j<nz-1)fft('P',1)}
+        if(b===nz){run('fluxk',k-1);fft('A',-1)}
+      });
+      if(b===nz)enc.copyBufferToBuffer(this.A,0,this.FLX,0,8);
+      q.submit([enc.finish()]);j0=j1;
     }
-    await q.onSubmittedWorkDone();
+    await this.FLX.mapAsync(GPUMapMode.READ);const f=new Float32Array(this.FLX.getMappedRange().slice(0))[0]/this.n**4;this.FLX.unmap();
+    if(this.lost||this.err)throw new Error(this.err||'GPU device lost');
+    return f;
   }
   async image(o){
-    const q=this.dev.queue,l=core.lam(o.E),nd=o.spread>0?core.GH:{x:[0],w:[1]},ab=new ArrayBuffer(256*nd.x.length);
-    nd.x.forEach((x,j)=>this.ue(ab,j,{lam:l,f:o.df+Math.SQRT2*o.spread*x,cs:o.cs,a2:(Math.PI*o.alpha/l)**2,ap2:o.ap>0?(o.ap/l)**2:1e30,wgt:nd.w[j],mode:j?0:1}));
+    const q=this.dev.queue,l=core.lam(o.E),nd=o.spread>0?core.GH:{x:[0],w:[1]},M=o.M==null?-1:o.M,nm=M<=0?1:M===1?3:6,J=[];
+    nd.x.forEach((x,a)=>{for(let m=0;m<nm;m++)J.push({lam:l,f:o.df+Math.SQRT2*o.spread*x,cs:o.cs,a2:(Math.PI*o.alpha/l)**2,ap2:o.ap>0?(o.ap/l)**2:1e30,wgt:nd.w[a],mode:J.length?0:1,p0:m,p1:o.zm||0,p2:M})});
+    const ab=new ArrayBuffer(256*J.length);J.forEach((x,j)=>this.ue(ab,j,x));
     q.writeBuffer(this.U,0,ab);
-    q.submit([this.pass((run,fft)=>{nd.x.forEach((x,j)=>{run('ctf',j);fft('B',1);run('accum',j)})}).finish()]);
+    q.submit([this.pass((run,fft)=>{J.forEach((x,j)=>{run('ctf',j);fft('B',1);run('accum',j)});
+      nd.x.forEach((x,a)=>run('bgk',a*nm));fft('A',-1);run('addbg',0)}).finish()]);   // LT-13 background
     await q.onSubmittedWorkDone();
   }
   async frame(o){
@@ -501,6 +921,7 @@ class GPUEngine{
     q.submit([enc.finish()]);
     await this.READ.mapAsync(GPUMapMode.READ,0,len*4);
     const a=new Float32Array(this.READ.getMappedRange(0,len*4).slice(0));this.READ.unmap();
+    if(this.lost||this.err)throw new Error(this.err||'GPU device lost');
     return {img:a.subarray(0,o.m*o.m),dif:a.subarray(o.m*o.m)};
   }
 }
@@ -512,8 +933,23 @@ const ry=a=>{const c=Math.cos(a),s=Math.sin(a);return[c,0,s,0,1,0,-s,0,c]};
 const FACE={c:[1,0,0,0,1,0,0,0,1],a:[0,1,0,0,0,1,1,0,0],b:[0,0,1,1,0,0,0,1,0]};
 const AXIS={c:[0,1,2],a:[1,2,0],b:[2,0,1]};
 
-const st={name:'040',face:'c',a:0,b:0,T:50,kv:120,cs:0.5,df:50,spread:2.8,div:1,ap:0,dose:10000,noise:true,live:true,fft:true,phos:false,zoom:1,pan:[0,0],seed:1,det:false,yaw:-0.62,pitch:0.42,K:293,flake:false,autoFlake:false,ls:0,tw:0};
-let meta=[],cur=null,atoms={},cloud=new Float32Array(0),E=null,frameData=null;
+const st={name:'040',face:'c',a:0,b:0,T:50,kv:120,cs:0.5,df:50,spread:2.8,div:1,ap:0,dose:10000,noise:true,live:true,fft:true,phos:false,zoom:1,pan:[0,0],seed:1,det:false,yaw:-0.62,pitch:0.42,K:293,flake:false,autoFlake:false,ls:0,tw:0,Bel:{}};
+// Elements: symbols and standard atomic weights, index = Z. kinds[name] gives each atom's index in cur.sp (null: one element).
+const SYM=['','H','He','Li','Be','B','C','N','O','F','Ne','Na','Mg','Al','Si','P','S','Cl','Ar','K','Ca','Sc','Ti','V','Cr','Mn','Fe','Co','Ni','Cu','Zn','Ga','Ge','As','Se','Br','Kr','Rb','Sr','Y','Zr','Nb','Mo','Tc','Ru','Rh','Pd','Ag','Cd','In','Sn','Sb','Te','I','Xe','Cs','Ba','La','Ce','Pr','Nd','Pm','Sm','Eu','Gd','Tb','Dy','Ho','Er','Tm','Yb','Lu','Hf','Ta','W','Re','Os','Ir','Pt','Au','Hg','Tl','Pb','Bi','Po','At','Rn','Fr','Ra','Ac','Th','Pa','U','Np','Pu','Am','Cm','Bk','Cf','Es','Fm','Md','No','Lr'],MASS=[0,1.008,4.0026,6.94,9.01218,10.81,12.011,14.007,15.999,18.9984,20.1797,22.9898,24.305,26.9815,28.085,30.9738,32.06,35.45,39.948,39.0983,40.078,44.9559,47.867,50.9415,51.9961,54.938,55.845,58.9332,58.6934,63.546,65.38,69.723,72.63,74.9216,78.971,79.904,83.798,85.4678,87.62,88.9058,91.224,92.9064,95.95,97.9072,101.07,102.906,106.42,107.868,112.414,114.818,118.71,121.76,127.6,126.904,131.293,132.905,137.327,138.905,140.116,140.908,144.242,144.913,150.36,151.964,157.25,158.925,162.5,164.93,167.259,168.934,173.054,174.967,178.49,180.948,183.84,186.207,190.23,192.217,195.084,196.967,200.592,204.38,207.2,208.98,208.982,209.987,222.018,223.02,226.025,227.028,232.038,231.036,238.029,237.048,244.064,243.061,247.07,247.07,251.08,252.083,257.095,258.098,259.101,262.11];
+const ZOF={};SYM.forEach((x,z)=>{if(z)ZOF[x]=z});
+let meta=[],cur=null,atoms={},kinds={},cloud=new Float32Array(0),cloudS=null,E=null,frameData=null;
+// Elements of a specimen (Z, in the order of its atoms' species index). Built-in entries list them as el: [["Sr",64],…].
+const spOf=m=>m.el?m.el.map(e=>ZOF[e[0]]):m.sp||[6];
+const B_DEF=0.5;   // Å², for elements without a model of their own: only carbon's B follows the temperature
+const bOfZ=Z=>st.Bfix!=null?st.Bfix:Z===6?bOf(st.K):st.Bel[Z]!=null?st.Bel[Z]:B_DEF;
+const species=()=>cur.sp.map(Z=>({Z,B:bOfZ(Z)}));
+const hasC=()=>!cur||cur.sp.includes(6);   // graphite's marks (0.34 and 0.21 nm) belong to specimens with carbon
+const carbonOnly=()=>cur.sp.every(Z=>Z===6),zMax=()=>Math.max(...cur.sp);
+// Strong scatterers need finer sampling than light elements (LT-10). Error of the image against a finer run (0.125 Å slices, finer pixels, B = 0.5 Å²,
+// up to 10 nm thick, 120 and 300 kV, Cs 0.5 and 0.01 mm), in units of the mean intensity: up to Z = 20 at most 0.025 with 1 Å slices and 0.125 Å
+// pixels; Z = 21-70 at most 0.04 with 0.5 Å and 0.0625 Å; above 70 (0.05 with those) at most 0.025 with 0.25 Å and 0.04 Å. Sharper atoms (B near 0) are worse. This is convergence only: the
+// projected potential itself differs from abTEM's 3D one by up to 0.06 for 3 nm of gold (validation/elements.py).
+const Z_FINE=20,heavy=()=>zMax()>Z_FINE,dzHeavy=()=>zMax()>70?0.25:0.5;
 const AMAX=90,FILM_A=70,BMAX=70,TMAX=10,HOLD_A=40,HOLD_B=30,HOLD_K=1573;
 // Thermal vibration of carbon, Debye model: <u²> per direction = 3ħ²/(m kB θ) [ (1/x²)∫₀ˣ t/(eᵗ−1) dt + 1/4 ], x = θ/T; B = 8π²<u²>.
 // θ is calibrated so that B = 0.5 Å² at 293 K, the value whose images match the paper's MacTempas ones.
@@ -524,7 +960,18 @@ function debyeU2(T,th){const x=th/Math.max(T,1e-3),X=Math.min(x,60),N=400;let I=
 const THETA=(()=>{let lo=200,hi=3000;for(let i=0;i<60;i++){const m=(lo+hi)/2;if(8*Math.PI**2*debyeU2(293,m)>0.5)lo=m;else hi=m}return (lo+hi)/2})();
 const bOf=T=>8*Math.PI**2*debyeU2(T,THETA);
 const rot=()=>m3(rx(st.a*Math.PI/180),ry(st.b*Math.PI/180));   // film frame -> lab (beam along +z)
-function geom(){const L=cur.L,ax=AXIS[st.face],S=Math.min(L[ax[0]],L[ax[1]]);return {S,W:S+2*PAD,Lb:L[ax[2]]}}
+// Margin around the field (Å). The objective lens moves image detail sideways by R(k) = |Cs λ³k³ − Δf λk|
+// (delocalisation); detail from beyond the simulated window would wrap into the field. The spatial-coherence envelope is
+// exactly exp(−(πα/λ)² R²) and the temporal one and the aperture bound k, so the margin covers the largest R whose
+// detail survives them (product > 0.03), in 4 Å steps between 12 and 64 Å. Found by validation/ (LT-12): a fixed 12 Å
+// let the seam leak into the field edge at Scherzer focus.
+let padK='',padV=12;
+function pad(){const k=[st.kv,st.cs,st.df,st.spread,st.div,st.ap].join('|');if(k===padK)return padV;
+  const l=core.lam(st.kv*1e3),cs=st.cs*1e7,df=st.df*10,sp=st.spread*10,a=Math.PI*st.div*1e-3/l,kap=st.ap>0?st.ap*1e-3/l:Infinity;let R=0;
+  for(let q=0.01;q<=4&&q<=kap;q+=0.01){const Et=Math.exp(-0.5*(Math.PI*l*sp*q*q)**2);if(Et<0.03)break;
+    const r=Math.abs(cs*l*l*l*q*q*q-df*l*q);if(Et*Math.exp(-((a*r)**2))>0.03&&r>R)R=r}
+  padK=k;return padV=Math.min(64,Math.max(12,Math.ceil((R+4)/4)*4))}
+function geom(){const L=cur.L,ax=AXIS[st.face],S=Math.min(L[ax[0]],L[ax[1]]),P=pad();return {S,W:S+2*P,Lb:L[ax[2]],P}}
 const scherzer=()=>Math.sqrt(1.5*st.cs*1e7*core.lam(st.kv*1e3))/10;
 
 // Turbostratic graphite, built here so the layer rotation can change continuously. Bernal (AB) layers, each turned
@@ -552,6 +999,8 @@ async function loadAtoms(name){
   const bin=atob((await r.text()).trim()),u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);
   const q=new Uint16Array(u8.buffer),L=meta.find(m=>m.name===name).L,P=new Float32Array(q.length);
   for(let i=0;i<q.length;i++){const k=i%3;P[i]=(q[i]+0.5)/65536*L[k]-L[k]/2}
+  const el=meta.find(m=>m.name===name).el;kinds[name]=null;
+  if(el&&el.length>1){const k=new Uint8Array(q.length/3);let a=0;el.forEach((e,t)=>{k.fill(t,a,a+e[1]);a+=e[1]});if(a!==k.length)throw new Error(`atoms/${name}.txt: ${k.length} atoms, ${a} expected`);kinds[name]=k}
   return atoms[name]=P;
 }
 // Film-frame box holding every atom the beam column can meet for tilts up to (am, bm) degrees.
@@ -561,7 +1010,7 @@ function cloudBox(am,bm){const g=geom(),h=g.W/2+1,t=st.T/2,d=Math.PI/180;let ex=
     for(const X of [-h,h])for(const Y of [-h,h])for(const z of [-t,t]){const u=X-R[2]*z,v=Y-R[5]*z;
       ex=Math.max(ex,Math.abs((u*R[4]-R[1]*v)/det));ey=Math.max(ey,Math.abs((R[0]*v-R[3]*u)/det))}}
   return [ex+2,ey+2,t+1]}
-let cloudTilt=[0,0],scaled={k:'',P:null};
+let cloudTilt=[0,0],cloudW=0,scaled={k:'',P:null};
 // Graphite's layer spacing: stretch the cell along c (cell axis 2) by spacing / native spacing.
 function applyLayer(){if(!cur.layer)return;const f=st.ls/cur.layer;cur.L=[cur.L0[0],cur.L0[1],cur.L0[2]*f];cur.rhoS=cur.rho/f}
 function curAtoms(){const P=atoms[st.name];if(!cur.layer||Math.abs(st.ls-cur.layer)<1e-6)return P;
@@ -573,71 +1022,206 @@ function buildCloud(){
   const ext=cloudBox(...cloudTilt),eo=[0,0,0];
   for(let j=0;j<3;j++)eo[[0,1,2].find(c=>F[3*j+c])]=ext[j];       // FACE is a permutation: film axis j is cell axis c
   const R=[0,1,2].map(k=>Math.ceil(eo[k]/L[k]+0.5));
-  let out=new Float32Array(Math.max(3e5,n*24)),k=0;
+  let out=new Float32Array(Math.max(3e5,n*24)),k=0;const kd=kinds[st.name]||null;let outS=kd?new Uint8Array(out.length/3):null;
   for(let i=-R[0];i<=R[0];i++)for(let j=-R[1];j<=R[1];j++)for(let l=-R[2];l<=R[2];l++){
     const o=[i*L[0],j*L[1],l*L[2]];
     if(o.some((v,a)=>Math.abs(v)-L[a]/2>eo[a]))continue;
     for(let a=0;a<n;a++){const x=P[3*a]+o[0],y=P[3*a+1]+o[1],z=P[3*a+2]+o[2];
-      if(Math.abs(x)<eo[0]&&Math.abs(y)<eo[1]&&Math.abs(z)<eo[2]){if(k+3>out.length){const t=new Float32Array(out.length*2);t.set(out);out=t}
+      if(Math.abs(x)<eo[0]&&Math.abs(y)<eo[1]&&Math.abs(z)<eo[2]){if(k+3>out.length){const t=new Float32Array(out.length*2);t.set(out);out=t;if(kd){const u=new Uint8Array(t.length/3);u.set(outS);outS=u}}
+        if(kd)outS[k/3]=kd[a];
         out[k++]=F[0]*x+F[1]*y+F[2]*z;out[k++]=F[3]*x+F[4]*y+F[5]*z;out[k++]=F[6]*x+F[7]*y+F[8]*z}}
   }
-  cloud=out.slice(0,k);upload3D();
+  cloud=out.slice(0,k);cloudS=kd?outS.slice(0,k/3):null;cloudW=geom().W;upload3D();
 }
+function beamHalf(){const g=geom(),R=rot(),t=st.T/2;
+  return st.flake?g.S/2*(Math.abs(R[6])+Math.abs(R[7]))+t*Math.abs(R[8])+0.5    // half-length of the flake box along the beam
+                 :(t+g.W/2*(Math.abs(R[6])+Math.abs(R[7])))/Math.abs(R[8])}     // beam path half-length through the tilted film
 function slab(n,dz0,nzMax=1e9){
-  const g=geom(),R=rot(),W=g.W,h=W/2,t=st.T/2,c=cloud,N=c.length/3;
-  const fs=g.S/2,zm=st.flake?fs*(Math.abs(R[6])+Math.abs(R[7]))+t*Math.abs(R[8])+0.5    // half-length of the flake box along the beam
-                          :(t+h*(Math.abs(R[6])+Math.abs(R[7])))/Math.abs(R[8]);      // beam path half-length through the tilted film
+  const g=geom(),R=rot(),W=g.W,h=W/2,t=st.T/2,c=cloud,N=c.length/3,ns=cloudS?cur.sp.length:1;
+  const fs=g.S/2,zm=beamHalf();
   const nz=Math.max(1,Math.min(nzMax,Math.round(2*zm/dz0))),dz=2*zm/nz,dx=W/n;
-  const sx=new Float32Array(N),sy=new Float32Array(N),si=new Int32Array(N),offs=new Uint32Array(nz+1);let k=0;
+  const sx=new Float32Array(N),sy=new Float32Array(N),si=new Int32Array(N),offs=new Uint32Array(nz*ns+1);let k=0;
   for(let a=0;a<N;a++){const x=c[3*a],y=c[3*a+1],z=c[3*a+2];if(z<-t||z>=t||(st.flake&&(Math.abs(x)>=fs||Math.abs(y)>=fs)))continue;
     const lx=R[0]*x+R[1]*y+R[2]*z;if(lx<-h||lx>=h)continue;
     const ly=R[3]*x+R[4]*y+R[5]*z;if(ly<-h||ly>=h)continue;
     const lz=R[6]*x+R[7]*y+R[8]*z;
-    const s=Math.max(0,Math.min(nz-1,Math.floor((lz+zm)/dz)));sx[k]=(lx+h)/dx;sy[k]=(ly+h)/dx;si[k]=s;offs[s+1]++;k++}
-  for(let j=0;j<nz;j++)offs[j+1]+=offs[j];
+    const s=Math.max(0,Math.min(nz-1,Math.floor((lz+zm)/dz)))*ns+(cloudS?cloudS[a]:0);sx[k]=(lx+h)/dx;sy[k]=(ly+h)/dx;si[k]=s;offs[s+1]++;k++}
+  for(let j=0;j<nz*ns;j++)offs[j+1]+=offs[j];
   const pos=offs.slice(),xy=new Float32Array(2*k);
   for(let q=0;q<k;q++){const p=pos[si[q]]++;xy[2*p]=sx[q];xy[2*p+1]=sy[q]}
-  return {xy,offs,nz,dz,count:k};
+  return {xy,offs,nz,dz,count:k,ns};
 }
+
+// ---------- GPU self-check ----------
+// Some GPU drivers (old or patched systems) offer WebGPU but compute wrong numbers or hang. Before it is used, the GPU
+// computes a small random specimen that the CPU also computes, and the two must agree; later, any GPU step that takes
+// longer than GPU_TIMEOUT counts as a failure. Either way the page falls back to the CPU and says why.
+const GPU_TIMEOUT=30000;
+const withTimeout=(p,ms,what)=>Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej(new Error(`${what} took more than ${ms/1000} s`)),ms))]);
+async function gpuCheck(G){
+  const n=256,W=30,N=80,nz=4,rnd=mulberry(3),xy=new Float32Array(2*N),offs=new Uint32Array(2*nz+1),sp=[{Z:6,B:0.5},{Z:38,B:0.7}];
+  for(let a=0;a<2*N;a++)xy[a]=rnd()*n;for(let j=0;j<=2*nz;j++)offs[j]=Math.round(j*N/nz/2);
+  const o={E:120e3,df:500,cs:0.5e7,spread:28,alpha:1e-3,ap:0,M:2,zm:4},fo={dose:0,mtf:MTF,seed:1,x0:0,m:n,kk:20};
+  const a=await withTimeout((async()=>{await G.grid(n,W);await G.exit(xy.slice(),offs.slice(),nz,2,120e3,sp);await G.image(o);return G.frame(fo)})(),15000,'the GPU self-check');
+  core.grid(n,W);core.exitWave(xy,offs,nz,2,120e3,sp);core.image(o);const b=core.frame(fo);
+  let sa=0,sb=0,sab=0,saa=0,sbb=0,mx=0;const M=b.img.length;
+  for(let i=0;i<M;i++){sa+=a.img[i];sb+=b.img[i]}const ma=sa/M,mb=sb/M;
+  for(let i=0;i<M;i++){const x=a.img[i]-ma,y=b.img[i]-mb;sab+=x*y;saa+=x*x;sbb+=y*y;mx=Math.max(mx,Math.abs(a.img[i]-b.img[i]))}
+  const rr=sab/Math.sqrt(saa*sbb);
+  if(!(rr>0.999&&mx<1e-3))throw new Error(`its results differ from the CPU's (r = ${rr===rr?rr.toFixed(4):'NaN'})`);
+}
+const gpuFailed=why=>`<span class="warn">WebGPU failed on this computer: ${why}.</span> `;
+
+// How to get the GPU version, for the visitor's browser and the reason the page is on the CPU. Pure: the tests call it
+// with other browsers' values. Version numbers: gpuweb implementation status and Wikipedia (2026); the Firefox-on-Linux
+// steps were tested here (Firefox 155).
+function gpuHelp(o){
+  const ua=o.ua,ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&o.touch>1),android=/Android/.test(ua),mac=!ios&&/Macintosh/.test(ua),
+    linux=!android&&/Linux|CrOS|X11/.test(ua),ff=/Firefox\//.test(ua),chrome=!ff&&/Chrome\//.test(ua),accel='In Settings › System, turn on “Use graphics acceleration when available” and restart the browser.';
+  if(o.cpu)return ['The address contains ?cpu, which turns the GPU off. Remove it and reload the page.'];
+  if(!o.secure)return ['WebGPU needs a secure connection. Open the page with an address that starts with https.'];
+  if(o.why)return ['This browser offers WebGPU, but it failed on this computer. Update the browser and the graphics driver, then reload the page.','If it still fails, try another browser (Chrome, Edge, Firefox or Safari).'];
+  let s;
+  if(ios)s=['Update to iOS or iPadOS 26 or later.','Reload the page in Safari.'];
+  else if(android)s=['Use an up-to-date Chrome (121 or later, Android 12 or later). Not every phone has a suitable graphics chip.'];
+  else if(linux&&ff)s=['Type about:config in the address bar, press Enter and accept the warning.','Search for dom.webgpu.enabled and double-click it, so that it says true.','Reload this page.'];
+  else if(linux)s=['Update the browser: Chrome needs version 144 or later with Intel graphics, 147 or later with NVIDIA graphics.',accel,'Or use Firefox: open this page there and follow the same link for the steps.'];
+  else if(mac&&ff)s=['Firefox needs version 145 or later on an Apple silicon Mac with macOS 26. On other Macs, use Chrome or Edge.'];
+  else if(mac&&!chrome)s=['Safari needs version 26 or later. Update it, or use Chrome or Edge.'];
+  else if(ff)s=['Update Firefox to version 141 or later, or use Chrome or Edge.'];
+  else s=['Update the browser (Chrome or Edge 113 or later).',accel];
+  if(o.framed)s.push('This page is shown inside another page. If the steps do not help, open it on its own, in its own tab.');
+  return s}
+const gpuWhere=()=>({ua:navigator.userAgent,touch:navigator.maxTouchPoints||0,secure:window.isSecureContext!==false,cpu:/[?&]cpu\b/.test(location.search),
+  why:GPUEngine.why||'',framed:window.top!==window});
+let gpuOpen=false;
+function showGpuHelp(){const b=$('gpubox');b.hidden=!(gpuOpen&&E&&E.kind==='cpu');if(b.hidden)return;
+  b.innerHTML=`<h2>${TR('How to get the GPU version')}</h2><ol>${gpuHelp(gpuWhere()).map(t=>`<li>${esc(TR(t))}</li>`).join('')}</ol><p>${TR('The images follow the same physics either way; the GPU computes them faster and on a finer grid. A computer managed by a company may have the GPU blocked.')}</p>`}
+const showEng=()=>{if(!E)return;$('eng').innerHTML=TR(E.label())+(E.kind==='cpu'?`<br><button type="button" id="gpuhow" aria-controls="gpubox" aria-expanded="${gpuOpen}">${TR('How to get the GPU version')}</button>`:'');showGpuHelp()};
+$('eng').addEventListener('click',e=>{if(e.target.id==='gpuhow'){gpuOpen=!gpuOpen;showEng();$('gpuhow').focus()}});
 
 // ---------- compute scheduling ----------
 window.__busy=()=>busy;
+let nFrames=0;   // new frames computed; read by the tests through window.__lt
 let busy=false,again=false,tilting=false,tiltTimer=0,lastLive=0;
-const have={gk:'',sk:'',ik:'',fk:''},perf={};
+const have={gk:'',sk:'',ik:'',fk:''},perf={};let coarseK='';
 const optics=()=>({E:st.kv*1e3,df:st.df*10,cs:st.cs*1e7,spread:st.spread*10,alpha:st.div*1e-3,ap:st.ap*1e-3});
+// Order of the coherent modes (LT-17): 2 at rest (6 waves per focus), 0 for quick answers (dragging; the CPU's first image).
+// st.env keeps the first-order envelope of earlier versions and of other codes (validation/ uses it for like-for-like runs).
+const modes=(eng,fine)=>({M:st.env?-1:fine?2:0,zm:eng.zm||0});
 function request(){if(busy){again=true;return}pump()}
+// A frame that is not finite or is all zeros means the engine failed silently (seen with some GPU drivers).
+function checkFrame(img){let lo=Infinity,hi=-Infinity;for(let i=0;i<img.length;i+=7){const v=img[i];if(!(v===v)||v===Infinity||v===-Infinity)throw new Error('the engine returned an invalid image (NaN)');if(v<lo)lo=v;if(v>hi)hi=v}
+  if(!(hi>1e-6))throw new Error('the engine returned a blank image')}   // intensity is about 1 even in vacuum; all zeros is a failed readback
 // Status under the screen: computing vs ready, and the live-noise frame rate.
 const fr=[];let chipT=0,pubMsg=-1e9;
-function setStat(kind,txt){const s=$('stat');s.className='stat '+kind;$('statt').textContent=txt;clearTimeout(chipT);
-  if(kind==='busy'&&!tilting)chipT=setTimeout(()=>{$('chip').textContent=txt.split(' · ')[0]+'…';$('chip').hidden=false},250);else $('chip').hidden=true}
-const readyText=()=>`Image ready${perf.total?` in ${(perf.total/1000).toFixed(1)} s`:''} · ${st.live&&st.noise?`live noise ${fr.length} fps`:'still frame'}${performance.now()-pubMsg<8000?' · publication image saved':''}`;
+let statNow=null;
+function setStat(kind,txt){statNow=txt;const s=$('stat');s.className='stat '+kind;$('statt').textContent=TR(txt);clearTimeout(chipT);
+  if(kind==='busy'&&!tilting)chipT=setTimeout(()=>{$('chip').textContent=TR(txt.split(' · ')[0])+'…';$('chip').hidden=false},250);else $('chip').hidden=true}
+const readyText=()=>`Image ready${perf.total?` in ${(perf.total/1000).toFixed(1)} s`:''}${E&&E.kind==='cpu'&&frameData?` · ${frameData.q}²${refining&&E.ref&&frameData.q<refineGrid()?`, refining to ${refineGrid()}²…`:''}`:''} · ${st.live&&st.noise?`live noise ${fr.length} fps`:'still frame'}${performance.now()-pubMsg<8000?' · publication image saved':''}`;
 function readyStat(){if(tilting)setStat('busy','Preview while you move · full quality when you stop');else setStat('ready',readyText())}
-function fpsMark(){const t=performance.now();fr.push(t);while(fr.length&&fr[0]<t-1000)fr.shift();if($('stat').classList.contains('ready'))$('statt').textContent=readyText()}
+function fpsMark(){const t=performance.now();fr.push(t);while(fr.length&&fr[0]<t-1000)fr.shift();if($('stat').classList.contains('ready'))$('statt').textContent=TR(readyText())}
+// Keys that say which stage must be recomputed: grid (gk), specimen/exit wave (sk), image (ik), frame (fk).
+function stateKeys(n,dz0,eng){const g=geom(),gk=n+'|'+g.W,nzMax=eng.kind==='gpu'?(tilting?300:800):(tilting?60:160);
+  return {g,gk,nzMax,sk:[st.name,st.face,st.a,st.b,st.T,st.kv,st.K,st.Bfix,JSON.stringify(st.Bel),st.ls,st.tw,st.flake,dz0,nzMax,gk].join('|')}}
+function frameOpts(g,n){const dx=g.W/n,x0=Math.round(g.P/dx),m=Math.min(n-x0,Math.round(g.S/dx)),kk=Math.min(n/2-1,Math.round(KSHOW*g.W));
+  return {fo:{dose:st.noise?st.dose:0,mtf:MTF,seed:st.live&&st.noise?st.seed:7,x0,m,kk},m,kk}}
+// (st.Bfix, a fixed B in Å² for every element, is used by validation/: bOfZ)
+// Grid for a view at rest: pixels of at most 0.125 Å, which thick crystals need (LT-14: 0.2 Å gave r = 0.95), up to
+// 2048². Standard specimens (W ≈ 10 nm with margins) get 1024²; large uploads (W > 12.8 nm) get 2048².
+const fineGrid=(W,px=0.125)=>Math.min(2048,Math.max(256,1<<Math.ceil(Math.log2(W/px))));
+const restGrid=()=>E.kind==='gpu'?Math.max(E.final,fineGrid(geom().W)):E.final;
+// Grid and slice thickness for a view at rest. Heavy elements (LT-10) get 0.0625 Å pixels and dzHeavy() slices if the measured GPU rate
+// says the exit wave takes at most Q_MS, else the finest of the coarser settings; qualityNote() says when that falls short.
+const Q_MS=4000,PX_HEAVY=0.0625;
+const cost=(nz,n,ns)=>nz*(ns+3)/4*n*n*Math.log2(n);   // FFT work of an exit wave; one carbon slice = 4 FFTs
+function restQuality(){const n=restGrid(),dz=E.dzFinal;if(E.kind!=='gpu'||!heavy()||!E.rate)return {n,dz};
+  const N=Math.max(n,fineGrid(geom().W,PX_HEAVY)),dh=dzHeavy(),nz=d=>Math.min(800,2*beamHalf()/d),ns=cloudS?cur.sp.length:1;
+  for(const [m,d] of [[N,dh],[N,0.5],[N,dz],[n,0.5]])if(E.rate*cost(nz(d),m,ns)<=Q_MS)return {n:m,dz:d};
+  return {n,dz}}
+const refineDz=()=>heavy()?1:E.dzFinal;
+const refineGrid=()=>Math.max(E.ref.final,fineGrid(geom().W));
+function showFrame(r,g,n,m,kk,sk){checkFrame(r.img);frameData={...r,sk,m,K:2*kk+1,S:g.S,kshow:kk/g.W,q:n};nFrames++;toneAll();started()}
 async function pump(){
   busy=true;let heavy=0,failed=false;
   try{
     do{again=false;
-      const g=geom(),n=tilting?E.preview:E.final,dz0=tilting?E.dzPrev:E.dzFinal,gk=n+'|'+g.W;
-      if(gk!==have.gk){await E.grid(n,g.W);have.gk=gk;have.sk=''}
-      const nzMax=E.kind==='gpu'?(tilting?300:800):(tilting?60:160),sk=[st.name,st.face,st.a,st.b,st.T,st.kv,st.K,st.ls,st.tw,st.flake,dz0,nzMax,gk].join('|');
-      if(sk!==have.sk){heavy=heavy||performance.now();const t0=performance.now(),sl=slab(n,dz0,nzMax);setStat('busy',`Computing the exit wave · ${n}², ${sl.nz} slices`);
-        await E.exit(sl.xy,sl.offs,sl.nz,sl.dz,st.kv*1e3,bOf(st.K));
-        Object.assign(perf,{exit:performance.now()-t0,nz:sl.nz,dz:sl.dz,atoms:sl.count,n});have.sk=sk;have.ik=''}
-      const o=optics(),ik=JSON.stringify(o)+have.sk;
-      if(ik!==have.ik){heavy=heavy||performance.now();setStat('busy','Computing the image · contrast transfer');const t0=performance.now();await E.image(o);perf.img=performance.now()-t0;have.ik=ik;have.fk=''}
-      const dx=g.W/n,x0=Math.round(PAD/dx),m=Math.min(n-x0,Math.round(g.S/dx)),kk=Math.min(n/2-1,Math.round(KSHOW*g.W));
-      const fo={dose:st.noise?st.dose:0,mtf:MTF,seed:st.live&&st.noise?st.seed:7,x0,m,kk},fk=JSON.stringify(fo)+have.ik;
-      if(fk!==have.fk){const r=await E.frame(fo);frameData={...r,m,K:2*kk+1,S:g.S,kshow:kk/g.W};have.fk=fk;toneAll()}
+      if(cur&&cloudW!==geom().W)buildCloud();   // the optics changed the margin (pad), so the window grew or shrank
+      // CPU: when the refined (1024²) view is still valid and only the frame changes (live noise, dose), draw it there
+      const R=E.kind==='cpu'&&!tilting?E.ref:null;
+      if(R){const rn=refineGrid(),k=stateKeys(rn,refineDz(),R);
+        if(have2.sk===k.sk&&have2.ik===JSON.stringify({...optics(),...modes(R,true)})+k.sk){const {fo,m,kk}=frameOpts(k.g,rn),fk=JSON.stringify(fo)+have2.ik;
+          if(fk!==have2.fk){const t0=performance.now(),r=await R.frame(fo);perf.frame=performance.now()-t0;have2.fk=fk;showFrame(r,k.g,rn,m,kk,k.sk)}
+          continue}}
+      let Q=tilting?{n:E.preview,dz:E.dzPrev}:restQuality(),coarse=false;
+      if(E.slow&&!tilting){const k=stateKeys(Q.n,Q.dz,E).sk;if(k!==have.sk&&k!==coarseK){coarseK=k;coarse=true;Q={n:E.preview,dz:E.dzPrev}}}   // LT-19: a quick coarse image first
+      const n=Q.n,dz0=Q.dz,{g,gk,sk,nzMax}=stateKeys(n,dz0,E);let fresh=false;
+      const G=(p,what)=>E.kind==='gpu'?withTimeout(p,GPU_TIMEOUT,what):p;
+      if(gk!==have.gk){await G(E.grid(n,g.W),'setting up the GPU grid');have.gk=gk;have.sk=''}
+      if(sk!==have.sk){heavy=heavy||performance.now();const t0=performance.now(),sl=slab(n,dz0,nzMax);E.zm=sl.nz*sl.dz/2;setStat('busy',`Computing the exit wave · ${n}², ${sl.nz} slices`);
+        let flux;const stale=E.slow&&!tilting&&!coarse?()=>tilting||stateKeys(n,dz0,E).sk!==sk:null;
+        try{flux=await G(stale?E.exit(sl.xy,sl.offs,sl.nz,sl.dz,st.kv*1e3,species(),stale):E.exit(sl.xy,sl.offs,sl.nz,sl.dz,st.kv*1e3,species()),'the exit wave on the GPU')}
+        catch(x){if(!x.superseded)throw x;have.sk=have.ik='';again=true;continue}
+        Object.assign(perf,{exit:performance.now()-t0,nz:sl.nz,dz:sl.dz,atoms:sl.count,n,ns:sl.ns,flux});have.sk=sk;have.ik='';fresh=true}
+      const o={...optics(),...modes(E,E.kind==='gpu'&&!tilting)},ik=JSON.stringify(o)+have.sk;
+      if(ik!==have.ik){heavy=heavy||performance.now();setStat('busy','Computing the image · contrast transfer');const t0=performance.now();await G(E.image(o),'the image on the GPU');perf.img=performance.now()-t0;have.ik=ik;have.fk=''}
+      const {fo,m,kk}=frameOpts(g,n),fk=JSON.stringify(fo)+have.ik;
+      if(fk!==have.fk){const t0=performance.now(),r=await G(E.frame(fo),'the frame on the GPU');perf.frame=performance.now()-t0;have.fk=fk;showFrame(r,g,n,m,kk,sk)}
+      if(coarse)again=true;
+      if(fresh&&E.kind==='gpu'&&!tilting){const r=perf.exit/cost(perf.nz,n,perf.ns),q0=JSON.stringify(restQuality());E.rate=Math.min(E.rate||Infinity,r);
+        if(n===E.final&&sizeGPU(n)||JSON.stringify(restQuality())!==q0){again=true;showEng()}}
     }while(again);
   }catch(err){
     console.error(err);
-    if(E&&E.kind==='gpu'){E=await CPUEngine.create();$('eng').innerHTML=E.label()+' <span class="warn">(GPU error, fell back)</span>';have.gk='';again=true}
-    else{$('wait').textContent='Simulation error: '+err.message;failed=true;setStat('err','Simulation error')}
+    if(E&&E.kind==='gpu'){try{E.dev.destroy()}catch(e){}GPUEngine.why=err.message;E=await CPUEngine.create();showEng();have.gk='';again=true}
+    else{$('wait').hidden=false;$('wait').textContent=TR('Simulation error: '+err.message);failed=true;setStat('err','Simulation error: '+err.message);window.__ltFail&&window.__ltFail('Simulation error: '+err.message)}   // overlay + status after start, banner before
   }finally{busy=false}
   if(heavy)perf.total=performance.now()-heavy;
-  if(again)request();else if(!failed)readyStat();
-  showPerf();
+  if(again)request();else if(!failed){readyStat();refine()}
+  showPerf();qualityNote();
 }
+// GPU grid at rest. With the field margins (LT-12) a 1024² grid has ~0.1 Å pixels, enough for strong contrast but
+// slightly coarse for 0.2 % contrast specimens (twisted bilayer tbg9: r = 0.996 against abTEM; 2048²: r = 0.9999).
+// After the first two exit waves at rest the page estimates the 2048² time from the measured rate and, if under
+// 250 ms, uses 2048² for images at rest (previews while dragging stay 512²). Slow GPUs keep 1024².
+function sizeGPU(n){if(E.final>=2048||E.sized||heavy())return false;
+  (E.rates=E.rates||[]).push(perf.exit/(perf.nz*n*n*Math.log2(n)));if(E.rates.length<2)return false;
+  E.sized=true;const t=Math.min(...E.rates)*perf.nz*2048*2048*11;
+  if(t>250)return false;E.final=2048;showEng();return true}
+// ---------- CPU refinement (LT-14) ----------
+// The CPU engine answers at 512² (256² while dragging). At 512² the band limit cuts the projected potential, so thick
+// crystals come out wrong (edge-on graphite r = 0.954 against the GPU; 040 r = 0.995). When the controls rest, a
+// second worker recomputes the same view at 1024² (r = 1.000) and the page shows it if nothing changed meanwhile.
+// Any change abandons it between chunks of slices; the first worker stays free for the quick answers.
+const have2={gk:'',sk:'',ik:'',fk:''};let refining=false,refineAgain=false;
+async function refine(){
+  const R=E&&E.kind==='cpu'?E.ref:null;if(!R||tilting||busy)return;
+  if(refining){refineAgain=true;return}                      // the running one finishes or gives up first
+  refining=true;readyStat();
+  try{
+    const n=refineGrid(),dz=refineDz(),{g,gk,sk,nzMax}=stateKeys(n,dz,R);
+    // stale = the view changed (frame-only updates such as live noise do not count)
+    const stale=()=>tilting||stateKeys(n,dz,R).sk!==sk||(have2.sk===sk&&JSON.stringify({...optics(),...modes(R,true)})+sk!==(have2.ikTarget||''));
+    if(gk!==have2.gk){await R.grid(n,g.W);have2.gk=gk;have2.sk=''}
+    if(sk!==have2.sk){const t0=performance.now(),sl=slab(n,dz,nzMax);R.zm=sl.nz*sl.dz/2;
+      const flux=await R.exit(sl.xy,sl.offs,sl.nz,sl.dz,st.kv*1e3,species(),stale);Object.assign(perf,{rn:n,rdz:sl.dz,rflux:flux});perf.rexit=performance.now()-t0;have2.sk=sk;have2.ik=''}
+    const o={...optics(),...modes(R,true)},ik=JSON.stringify(o)+sk;have2.ikTarget=ik;
+    if(stale())return;
+    if(ik!==have2.ik){const t0=performance.now();await R.image(o);perf.rimg=performance.now()-t0;have2.ik=ik;have2.fk=''}
+    if(stale())return;
+    const {fo,m,kk}=frameOpts(g,n),fk=JSON.stringify(fo)+have2.ik;
+    const r=await R.frame(fo);if(stale())return;
+    have2.fk=fk;showFrame(r,g,n,m,kk,sk);qualityNote();
+  }catch(e){if(!e.superseded){console.warn('CPU refinement failed',e);E.ref=null}}
+  finally{refining=false;if(refineAgain&&!busy){refineAgain=false;refine()}else if(!busy)readyStat()}
+}
+// What limits the image now on the screen: too coarse a grid or slices for heavy atoms, electrons scattered past the grid's band limit.
+function qualityNote(){const p=$('qnote'),f=frameData;if(!f||!cur||tilting)return;
+  const ref=E.kind==='cpu'&&E.ref&&f.q===perf.rn&&have2.fk,dz=ref?perf.rdz:perf.dz,flux=ref?perf.rflux:perf.flux,out=[];
+  if(heavy()&&(dz>dzHeavy()*1.1||geom().W/f.q>PX_HEAVY*1.1))out.push(`Heavy atoms need slices of ${dzHeavy()} Å and pixels of ${PX_HEAVY} Å; this image used ${dz.toFixed(1)} Å and ${(geom().W/f.q).toFixed(2)} Å, so it is approximate.`);
+  if(flux<0.99)out.push(`${(100*(1-flux)).toFixed(1)} % of the electrons scattered past the limit of the grid, so the image is approximate. A thinner specimen helps.`);
+  if(zMax()>70&&2*beamHalf()>50)out.push('Thick specimen of very heavy atoms: even at the finest setting, expect errors of several per cent of the mean intensity.');
+  p.hidden=!out.length;p.textContent=out.map(TR).join(' ')}
 function tiltChanged(){
   if(cur&&!st.flake&&Math.abs(st.a)>FILM_A){st.flake=true;st.autoFlake=true;buildCloud()}
   else if(cur&&((Math.abs(st.a)>cloudTilt[0]-0.01&&cloudTilt[0]<FILM_A)||(Math.abs(st.b)>cloudTilt[1]-0.01&&cloudTilt[1]<BMAX)))buildCloud();tilting=true;clearTimeout(tiltTimer);tiltTimer=setTimeout(()=>{tilting=false;request()},260);dirty3D=true;sync();request()}
@@ -679,7 +1263,7 @@ function drawScreen(){
   if(st.fft){const fw=fc.width=Math.round(fc.clientWidth*devicePixelRatio),g2=fc.getContext('2d');fc.height=fw;
     g2.imageSmoothingEnabled=true;g2.drawImage(offF,0,0,fw,fw);
     g2.strokeStyle='rgba(255,179,92,.75)';g2.lineWidth=Math.max(1,fw/220);g2.setLineDash([4,4]);
-    for(const d of [3.35,2.13]){const r=(1/d)/f.kshow*fw/2;if(r<fw/2){g2.beginPath();g2.arc(fw/2,fw/2,r,Math.PI*1.1,Math.PI*1.9);g2.stroke()}}}
+    if(hasC())for(const d of [3.35,2.13]){const r=(1/d)/f.kshow*fw/2;if(r<fw/2){g2.beginPath();g2.arc(fw/2,fw/2,r,Math.PI*1.1,Math.PI*1.9);g2.stroke()}}}
 }
 
 // ---------- contrast transfer function ----------
@@ -706,37 +1290,49 @@ function drawCTF(){
   for(let i=0;i<=1200;i++){const k=i/1200*kmx,v=Math.sin(chi(k))*env(k)*(k>ap?0:1);ctx.lineTo(X(k),Y(v));
     const sv=Math.sin(chi(k));if(k>0.05&&first===null&&Math.sign(sv)!==Math.sign(prev))first=k;if(k>0.02)prev=sv}
   ctx.stroke();
-  const k002=1/3.35;ctx.fillStyle=css('--hot');ctx.fillRect(X(k002)-dpr,T,2*dpr,H-T-B);ctx.textAlign='left';ctx.fillText('0.34 nm',X(k002)+5*dpr,T+13*dpr);
+  const k002=1/3.35;if(hasC()){ctx.fillStyle=css('--hot');ctx.fillRect(X(k002)-dpr,T,2*dpr,H-T-B);ctx.textAlign='left';ctx.fillText('0.34 nm',X(k002)+5*dpr,T+13*dpr)}
   const info=D>0?Math.sqrt(2/(Math.PI*l*D)):null;
-  $('res').textContent=`First zero ${first?(0.1/first).toFixed(2)+' nm':'beyond 0.1 nm'} · information limit ${info?(0.1/info).toFixed(2)+' nm':'set by divergence'}`;
+  $('res').textContent=TR(`First zero ${first?(0.1/first).toFixed(2)+' nm':'beyond 0.1 nm'} · information limit ${info?(0.1/info).toFixed(2)+' nm':'set by divergence'}`);
 }
 
 // ---------- 3D specimen view (WebGL2 impostor spheres) ----------
 const gl=$('gl').getContext('webgl2',{alpha:true,premultipliedAlpha:true,antialias:true});
-let prog=null,vao=null,ibuf=null,nInst=0,dirty3D=true;
+let prog=null,vao=null,ibuf=null,cbuf=null,nInst=0,dirty3D=true;
 const VS=`#version 300 es
-layout(location=0) in vec2 c;layout(location=1) in vec3 p;
+layout(location=0) in vec2 c;layout(location=1) in vec3 p;layout(location=2) in vec4 q;
 uniform mat3 R;uniform mat4 V;uniform mat4 P;uniform vec3 hf;uniform float rad;
-out vec2 uv;out vec3 cv;out float dz;
-void main(){uv=c;dz=0.;cv=vec3(0.);
+out vec2 uv;out vec3 cv;out float dz;out vec3 vc;out float own;out float sz;
+void main(){uv=c;dz=0.;cv=vec3(0.);vc=q.rgb;own=q.a>0.?1.:0.;sz=rad*(q.a>0.?q.a*2.:1.);
   if(abs(p.x)>hf.x||abs(p.y)>hf.y||p.z< -hf.z||p.z>=hf.z){gl_Position=vec4(0.,0.,-2.,1.);return;}
-  vec3 l=R*p;vec4 v=V*vec4(l.x,-l.z,l.y,1.);cv=v.xyz;dz=p.z/hf.z;gl_Position=P*vec4(v.xy+c*rad,v.z,1.);}`;
+  vec3 l=R*p;vec4 v=V*vec4(l.x,-l.z,l.y,1.);cv=v.xyz;dz=p.z/hf.z;gl_Position=P*vec4(v.xy+c*sz,v.z,1.);}`;
 const FS=`#version 300 es
-precision highp float;in vec2 uv;in vec3 cv;in float dz;uniform mat4 P;uniform float rad;uniform vec3 cA;uniform vec3 cB;out vec4 o;
+precision highp float;in vec2 uv;in vec3 cv;in float dz;in vec3 vc;in float own;in float sz;uniform mat4 P;uniform vec3 cA;uniform vec3 cB;out vec4 o;
 void main(){float r2=dot(uv,uv);if(r2>1.)discard;vec3 n=vec3(uv,sqrt(1.-r2));vec3 L=normalize(vec3(-.45,.65,.6));
   float d=max(dot(n,L),0.);float s=pow(max(dot(reflect(-L,n),vec3(0.,0.,1.)),0.),28.);
-  vec3 b=mix(cA,cB,clamp(dz*.5+.5,0.,1.));vec4 q=P*vec4(cv.xy+uv*rad,cv.z+n.z*rad,1.);
+  vec3 b=mix(mix(cA,cB,clamp(dz*.5+.5,0.,1.)),vc*mix(1.05,.8,clamp(dz*.5+.5,0.,1.)),own);vec4 q=P*vec4(cv.xy+uv*sz,cv.z+n.z*sz,1.);
   gl_FragDepth=q.z/q.w*.5+.5;o=vec4(b*(.22+.85*d)+.25*s,1.);}`;
 function initGL(){
   if(!gl)return;
   const sh=(t,s)=>{const x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(x));return x};
   prog=gl.createProgram();gl.attachShader(prog,sh(gl.VERTEX_SHADER,VS));gl.attachShader(prog,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(prog);
+  if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(prog)||'shader link');
   vao=gl.createVertexArray();gl.bindVertexArray(vao);
   const q=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,q);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
   gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
-  ibuf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,ibuf);gl.enableVertexAttribArray(1);gl.vertexAttribPointer(1,3,gl.FLOAT,false,0,0);gl.vertexAttribDivisor(1,1);
+  cbuf=gl.createBuffer();ibuf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,ibuf);gl.enableVertexAttribArray(1);gl.vertexAttribPointer(1,3,gl.FLOAT,false,0,0);gl.vertexAttribDivisor(1,1);
 }
-function upload3D(){if(!gl)return;gl.bindBuffer(gl.ARRAY_BUFFER,ibuf);gl.bufferData(gl.ARRAY_BUFFER,cloud,gl.STATIC_DRAW);nInst=cloud.length/3;dirty3D=true}
+// Colours of the elements on the stage (carbon alone keeps the height shading), as hex; the others get a fixed hue each.
+const COL={1:'#e8ecf0',5:'#e9a3b4',6:'#8b8f94',7:'#6f8cf0',8:'#ee5a52',9:'#8fd67a',14:'#e0b57a',15:'#f0a050',16:'#f0d050',17:'#6fd66f',22:'#a9b0b8',26:'#d98050',28:'#62c26a',29:'#d98a4a',30:'#8d93c8',38:'#5fd08a',42:'#58bcbc',47:'#c9ced4',56:'#4fb84f',79:'#f2c83a',82:'#7d8fa3'};
+const colZ=Z=>COL[Z]||`hsl(${(Z*47)%360},45%,62%)`,rgb=Z=>{const c=colZ(Z);if(c[0]==='#')return [1,3,5].map(i=>parseInt(c.slice(i,i+2),16));
+  const h=((Z*47)%360)/60,f=n=>{const k=(n+h*2)%12;return Math.round(255*(0.62-0.45*0.38*Math.max(-1,Math.min(k-3,Math.min(9-k,1)))))};return [f(0),f(8),f(4)]};
+const sizeZ=Z=>Z===1?0.6:Z<=10?1:Z<=18?1.3:Z<=36?1.45:1.6;   // × the carbon sphere; the alpha byte holds half of it
+function upload3D(){if(!gl||!prog)return;gl.bindBuffer(gl.ARRAY_BUFFER,ibuf);gl.bufferData(gl.ARRAY_BUFFER,cloud,gl.STATIC_DRAW);nInst=cloud.length/3;dirty3D=true;
+  gl.bindVertexArray(vao);
+  if(carbonOnly()){gl.disableVertexAttribArray(2);gl.vertexAttrib4f(2,0,0,0,0);return}
+  const col=cur.sp.map(Z=>{const c=rgb(Z);return [c[0],c[1],c[2],Math.round(127.5*sizeZ(Z))]}),u=new Uint8Array(4*nInst);
+  for(let i=0;i<nInst;i++){const c=col[cloudS?cloudS[i]:0];u[4*i]=c[0];u[4*i+1]=c[1];u[4*i+2]=c[2];u[4*i+3]=c[3]}
+  gl.bindBuffer(gl.ARRAY_BUFFER,cbuf);gl.bufferData(gl.ARRAY_BUFFER,u,gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(2);gl.vertexAttribPointer(2,4,gl.UNSIGNED_BYTE,true,0,0);gl.vertexAttribDivisor(2,1)}
 const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
 const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],nrm=a=>{const l=Math.hypot(...a);return a.map(v=>v/l)};
 function lookAt(e,c,u){const z=nrm(sub(e,c)),x=nrm(cross(u,z)),y=cross(z,x);return new Float32Array([x[0],y[0],z[0],0,x[1],y[1],z[1],0,x[2],y[2],z[2],0,-dot(x,e),-dot(y,e),-dot(z,e),1])}
@@ -768,7 +1364,7 @@ function draw3D(){
       b.fillStyle=gr;b.beginPath();hull.forEach(p=>b.lineTo(p[0],p[1]));b.closePath();b.fill()};
     const top=PV(wv([0,0,-t-H])),mid=PV(wv([0,0,-t])),bot=PV(wv([0,0,t])),low=PV(wv([0,0,t+H*.55]));
     beam(up,top[1],mid[1],0,.26);beam(down,bot[1],low[1],.16,0);
-    b.font=`500 ${13*dpr}px ${MONO}`;b.fillStyle='#8fd3ff';b.textAlign='center';b.fillText(`e⁻ beam · ${st.kv} kV`,top[0],Math.max(16*dpr,top[1]+16*dpr));
+    b.font=`500 ${13*dpr}px ${MONO}`;b.fillStyle='#8fd3ff';b.textAlign='center';b.fillText(TR(`e⁻ beam · ${st.kv} kV`),top[0],Math.max(16*dpr,top[1]+16*dpr));
   }
   const pc=corners.map(p=>PV(wv([0,3,6].map(i=>R[i]*p[0]+R[i+1]*p[1]+R[i+2]*p[2]))));o.strokeStyle='rgba(233,236,231,.38)';o.lineWidth=dpr;
   for(let i=0;i<8;i++)for(let j=i+1;j<8;j++){const d=(i^j);if(d===1||d===2||d===4){o.beginPath();o.moveTo(...pc[i]);o.lineTo(...pc[j]);o.stroke()}}
@@ -792,32 +1388,43 @@ function sync(){
   const oa=Math.abs(st.a)>HOLD_A,ob=Math.abs(st.b)>HOLD_B,ok=st.K>HOLD_K;
   $('tav').classList.toggle('over',oa);$('tbv').classList.toggle('over',ob);$('tiltnote').hidden=!(oa||ob);
   $('tk').value=st.K;$('tkv').textContent=`${st.K} K · ${st.K-273} °C`;$('tkv').classList.toggle('over',ok);$('tknote').hidden=!ok;
-  {const B=bOf(st.K);$('tki').textContent=`Atoms vibrate by ${Math.sqrt(B/(8*Math.PI**2)).toFixed(3)} Å rms per direction · B = ${B.toFixed(2)} Å²`}
-  $('th').value=(st.T/10).toFixed(1);$('thv').textContent=`${(st.T/10).toFixed(1)} nm`+(g&&Math.abs(st.T-g.Lb)<0.05?' (1 cell)':'');
-  press('face',st.face);press('kv',st.kv);press('shape',st.flake?'flake':'film');$('flakenote').hidden=!(st.flake&&st.autoFlake);$('kvnote').hidden=st.kv<=300;
+  {const B=bOf(st.K);$('tki').textContent=TR(`Atoms vibrate by ${Math.sqrt(B/(8*Math.PI**2)).toFixed(3)} Å rms per direction · B = ${B.toFixed(2)} Å²`)}
+  $('th').max=Math.max(10,Math.ceil((g?g.Lb:0)/10));$('th').value=(st.T/10).toFixed(1);$('thv').textContent=TR(`${(st.T/10).toFixed(1)} nm`+(g&&Math.abs(st.T-g.Lb)<0.05?' (1 cell)':''));
+  press('face',st.face);press('kv',st.kv);press('shape',st.flake?'flake':'film');$('shape').querySelector('[data-v=film]').disabled=!!(cur&&cur.iso);$('flakenote').hidden=!(st.flake&&st.autoFlake);$('kvnote').hidden=st.kv<=300;
   $('lsrow').hidden=$('lsi').hidden=!(cur&&cur.layer);
   $('twrow').hidden=$('twi').hidden=!(cur&&cur.gen==='turbo');if(cur&&cur.gen==='turbo'){$('tw').value=st.tw;$('twv').textContent=`±${st.tw.toFixed(1)}°`}
   if(cur&&cur.layer){$('ls').value=st.ls;$('lsv').textContent=`${st.ls.toFixed(2)} Å`;$('lsv').classList.toggle('over',st.ls<3.2);$('lsnote').hidden=st.ls>=3.2}else $('lsnote').hidden=true;press('ap',st.ap);press('zoom',st.zoom);
   $('cs').value=st.cs;$('csv').textContent=`${st.cs.toFixed(2)} mm`;$('sp').value=st.spread;$('spv').textContent=`${st.spread.toFixed(1)} nm`;
   $('dv').value=st.div;$('dvv').textContent=`${st.div.toFixed(2)} mrad`;
-  $('ds').value=Math.log10(st.dose);$('dsv').textContent=st.noise?`${nf.format(Math.round(st.dose))} e/Å²`:'noise off';
+  $('ds').value=Math.log10(st.dose);$('dsv').textContent=st.noise?`${nf.format(Math.round(st.dose))} e/Å²`:TR('noise off');
   $('bNoise').setAttribute('aria-pressed',st.noise);$('bLive').setAttribute('aria-pressed',st.live);$('bFFT').setAttribute('aria-pressed',st.fft);$('bPh').setAttribute('aria-pressed',st.phos);
   const sch=scherzer(),df=st.df;
   $('dfv').textContent=`${Math.abs(df).toFixed(1)} nm`;
-  $('dfs').textContent=(Math.abs(df)<0.05?'Gaussian focus':df>0?'underfocus':'overfocus')+(Math.abs(df-sch)<0.3&&sch>0.3?' · Scherzer':'');
+  $('dfs').textContent=TR((Math.abs(df)<0.05?'Gaussian focus':df>0?'underfocus':'overfocus')+(Math.abs(df-sch)<0.3&&sch>0.3?' · Scherzer':''));
   $('kg').setAttribute('transform',`rotate(${df*3.6} 50 50)`);$('knob').setAttribute('aria-valuenow',df.toFixed(1));
   $('hud').textContent=`${st.kv} kV · Cs ${st.cs.toFixed(2)} mm · Δf ${df>=0?'−':'+'}${Math.abs(df).toFixed(1)} nm`;
-  if(cur)$('hud2').textContent=`${cur.name} · α ${st.a.toFixed(1)}° β ${st.b.toFixed(1)}° · ${st.K} K · ${st.noise?nf.format(Math.round(st.dose))+' e/Å²':'noise-free'}`;
-  if(cur){$('facts').textContent=`${nf.format(cur.n)} atoms · ${(cur.rhoS??cur.rho).toFixed(2)} g/cm³ · cell ${new Set(cur.L.map(v=>v.toFixed(1))).size>1?cur.L.map(v=>(v/10).toFixed(2)).join(' × '):(cur.L[0]/10).toFixed(2)} nm`;$('struct').value=cur.name}
+  if(cur)$('hud2').textContent=`${cur.user?TR('your structure'):cur.name} · α ${st.a.toFixed(1)}° β ${st.b.toFixed(1)}° · ${st.K} K · ${st.noise?nf.format(Math.round(st.dose))+' e/Å²':TR('noise-free')}`;
+  if(cur&&cur.iso){$('facts').textContent=TR(`${nf.format(cur.n)} atoms · isolated object in a ${(cur.L[0]/10).toFixed(2)} nm box`);$('struct').value=cur.name}
+  else if(cur){$('facts').textContent=TR(`${nf.format(cur.n)} atoms · ${(cur.rhoS!=null?cur.rhoS:cur.rho).toFixed(2)} g/cm³ · cell ${new Set(cur.L.map(v=>v.toFixed(1))).size>1?cur.L.map(v=>(v/10).toFixed(2)).join(' × '):(cur.L[0]/10).toFixed(2)} nm`);$('struct').value=cur.name}
+  $('elkey').hidden=!cur||carbonOnly();$('tki').hidden=!!cur&&!cur.sp.includes(6);
+  $('elkey').innerHTML=!cur||carbonOnly()?'':cur.sp.map(Z=>`<span><i style="background:${colZ(Z)}"></i>${SYM[Z]}</span>`).join('');
+  if(cur)showB();
   drawCTF();
 }
-function showPerf(){if(!perf.n)return;$('perf').textContent=`${perf.n}² · ${perf.nz} slices${perf.dz>2.05?` of ${perf.dz.toFixed(1)} Å`:''} · ${nf.format(perf.atoms)} atoms · ${Math.round(perf.exit)} ms`}
+// Debye–Waller B boxes for the elements other than carbon, rebuilt only when the elements change so that typing is not interrupted.
+let belK='';
+function showB(){const zs=cur.sp.filter(Z=>Z!==6),k=zs.join(',');$('bels').hidden=!zs.length;$('belnote').hidden=!zs.length;
+  if(k!==belK){belK=k;$('bels').innerHTML=zs.length?`<span class="lab">B (Å²)</span>`+zs.map(Z=>`<label>${SYM[Z]} <input inputmode="decimal" data-z="${Z}" aria-label="B ${SYM[Z]}"></label>`).join(''):''}
+  for(const i of $('bels').querySelectorAll('input'))if(document.activeElement!==i)i.value=bOfZ(+i.dataset.z)}
+$('bels').addEventListener('change',e=>{const Z=+e.target.dataset.z,v=parseFloat(e.target.value);if(v>=0&&v<=20)st.Bel[Z]=v;else delete st.Bel[Z];e.target.value=bOfZ(Z);request()});
+function showPerf(){if(!perf.n)return;$('perf').textContent=TR(`${perf.n}² · ${perf.nz} slices${perf.dz>2.05?` of ${perf.dz.toFixed(1)} Å`:''} · ${nf.format(perf.atoms)} atoms · ${Math.round(perf.exit)} ms`)}
 
 async function choose(name){
-  const was=cur;st.name=name;cur={...meta.find(m=>m.name===name)};cur.L0=cur.L.slice();st.ls=cur.layer||0;st.tw=cur.gen==='turbo'?30:0;
+  const was=cur;st.name=name;cur={...meta.find(m=>m.name===name)};cur.sp=spOf(cur);cur.L0=cur.L.slice();st.ls=cur.layer||0;st.tw=cur.gen==='turbo'?30:0;
   if(cur.face)st.face=cur.face;else if(was&&was.face)st.face='c';   // reference crystals open side-on
+  if(cur.iso){st.flake=true;st.autoFlake=false}else if(was&&was.iso)st.flake=false;   // an isolated object is always a finite piece
   $('wait').hidden=!!frameData;
-  await loadAtoms(name);st.T=geom().Lb;buildCloud();have.sk='';sync();request();
+  await loadAtoms(name);st.T=geom().Lb;buildCloud();have.sk='';sync();showEng();request();
   try{history.replaceState(null,'','#'+name)}catch(e){}
 }
 function setFace(f){st.face=f;st.T=geom().Lb;buildCloud();dirty3D=true;sync();request()}
@@ -884,7 +1491,7 @@ const PRESETS=[
   ['Lattice filter','12 mrad aperture',()=>{st.ap=12}],
   ['Hot stage','Corrected 80 kV at 1300 °C',()=>Object.assign(st,{kv:80,cs:0.01,spread:1.0,div:0.5,ap:0,K:1573}),true],
 ];
-$('presets').innerHTML=PRESETS.map((p,i)=>`<button data-i="${i}">${p[0]}<br><span class="small">${p[1]}</span></button>`).join('');
+const showPresets=()=>{$('presets').innerHTML=PRESETS.map((p,i)=>`<button data-i="${i}">${TR(p[0])}<br><span class="small">${TR(p[1])}</span></button>`).join('')};showPresets();
 $('presets').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const p=PRESETS[+b.dataset.i];p[2]();if(p[3])st.df=+scherzer().toFixed(1);sync();request();dirty3D=true});
 
 function resize(){
@@ -893,28 +1500,181 @@ function resize(){
   const s=$('scr');s.width=Math.round(s.clientWidth*dpr);s.height=Math.round(s.clientHeight*dpr);
   dirty3D=true;drawScreen();drawCTF();
 }
-const ro=new ResizeObserver(resize);ro.observe($('stage'));ro.observe($('screen'));ro.observe($('ctf'));
+if(window.ResizeObserver){const ro=new ResizeObserver(resize);ro.observe($('stage'));ro.observe($('screen'));ro.observe($('ctf'))}else{addEventListener('resize',resize);setTimeout(resize,0)}
 
 function tick(t){
   requestAnimationFrame(tick);
   if(dirty3D)draw3D();
-  if(st.live&&st.noise&&E&&!busy&&have.fk&&t-lastLive>(E.kind==='gpu'?80:400)){lastLive=t;st.seed=(st.seed+1)>>>0;request()}
+  // live noise: a new frame at most every 80 ms (GPU) / 400 ms (CPU), and never more than a third of the time busy
+  if(st.live&&st.noise&&E&&!busy&&!refining&&have.fk&&t-lastLive>Math.max(E.kind==='gpu'?80:400,3*(perf.frame||0))){lastLive=t;st.seed=(st.seed+1)>>>0;request()}
 }
 
+function fillMenu(){
+  const opt=m=>`<option value="${m.name}">${m.ref?esc(m.user?`${TR('Your structure')} · ${m.file||TR('file')}`:TR(m.label)):`${m.name} · ${m.rho.toFixed(2)} g/cm³`}</option>`,grp=(g,f)=>meta.some(f)?`<optgroup label="${esc(TR(g))}">${meta.filter(f).map(opt).join('')}</optgroup>`:'';
+  $('struct').innerHTML=grp('Your structure',m=>m.user)+grp('Reference crystals',m=>m.ref&&!m.group&&!m.user)+[...new Set(meta.map(m=>m.group).filter(Boolean))].map(g=>grp(g,m=>m.group===g)).join('')+grp('Virtual carbons',m=>!m.ref);
+}
+// First good image: tell the startup guard, and check the layout (a zero-height screen would show nothing).
+let flat=false;
+function started(){if(window.__ltOK)return;
+  if($('screen').clientHeight<16){if(!flat){flat=true;window.__ltFail&&window.__ltFail('The viewing screen has no height: this browser does not support the page layout.')}return}   // before __ltOK, which silences the banner
+  window.__ltOK=true;window.__ltStage='running'}
+// The 3D stage is not needed for the image, so a WebGL failure is reported on the stage and the page goes on.
+let glMsg='';
+function glFail(msg){glMsg=msg;let p=$('nogl');if(!p){p=document.createElement('p');p.id='nogl';p.className='nogl';$('stage').appendChild(p)}p.textContent=TR(msg)}
 async function boot(){
-  try{initGL()}catch(e){console.error(e)}
+  window.__ltStage='boot';try{initGL()}catch(e){console.error(e);prog=null;glFail('3D view unavailable: '+(e.message||e))}
+  if(!gl)glFail('3D view needs WebGL 2');else $('gl').addEventListener('webglcontextlost',()=>{prog=null;dirty3D=true;glFail('3D view stopped: the graphics context was lost')});
   meta=await (await fetch('structures.json')).json();
-  const opt=m=>`<option value="${m.name}">${m.ref?m.label:`${m.name} · ${m.rho.toFixed(2)} g/cm³`}</option>`,grp=(g,f)=>`<optgroup label="${g}">${meta.filter(f).map(opt).join('')}</optgroup>`;
-  $('struct').innerHTML=grp('Reference crystals',m=>m.ref&&!m.group)+[...new Set(meta.map(m=>m.group).filter(Boolean))].map(g=>grp(g,m=>m.group===g)).join('')+grp('Virtual carbons',m=>!m.ref);
+  fillMenu();
   const h=location.hash.slice(1);const first=meta.some(m=>m.name===h)?h:'040';
-  try{E=/[?&]cpu\b/.test(location.search)?null:await GPUEngine.create()}catch(e){console.warn(e);E=null}
+  window.__ltStage='engine';try{E=/[?&]cpu\b/.test(location.search)?null:await GPUEngine.create();
+    if(E){window.__ltStage='GPU self-check';await gpuCheck(E)}}
+  catch(e){console.warn('WebGPU not used:',e);if(E)try{E.dev.destroy()}catch(x){}GPUEngine.why=e.message;E=null}
   if(!E)E=await CPUEngine.create();
-  $('eng').innerHTML=E.label();
+  showEng();
   st.df=+scherzer().toFixed(1);
-  await choose(first);
+  window.__ltStage='first image ('+E.kind+')';await choose(first);
   requestAnimationFrame(tick);
   if(/selftest/.test(location.search))selftest();
 }
+// ---------- your own structure ----------
+// Read in the page: the file never leaves the computer. Formats: box xyz (line 2 = Lx Ly Lz in Å, as in structures/),
+// extended xyz (Lattice="…", pbc="…", Properties=…), PDB (CRYST1 cell, first model). All elements up to Z = 103 (LT-10); an
+// unknown symbol is an error. A file without a periodic box is an isolated object in a vacuum box,
+// imaged as a flake (no periodic copies). Small cells are repeated to at least UP.MIN_CELL; rectangular and hexagonal cells.
+const UP={MIN_CELL:40,MAX_L:200,MAX_ATOMS:300000,MARGIN:5,ISO_MIN:30,MAX_BYTES:200e6};
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
+const NUM=/^[-+]?(\d+\.?\d*|\.\d+)([eE][-+]?\d+)?$/;
+// The periodic cell: {L}, the edges of an orthogonal box along x, y, z; or, for a hexagonal cell (a = b at 120° or 60°, c perpendicular; LT-18),
+// {L, rot, shift}: the rectangular cell a × a√3 × c with twice the atoms, rot (rows) turning the file's axes so that a is along x and c along z,
+// and shift = b, which carries the first copy of the atoms to the second.
+function cellBox(a,b,c){const len=v=>Math.hypot(v[0],v[1],v[2]),off=[a[1],a[2],b[0],b[2],c[0],c[1]],big=Math.max(len(a),len(b),len(c));
+  if(off.every(v=>Math.abs(v)<=1e-4*big)){const L=[a[0],b[1],c[2]];if(!L.every(v=>v>0))throw new Error('The cell has a zero or negative edge.');return {L}}
+  const A=len(a),B=len(b),C=len(c);if(!(A>0&&B>0&&C>0))throw new Error('The cell has a zero or negative edge.');
+  const cg=dot(a,b)/(A*B);
+  if(Math.abs(dot(a,c))>1e-3*A*C||Math.abs(dot(b,c))>1e-3*B*C||Math.abs(A-B)>1e-3*A||Math.abs(Math.abs(cg)-0.5)>1e-3)
+    throw new Error('The cell is neither rectangular nor hexagonal (a = b at 120° or 60°, c perpendicular to both). Other cells are not supported for now.');
+  const x=a.map(v=>v/A),z=c.map(v=>v/C),y=cross(z,x);
+  return {L:[A,A*Math.sqrt(3),C],rot:[x,y,z],shift:[Math.sign(cg)*A/2,Math.sign(dot(b,y))*A*Math.sqrt(3)/2,0]}}
+// Atoms of a hexagonal cell in its rectangular one: turned, then copied by b (the caller wraps them into the box).
+function hexAtoms(r){if(!r.cell||!r.cell.rot)return r;
+  const n=r.toks.length,P=new Float64Array(6*n),{rot,shift}=r.cell;
+  for(let i=0;i<n;i++)for(let k=0;k<3;k++){const v=rot[k][0]*r.P[3*i]+rot[k][1]*r.P[3*i+1]+rot[k][2]*r.P[3*i+2];P[3*i+k]=v;P[3*(n+i)+k]=v+shift[k]}
+  return Object.assign(r,{P,toks:Array.from(r.toks).concat(Array.from(r.toks)),n0:n,warn:r.warn.concat('The hexagonal cell is converted to a rectangular one with twice the atoms.')})}
+function parseXYZ(lines){
+  let i=0;while(i<lines.length&&!lines[i].trim())i++;
+  const n=+lines[i];if(!(n>0&&Number.isInteger(n)))throw new Error('Not an xyz file: line 1 should be the number of atoms.');
+  const com=lines[i+1]||'',col={s:0,x:1},warn=[];let box=null,cell=null,fmt='xyz';
+  const lat=/Lattice\s*=\s*"([^"]*)"/i.exec(com);
+  if(lat){fmt='extended xyz';const v=lat[1].trim().split(/\s+/).map(Number);
+    if(v.length!==9||!v.every(isFinite))throw new Error('Could not read the Lattice="…" cell (9 numbers).');
+    const pbc=/pbc\s*=\s*"([^"]*)"/i.exec(com);   // pbc="F F F": an isolated object, whatever the cell
+    if(!pbc||pbc[1].trim().split(/\s+/).some(t=>/^(t|true|1)$/i.test(t))){cell=cellBox(v.slice(0,3),v.slice(3,6),v.slice(6,9));box=cell.L}
+    const pr=/Properties\s*=\s*(\S+)/i.exec(com);
+    if(pr){const f=pr[1].split(':');let c=0;for(let k=0;k+2<f.length;k+=3){const nm=f[k].toLowerCase();if(nm==='species')col.s=c;if(nm==='pos')col.x=c;c+=+f[k+2]||1}}}
+  else{const t=com.trim().split(/\s+/);if(t.length>=3&&t.slice(0,3).every(x=>NUM.test(x))){const L=t.slice(0,3).map(Number);if(L.every(v=>v>0)){box=L;fmt='box xyz'}}}
+  const toks=[],P=new Float64Array(3*n);let k=0,j=i+2;
+  for(;k<n;j++){if(j>=lines.length)throw new Error(`Line 1 says ${n} atoms, but the file has only ${k} atom lines.`);
+    if(!lines[j].trim())throw new Error(`Line 1 says ${n} atoms, but the file has only ${k} atom lines.`);
+    const t=lines[j].trim().split(/\s+/);if(t.length<4)throw new Error(`Line ${j+1}: expected an element and x y z.`);
+    toks.push(t[col.s]);for(let d=0;d<3;d++){const v=+t[col.x+d];if(!isFinite(v))throw new Error(`Line ${j+1}: could not read the coordinates.`);P[3*k+d]=v}k++}
+  if(lines.slice(j).some(l=>l.trim()))warn.push('Only the first frame of the file is used.');
+  return hexAtoms({fmt,box,cell,toks,P,warn})}
+function parsePDB(lines){
+  const toks=[],P=[],warn=[];let box=null,cell=null;
+  for(let i=0;i<lines.length;i++){const l=lines[i],rec=l.slice(0,6).trim().toUpperCase();
+    if(rec==='CRYST1'){const v=[l.slice(6,15),l.slice(15,24),l.slice(24,33),l.slice(33,40),l.slice(40,47),l.slice(47,54)].map(Number);
+      if(!v.every(isFinite))throw new Error(`Line ${i+1}: could not read the CRYST1 cell.`);
+      if(v[0]<=1.5&&v[1]<=1.5&&v[2]<=1.5)continue;   // "CRYST1 1 1 1": no cell
+      const g=v[5]*Math.PI/180,right=x=>Math.abs(x-90)<=0.01;   // PDB axes: a along x, c along z when α = β = 90°
+      if(!right(v[3])||!right(v[4])||!(right(v[5])||Math.abs(Math.abs(Math.cos(g))-0.5)<=1e-3&&Math.abs(v[0]-v[1])<=1e-3*v[0]))
+        throw new Error(`The PDB cell (α ${v[3]}°, β ${v[4]}°, γ ${v[5]}°) is neither rectangular nor hexagonal. Other cells are not supported for now.`);
+      cell=right(v[5])?cellBox([v[0],0,0],[0,v[1],0],[0,0,v[2]]):cellBox([v[0],0,0],[v[1]*Math.cos(g),v[1]*Math.sin(g),0],[0,0,v[2]]);box=cell.L}
+    else if(rec==='ENDMDL'&&P.length){if(lines.slice(i+1).some(x=>/^(ATOM  |HETATM)/.test(x)))warn.push('Only the first model of the file is used.');break}
+    else if(rec==='ATOM'||rec==='HETATM'){const x=l.slice(30,38),y=l.slice(38,46),z=l.slice(46,54),v=[x,y,z].map(Number);
+      if(l.length<54||!v.every(isFinite)||!x.trim())throw new Error(`Line ${i+1}: could not read the coordinates.`);
+      let e=l.slice(76,78).trim();
+      if(!e){const a=l.slice(12,14),nm=l.slice(12,16).trim();   // no element column: the symbol is right-justified in columns 13-14 (" CA " is carbon, "CA  " calcium)
+        e=/^[A-Za-z]{2}$/.test(a)&&!(nm.length===4&&/^H/i.test(nm))&&ZOF[a[0].toUpperCase()+a[1].toLowerCase()]?a:nm.replace(/[^A-Za-z]/g,'').slice(0,1)}
+      toks.push(e);P.push(...v)}}
+  if(!P.length)throw new Error('No ATOM or HETATM records in the PDB file.');
+  return hexAtoms({fmt:'PDB',box,cell,toks,P:Float64Array.from(P),warn})}
+function parseStructure(text,fname){
+  fname=fname||'';const lines=text.split(/\r?\n/);
+  const pdb=/\.(pdb|ent)$/i.test(fname)||(!/\.(ext)?xyz$/i.test(fname)&&lines.some(l=>/^(ATOM  |HETATM|CRYST1)/.test(l)));
+  const r=pdb?parsePDB(lines):parseXYZ(lines),N=r.toks.length,el=new Array(N);
+  const nums=r.toks.every(t=>/^\d+$/.test(t)),kindsTok=new Set(r.toks);
+  if(nums&&kindsTok.size===1&&!kindsTok.has('6')){el.fill('C');r.warn.push(`Atom type ${r.toks[0]} is read as carbon (a file with a single numeric atom type).`)}
+  else{if(nums&&kindsTok.size>1)r.warn.push('The atom types are numbers, read as atomic numbers.');
+    for(let i=0;i<N;i++){const t=r.toks[i];
+    if(/^\d+$/.test(t))el[i]=SYM[+t]||t;
+    else{const m=/^[A-Za-z]{1,2}/.exec(t.replace(/[^A-Za-z].*$/,''));el[i]=m?m[0][0].toUpperCase()+m[0].slice(1).toLowerCase():t}}}   // C, c, C1, CL → Cl
+  const counts={};for(const e of el)counts[e]=(counts[e]||0)+1;
+  const bad=Object.keys(counts).filter(e=>!ZOF[e]);
+  if(bad.length)throw new Error(`Unknown element: ${bad.slice(0,5).join(', ')}. The element column should hold symbols (C, Si, Au) or atomic numbers up to 103.`);
+  const zs=Object.keys(counts).map(e=>ZOF[e]).sort((x,y)=>x-y),K=new Uint8Array(N);
+  if(zs.length>255)throw new Error('More than 255 elements.');
+  for(let i=0;i<N;i++)K[i]=zs.indexOf(ZOF[el[i]]);
+  return {name:fname,fmt:r.fmt,n:N,P:Float64Array.from(r.P),kinds:zs.length>1?K:null,sp:zs,box:r.box,n0:r.n0||N,counts,warn:r.warn}}
+// Pairs closer than d (Å) across the periodic box L, counted up to 1000: a sign of a wrong box (overlapping images).
+function closePairs(P,L,d,per){const n=P.length/3,nc=L.map(v=>Math.max(1,Math.floor(v/d))),cell=new Map();let c=0;
+  const key=(a,b,e)=>(a*nc[1]+b)*nc[2]+e,ci=(x,k)=>Math.min(nc[k]-1,Math.max(0,Math.floor((x+L[k]/2)/L[k]*nc[k])));
+  for(let i=0;i<n;i++){const k=key(ci(P[3*i],0),ci(P[3*i+1],1),ci(P[3*i+2],2));let a=cell.get(k);if(!a)cell.set(k,a=[]);a.push(i)}
+  for(let i=0;i<n&&c<1000;i++){const g=[0,1,2].map(k=>ci(P[3*i+k],k));
+    for(let dx=-1;dx<=1;dx++)for(let dy=-1;dy<=1;dy++)for(let dz=-1;dz<=1;dz++){const h=[g[0]+dx,g[1]+dy,g[2]+dz];
+      if(!per&&h.some((v,k)=>v<0||v>=nc[k]))continue;const a=cell.get(key(...h.map((v,k)=>(v+nc[k])%nc[k])));if(!a)continue;
+      for(const j of a){if(j<=i)continue;let s=0;for(let k=0;k<3;k++){let u=P[3*j+k]-P[3*i+k];if(per)u-=L[k]*Math.round(u/L[k]);s+=u*u}if(s<d*d)c++}}}
+  return c}
+// The specimen the page uses: atoms centred in [-L/2, L/2) as loadAtoms gives them, the box, and notes for the user.
+function prepareUpload(u,mode,L0){
+  if(mode==='iso'&&u.n0<u.n)u=Object.assign({},u,{P:u.P.subarray(0,3*u.n0),n:u.n0,kinds:u.kinds&&u.kinds.subarray(0,u.n0)});   // the file's own atoms, not the converted cell's
+  const P=u.P,n=u.n,warn=[];let Q,K=u.kinds,L,iso=mode==='iso';
+  if(!iso){if(!(L0&&L0.length===3&&L0.every(v=>v>0)))throw new Error('Type the box edges Lx, Ly, Lz in Å to use a periodic box.');
+    if(L0.some(v=>v>UP.MAX_L))throw new Error(`The box is over ${UP.MAX_L/10} nm along an axis: too large for the image grid. Cut a smaller piece.`);
+    const rep=L0.map(v=>Math.max(1,Math.ceil(UP.MIN_CELL/v)));L=L0.map((v,k)=>v*rep[k]);const N=n*rep[0]*rep[1]*rep[2];
+    if(N>UP.MAX_ATOMS)throw new Error(`${nf.format(N)} atoms is more than this page handles (${nf.format(UP.MAX_ATOMS)}).`);
+    Q=new Float32Array(3*N);let q=0;if(u.kinds){K=new Uint8Array(N);for(let r=0,e=N/n;r<e;r++)K.set(u.kinds,r*n)}
+    for(let a=0;a<rep[0];a++)for(let b=0;b<rep[1];b++)for(let c=0;c<rep[2];c++){const o=[a*L0[0],b*L0[1],c*L0[2]];
+      for(let i=0;i<n;i++)for(let k=0;k<3;k++){const v=((P[3*i+k]%L0[k])+L0[k])%L0[k]+o[k];Q[q++]=v>=L[k]/2?v-L[k]:v}}   // wrapped, not shifted: same frame as the built-in specimens
+    if(rep.some(v=>v>1))warn.push(`The cell is small, so it is repeated ${rep.join(' × ')} to ${L.map(v=>(v/10).toFixed(2)).join(' × ')} nm.`)}
+  else{if(n>UP.MAX_ATOMS)throw new Error(`${nf.format(n)} atoms is more than this page handles (${nf.format(UP.MAX_ATOMS)}).`);
+    const lo=[Infinity,Infinity,Infinity],hi=[-Infinity,-Infinity,-Infinity];
+    for(let i=0;i<n;i++)for(let k=0;k<3;k++){const v=P[3*i+k];if(v<lo[k])lo[k]=v;if(v>hi[k])hi[k]=v}
+    const c=[0,1,2].map(k=>(lo[k]+hi[k])/2);let r2=0;Q=new Float32Array(3*n);
+    for(let i=0;i<n;i++){let s=0;for(let k=0;k<3;k++){const v=P[3*i+k]-c[k];Q[3*i+k]=v;s+=v*v}if(s>r2)r2=s}
+    const S=Math.max(UP.ISO_MIN,2*Math.sqrt(r2)+2*UP.MARGIN);   // any rotation stays inside the box
+    if(S>UP.MAX_L)throw new Error(`The object is over ${((S-2*UP.MARGIN)/10).toFixed(0)} nm across: too large for the image grid.`);
+    L=[S,S,S]}
+  const close=closePairs(Q,L,0.6,!iso);
+  if(close)warn.push(`${close>=1000?'Over 1000':nf.format(close)} pairs of atoms are closer than 0.6 Å${iso?'':': check the box (periodic copies may overlap)'}.`);
+  return {P:Q,K,sp:u.sp,L,iso,warn}}
+let upl=null;   // the parsed file, kept so that the box or mode can be changed without reading it again
+let upLast=null;
+function upMsg(info,warn,err){upLast=[info,warn,err];$('uppanel').hidden=false;$('upinfo').textContent=TR(info||'');const w=$('upwarn');
+  w.textContent=err?TR(err):(warn||[]).map(TR).join(' ');w.hidden=!w.textContent;w.classList.toggle('err',!!err)}
+async function useUpload(mode){
+  const u=upl,L0=['upLx','upLy','upLz'].map(id=>parseFloat($(id).value));
+  let p;try{p=prepareUpload(u,mode,mode==='iso'?null:L0)}catch(e){upMsg(upInfo(u),null,e.message);return false}
+  const N=p.P.length/3,V=p.L[0]*p.L[1]*p.L[2];let M=0;for(const e in u.counts)M+=u.counts[e]*MASS[ZOF[e]];M*=N/u.n;
+  meta=meta.filter(m=>m.name!=='upload');
+  meta.unshift({name:'upload',label:`Your structure · ${u.name||'file'}`,ref:true,user:true,face:'c',iso:p.iso,n:N,L:p.L,rho:+(M/0.602214/V).toFixed(3),file:u.name,sp:p.sp});
+  atoms.upload=p.P;kinds.upload=p.K;fillMenu();press('upmode',mode);
+  upMsg(upInfo(u)+(p.iso?' · isolated object in vacuum':` · periodic box ${p.L.map(v=>(v/10).toFixed(2)).join(' × ')} nm`),u.warn.concat(p.warn));
+  await choose('upload');return true}
+const upInfo=u=>`${u.name||'file'} · ${u.fmt} · ${u.sp.length===1&&u.sp[0]===6?`${nf.format(u.n)} carbon atoms`:`${nf.format(u.n)} atoms: ${u.sp.map(Z=>`${nf.format(u.counts[SYM[Z]])} ${SYM[Z]}`).join(', ')}`}${u.box?'':' · no periodic box in the file'}`;
+async function readUpload(f){
+  try{if(f.size>UP.MAX_BYTES)throw new Error(`The file is ${(f.size/1e6).toFixed(0)} MB; the limit is ${UP.MAX_BYTES/1e6} MB.`);
+    const text=await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=()=>rej(r.error||new Error('Could not read the file.'));r.readAsText(f)});
+    upl=parseStructure(text,f.name)}
+  catch(e){upl=null;upMsg(f.name,null,e.message);return false}
+  ['upLx','upLy','upLz'].forEach((id,k)=>{$(id).value=upl.box?+upl.box[k].toFixed(4):''});
+  return useUpload(upl.box?'periodic':'iso')}
+$('upfile').addEventListener('change',e=>{const f=e.target.files[0];if(f)readUpload(f);e.target.value=''});
+bindSeg('upmode',v=>{if(upl)useUpload(v)});
+for(const id of ['upLx','upLy','upLz'])$(id).addEventListener('keydown',e=>{if(e.key==='Enter'&&upl)useUpload('periodic')});
+addEventListener('dragover',e=>{if(e.dataTransfer&&Array.from(e.dataTransfer.types||[]).indexOf('Files')>=0)e.preventDefault()});
+addEventListener('drop',e=>{const f=e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0];if(f){e.preventDefault();readUpload(f)}});
+
 // ---------- publication image ----------
 const CREDIT={name:'Fernando Vallejos-Burgos',site:'www.vallejos.cl',doi:''};   // put the DOI here once there is one
 const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
@@ -930,13 +1690,14 @@ async function pubRender(){
   if(pubBusy||!E||!cur)return;pubBusy=true;$('bPub').disabled=true;
   while(busy)await new Promise(r=>setTimeout(r,50));
   busy=true;const n=E.kind==='gpu'?2048:1024;
-  setStat('busy',`Rendering the publication image · ${n}², 1 Å slices`);
+  setStat('busy',`Rendering the publication image · ${n}², ${E.kind==='gpu'&&heavy()?dzHeavy():1} Å slices`);
   try{
-    const g=geom();await E.grid(n,g.W);
-    const sl=slab(n,1,E.kind==='gpu'?4000:400);
-    await E.exit(sl.xy,sl.offs,sl.nz,sl.dz,st.kv*1e3,bOf(st.K));await E.image(optics());
-    const dx=g.W/n,x0=Math.round(PAD/dx),m=Math.min(n-x0,Math.round(g.S/dx)),kk=Math.min(n/2-1,Math.round(KSHOW*g.W));
-    const r=await E.frame({dose:st.noise?st.dose:0,mtf:MTF,seed:7,x0,m,kk});
+    const G=(p,what)=>E.kind==='gpu'?withTimeout(p,4*GPU_TIMEOUT,what):p;   // a large job, but a hang must still end
+    const g=geom();await G(E.grid(n,g.W),'the publication grid');
+    const sl=slab(n,E.kind==='gpu'&&heavy()?dzHeavy():1,E.kind==='gpu'?4000:400);E.zm=sl.nz*sl.dz/2;
+    await G(E.exit(sl.xy,sl.offs,sl.nz,sl.dz,st.kv*1e3,species()),'the publication exit wave');await G(E.image({...optics(),...modes(E,true)}),'the publication image');
+    const dx=g.W/n,x0=Math.round(g.P/dx),m=Math.min(n-x0,Math.round(g.S/dx)),kk=Math.min(n/2-1,Math.round(KSHOW*g.W));
+    const r=await G(E.frame({dose:st.noise?st.dose:0,mtf:MTF,seed:7,x0,m,kk}),'the publication frame');checkFrame(r.img);
     await savePub(r.img,m,g.S);pubMsg=performance.now();
   }catch(e){console.error(e);setStat('err','Publication image failed: '+e.message)}
   finally{have.gk=have.sk=have.ik=have.fk='';busy=false;pubBusy=false;$('bPub').disabled=false;request()}
@@ -948,7 +1709,7 @@ async function savePub(img,m0,S){
   const t=document.createElement('canvas');t.width=t.height=m0;const tx=t.getContext('2d'),id=tx.createImageData(m0,m0);
   for(let i=0;i<img.length;i++){let v=(img[i]-lo)*sc;v=v<0?0:v>255?255:v;id.data[4*i]=id.data[4*i+1]=id.data[4*i+2]=v;id.data[4*i+3]=255}
   tx.putImageData(id,0,0);
-  const m=m0*Math.max(1,Math.round(1400/m0)),band=Math.round(m*0.085),c=document.createElement('canvas');c.width=m;c.height=m+band;const x=c.getContext('2d');
+  const m=m0*Math.max(1,Math.ceil(1400/m0)),band=Math.round(m*0.085),c=document.createElement('canvas');c.width=m;c.height=m+band;const x=c.getContext('2d');
   x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';x.drawImage(t,0,0,m,m);
   // a small scale bar, bottom left
   const fieldNm=S/10,bar=fieldNm>3?1:0.5,px=Math.round(bar/fieldNm*m),h=Math.max(3,Math.round(m/260)),bx=Math.round(m*0.035),by=Math.round(m*0.965-h),fs=Math.round(m/48);
@@ -957,8 +1718,8 @@ async function savePub(img,m0,S){
   x.strokeText(`${bar} nm`,bx+px/2,by-fs*0.5);x.fillStyle='#fff';x.fillText(`${bar} nm`,bx+px/2,by-fs*0.5);
   // caption band: conditions, credit
   const pad=Math.round(m*0.025),fit=(t,w,size,wt='')=>{let z=size;x.font=`${wt}${z}px ${SANS}`;while(z>8&&x.measureText(t).width>w){z--;x.font=`${wt}${z}px ${SANS}`}};
-  const cond=`${cur.label||cur.name} · simulated HRTEM · ${st.kv} kV, Cs ${st.cs.toFixed(2)} mm, Δf ${st.df>=0?'−':'+'}${Math.abs(st.df).toFixed(1)} nm · α ${st.a.toFixed(1)}°, β ${st.b.toFixed(1)}° · ${(st.T/10).toFixed(1)} nm ${st.flake?'flake':'film'} · ${st.K} K · ${st.noise?nf.format(Math.round(st.dose))+' e/Å²':'noise-free'}${cur.layer&&Math.abs(st.ls-cur.layer)>1e-6?` · layers ${st.ls.toFixed(2)} Å`:''}${cur.gen==='turbo'?` · layers turned ±${st.tw.toFixed(1)}°`:''}`;
-  const credit=`© ${new Date().getFullYear()} ${CREDIT.name} · ${CREDIT.site} · All rights reserved${CREDIT.doi?' · doi:'+CREDIT.doi:''}`,tool=`Live HRTEM v${VERSION}`;
+  const cond=`${cur.label||cur.name} · simulated HRTEM · ${st.kv} kV, Cs ${st.cs.toFixed(2)} mm, Δf ${st.df>=0?'−':'+'}${Math.abs(st.df).toFixed(1)} nm · α ${st.a.toFixed(1)}°, β ${st.b.toFixed(1)}° · ${(st.T/10).toFixed(1)} nm ${st.flake?'flake':'film'} · ${st.K} K · ${st.noise?nf.format(Math.round(st.dose))+' e/Å²':'noise-free'}${cur.layer&&Math.abs(st.ls-cur.layer)>1e-6?` · layers ${st.ls.toFixed(2)} Å`:''}${cur.gen==='turbo'?` · layers turned ±${st.tw.toFixed(1)}°`:''}${carbonOnly()?'':' · B '+species().filter(e=>e.Z!==6).map(e=>`${SYM[e.Z]} ${e.B}`).join(', ')+' Å²'}`;
+  const credit=`© ${new Date().getFullYear()} ${CREDIT.name} · ${CREDIT.site} · All rights reserved${CREDIT.doi?' · doi:'+CREDIT.doi:''}`,tool=`TEMPURA v${VERSION}`;
   x.fillStyle='#fff';x.fillRect(0,m,m,band);x.textAlign='left';x.fillStyle='#1f1f1e';
   fit(cond,m-2*pad,Math.round(band*0.27),'500 ');x.fillText(cond,pad,m+band*0.42);
   x.font=`${Math.round(band*0.22)}px ${SANS}`;const tw=x.measureText(tool).width;
@@ -967,22 +1728,23 @@ async function savePub(img,m0,S){
   const png=await new Promise(r=>c.toBlob(r,'image/png'));
   const blob=pngWithMeta(await png.arrayBuffer(),{Title:`Simulated HRTEM: ${cur.label||cur.name}`,Author:CREDIT.name,
     Copyright:`© ${new Date().getFullYear()} ${CREDIT.name}. All rights reserved.`,Description:cond,Software:tool,Source:'https://'+CREDIT.site+'/'+(CREDIT.doi?' doi:'+CREDIT.doi:'')},300);
-  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`live-hrtem_${cur.name}_${st.kv}kV.png`;document.body.append(a);a.click();a.remove();
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`tempura_${cur.name}_${st.kv}kV.png`;document.body.append(a);a.click();a.remove();
   setTimeout(()=>URL.revokeObjectURL(a.href),10000);
 }
 $('bPub').onclick=pubRender;
 // ---------- "?" tips ----------
 const TIPS={
-  spec:'Reference crystals (graphite, nanotubes; they open side-on, switch the beam to c to look down the layers or tubes), twisted and curved carbons (twisted bilayer graphene at commensurate angles, so the moiré repeats in the box; turbostratic graphite, with a slider for how far its layers turn; a six-shell onion; a four-wall nanocone; schwarzites, negatively curved carbons on the Schwarz P surface) and the 78 virtual carbons, periodic boxes of disordered carbon, each listed with its density. Use ‹ › or the arrow keys in the list to step through them.',
+  up:'Load an atomic structure from your computer, or drop the file anywhere on the page. It stays private: the file is read and simulated by this page on your own computer, and nothing is sent to a server or stored (reloading the page forgets it). Formats: xyz with the periodic box Lx Ly Lz (Å) on line 2, extended xyz with Lattice="…", and PDB with a CRYST1 cell. All elements up to Z = 103 are simulated; an unknown symbol is refused. Without a box the structure is an isolated object in vacuum, imaged as a flake that turns freely; type a box and choose Periodic box if it is really periodic. Small cells are repeated to at least 4 nm. Cells must be rectangular or hexagonal (a = b at 120° or 60°); a hexagonal one is converted to a rectangular one with twice the atoms.',
+  spec:'Reference crystals (graphite, nanotubes; they open side-on, switch the beam to c to look down the layers or tubes), twisted and curved carbons (twisted bilayer graphene at commensurate angles, so the moiré repeats in the box; turbostratic graphite, with a slider for how far its layers turn; a six-shell onion; a four-wall nanocone; schwarzites, negatively curved carbons on the Schwarz P surface), oxidised graphite (a model after the gold-decoration microscopy of Hennig and of Yang: a pit one layer deep, round as made by O2 or hexagonal as made by atomic oxygen, bare or with gold on its edge; the particle sizes are assumed), lattice defects after Thrower (Stone–Thrower–Wales defects in graphene; cross-sections of an interstitial and a vacancy loop in graphite, relaxed with the LCBOP potential), sulfur chains in double-walled nanotubes after Fujimori, a few other materials (boron nitride, molybdenum disulfide, strontium titanate, gold) and the 78 virtual carbons, periodic boxes of disordered carbon, each listed with its density. Use ‹ › or the arrow keys in the list to step through them.',
   face:'Which edge of the periodic cell points along the beam before any tilt. The film is cut perpendicular to it.',
   ta:'Rotation of the specimen about the holder axis (x), up to ±90°. A standard double-tilt holder reaches about ±40°, tomography holders ±70° or more; the orange part of the track is beyond a standard holder. The beam path through a film grows as 1/cos(tilt); past ±70° the specimen becomes a finite flake, so at 90° you look along its edge.',
   shape:'Continuous film: laterally endless, like a real thin film; the beam path grows as 1/cos(tilt). Flake: a finite piece the size of the field (the box on the stage), which you can turn fully edge-on. Tilting α past ±70° switches to the flake on its own.',
   tw:'How far the layers of turbostratic graphite are turned. Each layer gets its own fixed random share of ±θ, about its own random point: 0° is Bernal (AB) graphite, 30° allows any orientation. With the beam along c, watch the moiré change and the FFT spots spread into rings; side-on (beam along a) the 0.34 nm fringes stay while the in-plane lattice fades. A turned layer does not repeat across the box, so it is cut at the image edge, where large tilts can show the seam.',
   ls:'Spacing between graphite layers. Natural graphite has 3.35 Å; turbostratic carbons about 3.44 Å; intercalated graphite and graphite oxide reach 6–9 Å. Watch the 0.34 nm fringes and the FFT ring move. Below 3.2 Å (orange) takes GPa pressures.',
-  pub:'Renders the current view at high resolution (2048² with WebGPU, 1024² on the CPU, 1 Å slices) and downloads a PNG of about 1400 px or more at 300 dpi with a scale bar, the imaging conditions and the copyright line, which are also stored in the file metadata. Takes a few seconds on a GPU, up to a minute on the CPU.',
+  pub:'Renders the current view at high resolution (2048² with WebGPU, 1024² on the CPU, 1 Å slices, 0.5 or 0.25 Å for heavy elements on WebGPU) and downloads a PNG of about 1400 px or more at 300 dpi with a scale bar, the imaging conditions and the copyright line, which are also stored in the file metadata. Takes a few seconds on a GPU, up to a minute on the CPU.',
   tb:'Rotation about the second, perpendicular axis (y). Double-tilt holders give about ±30° here; the orange part of the track is beyond that, possible only in the simulation.',
   th:'Film thickness along its normal. Thicker films stack more atoms in projection, so the image of each layer washes out. It starts at one periodic cell.',
-  tk:'Specimen temperature. Atoms vibrate more as it rises (Debye model), which damps the finest image detail through the Debye–Waller factor. The vibrations are tenths of an ångström, so the effect only shows with fine detail: try graphite or diamond with the beam along c and the Corrected 80 kV preset. Only the vibrations change: the structure does not anneal or graphitize, which would need molecular dynamics with a force field. Cryo holders reach about −180 °C, heating holders about 1300 °C (orange beyond).',
+  tk:'Specimen temperature. Carbon atoms vibrate more as it rises (Debye model; the other elements keep the B you set below), which damps the finest image detail through the Debye–Waller factor. The vibrations are tenths of an ångström, so the effect only shows with fine detail: try graphite or diamond with the beam along c and the Corrected 80 kV preset. Only the vibrations change: the structure does not anneal or graphitize, which would need molecular dynamics with a force field. Cryo holders reach about −180 °C, heating holders about 1300 °C (orange beyond).',
   opt:'The objective lens and illumination: together they decide which spatial frequencies reach the image, shown in the contrast-transfer plot under the screen.',
   kv:'Accelerating voltage. Higher voltage means a shorter electron wavelength and finer resolution, but weaker contrast from light carbon atoms. Above about 80 kV, real electrons also knock carbon atoms out (not simulated). 1000 and 3000 kV (orange) exist only in a handful of high-voltage microscopes.',
   df:'Objective lens defocus: drag the knob up or down, or use the arrow keys when it is focused. Scherzer focus gives the widest band of uniform phase contrast; at Gaussian focus a thin specimen almost disappears.',
@@ -994,10 +1756,10 @@ const TIPS={
   ds:'Electrons per Å² in each recorded frame. Lower dose means a noisier image, as in beam-sensitive work.',
   scr:'Zoom and pan the micrograph (drag when zoomed). Live FFT shows the power spectrum of the frame, with rings at 0.34 nm (graphite 002) and 0.21 nm (graphite 100/10). Phosphor screen gives the round viewing-screen look.',
   ctf:'How strongly each spatial frequency is passed to image contrast with the current optics. Green: transfer function; dashed: damping envelopes from focus spread and divergence; orange line: the 0.34 nm graphite layer spacing; shaded: blocked by the aperture.',
-  pre:'Starting points that set several controls at once. Presets marked with a focus value reset the focus to Scherzer.',
+  pre:'Starting points that set several controls at once. Presets that set the voltage also reset the focus to Scherzer.',
 };
 {const box=$('tipbox');let on=null;
-  const show=b=>{on=b;box.textContent=TIPS[b.dataset.k]||'';box.hidden=false;b.setAttribute('aria-expanded','true');
+  const show=b=>{on=b;box.textContent=window.__ltTip(b.dataset.k,TIPS[b.dataset.k]||'');box.hidden=false;b.setAttribute('aria-expanded','true');
     const r=b.getBoundingClientRect(),w=box.offsetWidth,h=box.offsetHeight;let x=Math.min(innerWidth-w-8,Math.max(8,r.left+r.width/2-w/2)),y=r.bottom+8;
     if(y+h>innerHeight-8)y=Math.max(8,r.top-h-8);box.style.left=x+'px';box.style.top=y+'px'};
   const hide=()=>{if(on)on.setAttribute('aria-expanded','false');on=null;box.hidden=true};
@@ -1009,15 +1771,28 @@ const TIPS={
 }
 // Re-theme when the OS setting changes or the site's toggle is used in another tab.
 const retheme=()=>{const t=themeOf();if(t!==document.documentElement.getAttribute('data-theme')){document.documentElement.setAttribute('data-theme',t);drawCTF()}};
-matchMedia('(prefers-color-scheme: dark)').addEventListener('change',retheme);
+{const mq=matchMedia('(prefers-color-scheme: dark)');if(mq.addEventListener)mq.addEventListener('change',retheme);else if(mq.addListener)mq.addListener(retheme)}   // addListener: Safari < 14
 addEventListener('storage',e=>{if(e.key==='theme')retheme()});
+// Hooks for the test suite (tests/) and the console: state, the last frame, and the functions that act on them.
+window.__lt={st,core,get cur(){return cur},get meta(){return meta},get frame(){return frameData},get frames(){return nFrames},get engine(){return E},get perf(){return perf},
+  busy:()=>busy||again||refining,choose,setFace,buildCloud,sync,request,tiltChanged,geom,parse:parseStructure,prepare:prepareUpload,readUpload,redo:()=>{have.fk='';have2.fk=''},
+  gpuHelp,elements:()=>cur.sp.map(Z=>SYM[Z]),kinds:()=>kinds[st.name]?Array.from(kinds[st.name]):null,atoms:()=>Array.from(curAtoms()),cell:()=>cur.L.slice(),rot:()=>rot(),
+  // atoms as the beam meets them: laboratory frame (beam along +z), inside the simulated window, as slab() selects them
+  labAtoms:()=>{const g=geom(),R=rot(),h=g.W/2,t=st.T/2,c=cloud,fs=g.S/2,out=[];
+    for(let a=0;a<c.length/3;a++){const x=c[3*a],y=c[3*a+1],z=c[3*a+2];if(z<-t||z>=t||(st.flake&&(Math.abs(x)>=fs||Math.abs(y)>=fs)))continue;
+      const lx=R[0]*x+R[1]*y+R[2]*z,ly=R[3]*x+R[4]*y+R[5]*z;if(lx<-h||lx>=h||ly<-h||ly>=h)continue;out.push(lx,ly,R[6]*x+R[7]*y+R[8]*z)}
+    return out}};   // the specimen as simulated (centred, Å) and its cell
+// A language switch: rewrite everything the script has written (the static text is done by __ltT's own code).
+window.__ltRelabel=()=>{fillMenu();showPresets();showEng();showPerf();if(cur)sync();if(upLast)upMsg(...upLast);
+  if(statNow!==null)$('chip').textContent=TR(statNow.split(' · ')[0])+'…';
+  if(statNow!==null)$('statt').textContent=TR($('stat').classList.contains('ready')?readyText():statNow);if(glMsg)glFail(glMsg);dirty3D=true};
 window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h!==st.name&&meta.some(m=>m.name===h))choose(h)});
 
 async function selftest(){ // compares the GPU and CPU paths on the same specimen (local testing only)
   while(busy||!have.fk)await new Promise(r=>setTimeout(r,100));
   busy=true;const out={engine:E.kind};
   if(E.kind==='gpu'){
-    const c=await CPUEngine.create(),n=256,g=geom(),sl=slab(n,2),o=optics(),dx=g.W/n,x0=Math.round(PAD/dx),m=Math.round(g.S/dx),fo={dose:0,mtf:MTF,seed:1,x0,m,kk:20};
+    const c=await CPUEngine.create(false),n=256,g=geom(),sl=slab(n,2),o={...optics(),M:2,zm:sl.nz*sl.dz/2},dx=g.W/n,x0=Math.round(g.P/dx),m=Math.round(g.S/dx),fo={dose:0,mtf:MTF,seed:1,x0,m,kk:20};
     const t0=performance.now();await E.grid(n,g.W);await E.exit(sl.xy.slice(),sl.offs.slice(),sl.nz,sl.dz,st.kv*1e3);await E.image(o);const a=await E.frame(fo);out.gpu_ms=performance.now()-t0;
     await c.grid(n,g.W);await c.exit(sl.xy,sl.offs,sl.nz,sl.dz,st.kv*1e3);await c.image(o);const b=await c.frame(fo);
     let sa=0,sb=0,sab=0,saa=0,sbb=0,mx=0;const N=a.img.length;
@@ -1027,7 +1802,7 @@ async function selftest(){ // compares the GPU and CPU paths on the same specime
   }
   busy=false;request();window.SELFTEST=out;console.log('SELFTEST',JSON.stringify(out));
 }
-boot().catch(e=>{console.error(e);$('wait').textContent='Could not start: '+e.message});
+boot().catch(e=>{console.error(e);$('wait').textContent=TR('Could not start: '+e.message);window.__ltFail&&window.__ltFail('Could not start: '+e.message)});
 }
 </script>
 </body>
