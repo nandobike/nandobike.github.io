@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="description" content="Birds at our window feeder, named by species and sex"><script>try{var t=localStorage.getItem("theme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script><style>body{margin:0}[hidden]{display:none!important}img{max-width:100%}</style></head><body>
+<title>At the Feeder</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday
+   IDEA a birder's roll of photos, one strip per visit to the window
+   PICTURE the latest visit's photo, large, every bird labeled in place
+   COLOUR millet yellow band, black-bib ink, white ground, chestnut for links
+   TYPE Young Serif + Figtree
+   LAYOUT title band, then photo beside the visit's tally; on a phone stacked */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#15130e);--ink:light-dark(#1d1a14,#f3ecdc);--dim:light-dark(#5f5847,#b5aa92);--millet:light-dark(#f4c445,#5a430c);--on:light-dark(#1d1a14,#ffe9ae);--line:light-dark(#e3dccb,#3a3426);--link:light-dark(#8a3d14,#f0a672);--soft:light-dark(#faf3df,#201c13)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.in{max-width:1240px;margin:auto}
+.top a{color:inherit}
+.top{background:var(--millet);color:var(--on);margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 1.6rem)}
+h1,h2,h3{font-family:"Young Serif",Georgia,serif;font-weight:400;line-height:1.08;letter-spacing:-.02em;margin:0}
+h1{font-size:clamp(34px,5vw,52px)}
+h2{font-size:28px;margin-bottom:16px}
+h3{font-size:22px}
+p{margin:8px 0;max-width:68ch}
+a{color:var(--link)}
+.bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:20px}
+button,select{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--dim);border-radius:6px;min-height:44px;padding:8px 14px;cursor:pointer}
+button:hover,select:hover{background:var(--soft)}
+:focus-visible{outline:3px solid var(--link);outline-offset:2px}
+.visit{display:grid;grid-template-columns:minmax(0,2.1fr) minmax(0,1fr);gap:16px 28px;padding-bottom:32px;margin-bottom:32px;border-bottom:1px solid var(--line)}
+.visit:last-child{border:0;margin:0}
+.shot{position:relative;align-self:start}
+.shot img{display:block;width:100%;height:auto;border-radius:6px}
+.b{position:absolute;border:2px solid #f4c445;border-radius:4px;pointer-events:none}
+.b a{position:absolute;left:-2px;bottom:100%;background:#f4c445;color:#1d1a14;font-size:13px;line-height:1.5;padding:0 7px;border-radius:4px 4px 0 0;white-space:nowrap;text-decoration:none;pointer-events:auto}
+.b a:hover{text-decoration:underline}
+.b a.r{left:auto;right:-2px}
+.b.low{border-style:dashed}
+.b a.low{bottom:auto;top:100%}
+.hide .b{display:none}
+.strip{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;padding-block:8px}
+.strip button{padding:0;min-height:0;border:2px solid transparent;border-radius:6px;background:none;overflow:hidden}
+.strip button[aria-pressed=true]{border-color:var(--link)}
+.strip img{display:block;width:100%;aspect-ratio:3/2;object-fit:cover}
+.tally{list-style:none;margin:14px 0;padding:0}
+.tally li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 14px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.n{font:400 46px/1 "Young Serif",Georgia,serif;min-width:1.1ch}
+.dim{color:var(--dim)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr));gap:24px}
+figure{margin:0;animation:in .35s ease-out}
+figure img{display:block;width:100%;height:auto;border-radius:6px}
+@keyframes in{from{opacity:0;transform:translateY(8px)}}
+@media(prefers-reduced-motion:reduce){figure{animation:none}}
+.tell{list-style:none;margin:8px 0 0;padding:0;font-size:14px;color:var(--dim)}
+.sub{margin-top:40px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;vertical-align:top;padding:9px 14px 9px 0;border-bottom:1px solid var(--line)}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.steps{columns:330px;column-gap:40px;margin-top:8px}
+.steps>div{break-inside:avoid;padding-top:8px}
+.steps h3{margin-top:14px}
+.eq{font-family:Georgia,serif;font-style:italic;overflow-x:auto;padding:4px 0}
+.cards h3{margin-top:10px}
+.note{background:var(--soft)}
+.no{display:none}
+@media(max-width:600px){.no{display:inline}.b .full{display:none}.b a{font-weight:600;padding:0 8px}}
+@media(max-width:760px){.visit{grid-template-columns:minmax(0,1fr)}.b a{font-size:13px;padding:0 4px}}
+</style>
+<header class="band top"><div class="in"><h1>At the feeder</h1><p>Birds seen from our window. When some show up, we sneak to the camera and take what we can. Open models name each bird (<a href="#nerds">how it works</a>). For privacy, the backgrounds are artificial; the birds and the feeder are real.</p></div></header>
+<main>
+<section class="band"><div class="in"><div class="bar"><label for="f">Show</label><select id="f"><option value="">all birds</option></select><button id="t" type="button" aria-pressed="false">Hide labels</button></div><div id="v"></div></div></section>
+<section class="band note"><div class="in"><h2 id="ch">Birds in this photo</h2><p class="dim" id="cw" aria-live="polite"></p><div class="cards" id="c"></div><h2 class="sub">Species so far</h2><div class="scroll"><table><thead><tr><th>Species</th><th>Most at once</th><th>Visits</th><th>Learn more</th></tr></thead><tbody id="life"></tbody></table></div></div></section>
+<section class="band"><div class="in"><h2>What we want to learn</h2>
+<p>We are keeping records of every visit to find out which birds come at what time of day and in what weather, who stays all year and who is passing through, how winter compares with summer, and whether a different seed, or brand of seed, brings different birds.</p>
+<p>We only know the moments when somebody was looking. The shade in front of the camera is closed at night, so owls and other night birds would never show up here. It will take many visits before these questions have answers.</p></div></section>
+<section class="band note"><div class="in"><h2>About these photos</h2>
+<p>We use a Sony α6000 behind a double-pane window, with a polarizer in front of the lens to reduce the reflections of the two panes.</p>
+<p><strong>The birds and the feeder are real. The background is not.</strong> For our neighbors' privacy, everything behind the feeder is replaced with an artificial scene, mostly AI-generated, chosen to match the season, weather and light at the time of the photo. Brightness and contrast are adjusted.</p>
+<p>Photos taken within minutes of each other are one visit. The number for a bird is the most seen together in one photo, because the same bird shows up in many of them. It is not a count of individuals.</p>
+<p>Names come from image classifiers, and can be wrong. A ✓ marks a bird we checked. A dashed box is a bird too hidden to name exactly. “Female or immature” means their plumage looks alike; no label means it could not be told. Some birds hidden behind others are missed.</p></div></section>
+<section class="band" id="nerds"><div class="in"><h2>For the nerds among us</h2>
+<p>Everything runs on our own computer, on one NVIDIA RTX A5000 (24 GB). No photo is uploaded to identify it, and no language model takes part in naming a bird. The models are open weights.</p>
+<div class="steps">
+<div><h3>Raw development</h3><p>Sony ARW files are decoded with LibRaw (camera white balance, 16 bit), then get a fixed exposure push, a shadow lift with a soft highlight shoulder, strong color-noise and light luminance smoothing, and a saturation gain. The same settings apply to every photo.</p></div>
+<div><h3>Finding birds</h3><p>RT-DETRv2 (ResNet-101, COCO classes) looks at the whole frame and at overlapping 2400-pixel tiles. Boxes above 0.45 are merged by non-maximum suppression at an overlap of 0.55, and fragments cut by a tile edge are dropped. In the first batch it found 21 of 24 birds, with no false boxes. The three missed were mostly hidden behind another bird.</p></div>
+<div><h3>Naming the species</h3><p>Each full-resolution crop goes through two classifiers (not fully independent: both have seen iNaturalist photos): EVA-02 Large (patch 14, 336 px, fine-tuned on iNaturalist 2021: 10,000 species, 1,486 of them birds) and BioCLIP 2, used zero-shot with scientific and common names. Both are limited to 57 species expected where we live and combined as a normalized geometric mean:</p><p class="eq">p(s) ∝ √( p<sub>EVA</sub>(s) · p<sub>BioCLIP</sub>(s) )</p><p>A name is published without review only if both agree, each score and the combined one reach 0.80, no more than half of EVA-02's probability lies outside the list, and the species is in season and not rare. Otherwise the bird waits for us, and shows as its group or not at all. The first bird of a new species also waits, but may show its name if the combined score is above 0.95.</p></div>
+<div><h3>Telling male from female</h3><p>Two opinions again. PDiscoFormer (DINOv2 ViT-B/14, 518 px, 11 discovered parts) was trained on NABirds, whose 555 classes separate many plumages. Its random Gumbel noise is replaced by a plain softmax, so results repeat. The second is a logistic regression per species on BioCLIP 2 features, trained by us on openly licensed iNaturalist photos and kept only for the 13 species that passed a cross-validation grouped by photographer. The two must not contradict each other, and the answer must survive mirroring the image. Other birds are painted gray first, after we saw a male's black bib turn his neighbor into a male.</p></div>
+<div><h3>Replacing the background</h3><p>Grounding DINO finds the feeder, SAM 2.1 (Hiera Large) cuts out feeder and birds, and the outer pixel is dropped because it mixes in the real background. The scenes come from Stable Diffusion XL inpainting (40 steps, one scene per season and sky, reused), except one that is a plain procedural gradient. Dawn, dusk, night, rain, snow and fog are painted by ordinary code. The hourly weather comes from Open-Meteo, and the light from sunrise and sunset. A photo whose mask fails its checks is not published.</p></div>
+<div><h3>Counting</h3><p>Photos less than 10 minutes apart form a visit. For each species we report the maximum in one photo, separately for all birds, males and females, so the parts need not add up. It is a minimum for the number of birds, not a population.</p></div>
+</div>
+<h3 class="sub">How good is it?</h3>
+<p>We tested it on iNaturalist photos with community-confirmed names. Species: 835 photos taken in 2026, likely newer than the models' training data, with a bird detected in 787. Sex: 925 photos of 19 species, also from 2026, where no photographer appears in both training and test.</p>
+<div class="scroll"><table><thead><tr><th>Test</th><th>Count</th><th>Rate</th><th>95% interval</th></tr></thead><tbody>
+<tr><td>Bird detected</td><td class=num>787 of 835</td><td class=num>94.3%</td><td class=num>92.5 to 95.6%</td></tr><tr><td>First guess is the right species</td><td class=num>750 of 787</td><td class=num>95.3%</td><td class=num>93.6 to 96.6%</td></tr><tr><td>Confident enough to name without review</td><td class=num>639 of 787</td><td class=num>81.2%</td><td class=num>78.3 to 83.8%</td></tr><tr><td>Wrong among those</td><td class=num>5 of 639</td><td class=num>0.8%</td><td class=num>0.3 to 1.8%</td></tr><tr><td>Sex answered</td><td class=num>593 of 925</td><td class=num>64.1%</td><td class=num>61.0 to 67.1%</td></tr><tr><td>Sex right, when answered</td><td class=num>583 of 593</td><td class=num>98.3%</td><td class=num>96.9 to 99.1%</td></tr></tbody></table></div>
+<p>Wilson intervals; they treat photos as independent, so they are a little too narrow. These rates do not include the season and rarity rules, and these are not feeder photos, so ours may differ. The hardest are Hairy Woodpecker (none of 15 named without review), the crows, the two chickadees, and Cooper's and Sharp-shinned Hawk. Five woodpecker species never get a sex: the red patch is often out of sight, and our classifier for them failed its validation.</p>
+<p>Models and data: RT-DETRv2, Grounding DINO and SAM 2.1 (Apache 2.0); BioCLIP 2 and PDiscoFormer (MIT); EVA-02 iNat21 (CC BY-NC per its model card); SDXL inpainting (OpenRAIL++). The test and training photos are CC0, CC BY or CC BY-NC, by iNaturalist observers.</p></div></section>
+</main>
+<script>
+{
+const $=i=>document.getElementById(i),el=(t,c,s)=>{const e=document.createElement(t);if(c)e.className=c;if(s!=null)e.textContent=s;return e};
+const sex=b=>b.sex==="male"?", male":b.sex==="female"?", female or immature":"";
+const low=b=>/ sp\.$/.test(b.name);
+const cap=s=>s[0].toUpperCase()+s.slice(1);
+const day=d=>{const[y,m,k]=d.split("-").map(Number);return new Date(Date.UTC(y,m-1,k)).toLocaleDateString("en-US",{timeZone:"UTC",month:"long",day:"numeric",year:"numeric"})};
+const out=(u,s)=>{const a=el("a",0,s);a.href=u;a.target="_blank";a.rel="noopener";return a};
+const start=D=>{
+const links=n=>{const L=D.species[n],s=el("span");s.append(out(L.wikipedia,"Wikipedia"));if(L.allaboutbirds)s.append(", ",out(L.allaboutbirds,"All About Birds"));return s};
+const visit=(V,first)=>{
+const a=el("article","visit"),left=el("div"),shot=el("div","shot"),strip=el("div","strip"),right=el("div");let cur=V.best;
+const draw=()=>{const p=V.photos[cur];shot.replaceChildren();const im=el("img");im.src=p.src;im.width=1600;im.height=1069;im.alt=p.birds.map(b=>b.name+sex(b)).join("; ")+" at a bird feeder";shot.append(im);
+const tops=[];p.birds.forEach((b,bi)=>{const[x,y,X,Y]=b.box,under=low(b)||tops.some(q=>Math.abs(q[1]-y)<.09&&x<q[0]+.36&&x>q[0]-.36&&!(x>.5&&X-.36>q[0]+.36));if(!under)tops.push([x,y]);const d=el("div","b"+(low(b)?" low":""));d.style.cssText=`left:${x*100}%;top:${y*100}%;width:${(X-x)*100}%;height:${(Y-y)*100}%`;const l=out(D.species[b.name].wikipedia,"");l.append(el("span","no",bi+1),el("span","full",b.name+(b.sex==="female"?", female/imm.":sex(b))+(b.reviewed?" ✓":"")));l.className=(x>.5?"r ":"")+(under?"low":"");d.append(l);shot.append(d)});
+[...strip.children].forEach((k,i)=>k.setAttribute("aria-pressed",i===cur))};
+V.photos.forEach((p,i)=>{const k=el("button");k.type="button";k.setAttribute("aria-label",`Photo ${i+1} of ${V.photos.length}`);const im=el("img");im.src=p.src;im.alt="";k.append(im);k.onclick=()=>{cur=i;draw();show(V,i)};strip.append(k)});
+draw();if(first)show(V,cur);left.append(shot);if(V.photos.length>1)left.append(strip);
+right.append(el("h2",0,day(V.date)),el("p","dim",cap(V.about)+(V.light&&V.light!=="day"?", "+V.light:"")+(V.sky?", "+V.sky:"")+". "+V.photos.length+(V.photos.length===1?" photo.":" photos.")));
+const u=el("ul","tally");for(const[n,s]of Object.entries(V.species)){const l=el("li"),t=el("div");t.append(el("strong",0,n),el("div","dim",low({name:n})?"too hidden to name, may be one of the others":"most at once"+(s.male?", up to "+s.male+" male":"")+(s.female?", up to "+s.female+" female or immature":"")),links(n));l.append(el("span","n",s.max),t);u.append(l)}
+right.append(u);if(V.seed)right.append(el("p","dim","In the feeder: "+(V.seed.brand?V.seed.brand+" ":"")+V.seed.name+"."+(V.seed.by_eye?" Judged from the photos.":"")));a.append(left,right);return a};
+const pct=v=>v>.99&&v<1?"over 99%":v<.01&&v>0?"under 1%":Math.round(v*100)+"%";
+const tell=b=>{const t=[];if(b.det!=null)t.push("detector "+pct(b.det));if(b.eva)t.push(`EVA-02: ${b.eva[0]} ${pct(b.eva[1])}`);if(b.bioclip)t.push(`BioCLIP 2: ${b.bioclip[0]} ${pct(b.bioclip[1])}`);
+const q=b.sex_scores;if(q){t.push(`NABirds: male ${pct(q[0])}, female ${pct(q[1])}`);if(q[2]!=null)t.push("probe: male "+pct(q[2]))}return t.length?t:["added by hand"]};
+const show=(V,i)=>{const p=V.photos[i],c=$("c");c.replaceChildren();
+$("ch").textContent=p.birds.length===1?"The bird in this photo":`The ${p.birds.length} birds in this photo`;
+$("cw").textContent=`${day(V.date)}, ${V.about}, photo ${i+1} of ${V.photos.length}. Pick another photo above and these change with it.`;
+p.birds.forEach((b,bi)=>{const k=el("figure"),im=el("img"),f=el("figcaption");im.src=b.crop;im.width=640;im.height=480;im.alt=b.name+sex(b);
+const t=el("ul","tell");tell(b).forEach(x=>t.append(el("li",0,x)));
+const hd=el("h3");hd.append(el("span","no",(bi+1)+". "),b.name+(b.reviewed?" ✓":""));f.append(hd,el("div",0,b.sex==="unknown"?"Sex could not be told":cap(sex(b).slice(2))),links(b.name),t);k.append(im,f);c.append(k)})};
+const list=()=>{const n=$("f").value,h=$("v");h.replaceChildren();[...D.visits].reverse().filter(v=>!n||v.species[n]).forEach((v,i)=>h.append(visit(v,i===0)));if(!h.children.length)h.append(el("p","dim","No visits yet."))};
+for(const n of Object.keys(D.species))$("f").append(new Option(n,n));
+$("f").onchange=list;$("t").onclick=()=>{const h=document.body.classList.toggle("hide");$("t").textContent=h?"Show labels":"Hide labels";$("t").setAttribute("aria-pressed",h)};
+list();
+for(const n of Object.keys(D.species)){if(low({name:n}))continue;let v=0,m=0;for(const V of D.visits)if(V.species[n]){v++;m=Math.max(m,V.species[n].max)}
+const t=el("tr"),c=el("td");c.append(el("strong",0,n),el("div","dim",D.species[n].scientific||""));const k=el("td");k.append(links(n));t.append(c,el("td","num",m),el("td","num",v),k);$("life").append(t)}
+};
+fetch("data.json").then(r=>{if(!r.ok)throw 0;return r.json()}).then(start).catch(()=>$("v").append(el("p",0,"The photos could not be loaded.")));
+}
+</script>
+</body></html>

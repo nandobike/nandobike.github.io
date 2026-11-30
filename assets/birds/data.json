@@ -1,0 +1,672 @@
+{
+ "visits": [
+  {
+   "date": "2026-11-30",
+   "about": "about 10 am",
+   "sky": "cloudy",
+   "light": "day",
+   "season": "autumn",
+   "seed": {
+    "name": "Supreme Blend wild bird food (listed ingredients: peanuts, sunflower seeds and chips, raisins)",
+    "brand": "Member's Mark",
+    "by_eye": false
+   },
+   "species": {
+    "House Sparrow": {
+     "max": 3,
+     "male": 1,
+     "female": 2,
+     "detections": 20
+    },
+    "sparrow sp.": {
+     "max": 1,
+     "male": 0,
+     "female": 0,
+     "detections": 1
+    }
+   },
+   "best": 3,
+   "photos": [
+    {
+     "src": "photos/7eddc689a0254fe2.webp",
+     "scene": "trees",
+     "birds": [
+      {
+       "box": [
+        0.2518,
+        0.575,
+        0.4298,
+        0.7796
+       ],
+       "name": "House Sparrow",
+       "sex": "unknown",
+       "conf": 0.997,
+       "reviewed": false,
+       "crop": "photos/7eddc689a0254fe2-0.webp",
+       "eva": [
+        "House Sparrow",
+        0.994
+       ],
+       "bioclip": [
+        "House Sparrow",
+        0.997
+       ],
+       "det": 0.95,
+       "sex_scores": [
+        0.01,
+        0.99,
+        0.94
+       ]
+      }
+     ]
+    },
+    {
+     "src": "photos/e09da633f94eba2e.webp",
+     "scene": "woods",
+     "birds": [
+      {
+       "box": [
+        0.1921,
+        0.588,
+        0.3393,
+        0.8164
+       ],
+       "name": "House Sparrow",
+       "sex": "male",
+       "conf": 0.998,
+       "reviewed": false,
+       "crop": "photos/e09da633f94eba2e-0.webp",
+       "eva": [
+        "House Sparrow",
+        0.996
+       ],
+       "bioclip": [
+        "House Sparrow",
+        0.998
+       ],
+       "det": 0.943,
+       "sex_scores": [
+        1.0,
+        0.0,
+        1.0
+       ]
+      }
+     ]
+    },
+    {
+     "src": "photos/4d7c32cd185b14b0.webp",
+     "scene": "meadow",
+     "birds": [
+      {
+       "box": [
+        0.2756,
+        0.578,
+        0.4612,
+        0.7982
+       ],
+       "name": "House Sparrow",
+       "sex": "male",
+       "conf": 0.998,
+       "reviewed": false,
+       "crop": "photos/4d7c32cd185b14b0-0.webp",
+       "eva": [
+        "House Sparrow",
+        0.997
+       ],
+       "bioclip": [
+        "House Sparrow",
+        0.997
+       ],
+       "det": 0.949,
+       "sex_scores": [
+        1.0,
+        0.0,
+        0.99
+       ]
+      }
+     ]
+    },
+    {
+     "src": "photos/296a15fa768b00fb.webp",
+     "scene": "bokeh",
+     "birds": [
+      {
+       "box": [
+        0.1421,
+        0.5915,
+        0.3242,
+        0.79
+       ],
+       "name": "House Sparrow",
+       "sex": "female",
+       "conf": 0.997,
+       "reviewed": false,
+       "crop": "photos/296a15fa768b00fb-0.webp",
+       "eva": [
+        "House Sparrow",
+        0.995
+       ],
+       "bioclip": [
+        "House Sparrow",
+        0.994
+       ],
+       "det": 0.948,
+       "sex_scores": [
+        0.02,
+        0.98,
+        0.05
+       ]
+      },
+      {
+       "box": [
+        0.3053,
+        0.5969,
+        0.545,
+        0.825
+       ],
+       "name": "House Sparrow",
+       "sex": "male",
+       "conf": 0.995,
+       "reviewed": false,
+       "crop": "photos/296a15fa768b00fb-1.webp",
+       "eva": [
+        "House Sparrow",
+        0.994
+       ],
+       "bioclip": [
+        "House Sparrow",
+        0.993
+       ],
+       "det": 0.952,
+       "sex_scores": [
+        1.0,
+        0.0,
+        0.97
+       ]
+      },
+      {
+       "box": [
+        0.6202,
+        0.4871,
+        0.7339,
+        0.9257
+       ],
+       "name": "House Sparrow",
+       "sex": "female",
+       "conf": 0.995,
+       "reviewed": false,
+       "crop": "photos/296a15fa768b00fb-2.webp",
+       "eva": [
+        "House Sparrow",
+        0.996
+       ],
+       "bioclip": [
+        "House Sparrow",
+        0.99
+       ],
+       "det": 0.953,
+       "sex_scores": [
+        0.0,
+        1.0,
+        0.0
+       ]
+      }
+     ]
+    },
+    {
+     "src": "photos/95e8cfe577027d1c.webp",
+     "scene": "gradient",
+     "birds": [
+      {
+       "box": [
+        0.1725,
+        0.5383,
+        0.3401,
+        0.7699
+       ],
+       "name": "House Sparrow",
+       "sex": "female",
+       "conf": 0.996,
+       "reviewed": false,
+       "crop": "photos/95e8cfe577027d1c-0.webp",
+       "eva": [
+        "House Sparrow",
+        0.997
+       ],
+       "bioclip": [
+        "House Sparrow",
+        0.994
+       ],
+       "det": 0.956,
+       "sex_scores": [
+        0.0,
+        1.0,
+        0.06
+       ]
+      },
+      {
+       "box": [
+        0.2932,
+        0.5959,
+        0.5262,
+        0.8328
+       ],
+       "name": "House Sparrow",
+       "sex": "male",
+       "conf": 0.997,
+       "reviewed": false,
+       "crop": "photos/95e8cfe577027d1c-1.webp",
+       "eva": [
+        "House Sparrow",
+        0.997
+       ],
+       "bioclip": [
+        "House Sparrow",
+        0.996
+       ],
+       "det": 0.96,
+       "sex_scores": [
+        1.0,
+        0.0,
+        0.98
+       ]
+      },
+      {
+       "box": [
+        0.6376,
+        0.4697,
+        0.7528,
+        0.9264
+       ],
+       "name": "House Sparrow",
+       "sex": "female",
+       "conf": 0.995,
+       "reviewed": false,
+       "crop": "photos/95e8cfe577027d1c-2.webp",
+       "eva": [
+        "House Sparrow",
+        0.997
+       ],
+       "bioclip": [
+        "House Sparrow",
+        0.989
+       ],
+       "det": 0.949,
+       "sex_scores": [
+        0.0,
+        1.0,
+        0.0
+       ]
+      }
+     ]
+    },
+    {
+     "src": "photos/92d2dd02adff0b75.webp",
+     "scene": "trees",
+     "birds": [
+      {
+       "box": [
+        0.1858,
+        0.542,
+        0.3541,
+        0.7888
+       ],
+       "name": "House Sparrow",
+       "sex": "female",
+       "conf": 0.989,
+       "reviewed": false,
+       "crop": "photos/92d2dd02adff0b75-0.webp",
+       "eva": [
+        "House Sparrow",
+        0.983
+       ],
+       "bioclip": [
+        "House Sparrow",
+        0.988
+       ],
+       "det": 0.951,
+       "sex_scores": [
+        0.04,
+        0.96,
+        0.04
+       ]
+      },
+      {
+       "box": [
+        0.304,
+        0.6233,
+        0.5007,
+        0.8079
+       ],
+       "name": "House Sparrow",
+       "sex": "unknown",
+       "conf": 0.996,
+       "reviewed": false,
+       "crop": "photos/92d2dd02adff0b75-1.webp",
+       "eva": [
+        "House Sparrow",
+        0.993
+       ],
+       "bioclip": [
+        "House Sparrow",
+        0.996
+       ],
+       "det": 0.953,
+       "sex_scores": [
+        0.35,
+        0.64,
+        0.68
+       ]
+      },
+      {
+       "box": [
+        0.6072,
+        0.4789,
+        0.7395,
+        0.9185
+       ],
+       "name": "House Sparrow",
+       "sex": "female",
+       "conf": 0.995,
+       "reviewed": false,
+       "crop": "photos/92d2dd02adff0b75-2.webp",
+       "eva": [
+        "House Sparrow",
+        0.997
+       ],
+       "bioclip": [
+        "House Sparrow",
+        0.99
+       ],
+       "det": 0.955,
+       "sex_scores": [
+        0.0,
+        0.99,
+        0.0
+       ]
+      }
+     ]
+    },
+    {
+     "src": "photos/8e83ca191b165e31.webp",
+     "scene": "woods",
+     "birds": [
+      {
+       "box": [
+        0.1306,
+        0.5917,
+        0.4235,
+        0.8191
+       ],
+       "name": "House Sparrow",
+       "sex": "male",
+       "conf": 0.998,
+       "reviewed": false,
+       "crop": "photos/8e83ca191b165e31-0.webp",
+       "eva": [
+        "House Sparrow",
+        0.996
+       ],
+       "bioclip": [
+        "House Sparrow",
+        0.997
+       ],
+       "det": 0.934,
+       "sex_scores": [
+        1.0,
+        0.0,
+        0.98
+       ]
+      },
+      {
+       "box": [
+        0.5613,
+        0.5636,
+        0.6491,
+        0.8178
+       ],
+       "name": "House Sparrow",
+       "sex": "female",
+       "conf": 0.997,
+       "reviewed": false,
+       "crop": "photos/8e83ca191b165e31-1.webp",
+       "eva": [
+        "House Sparrow",
+        0.997
+       ],
+       "bioclip": [
+        "House Sparrow",
+        0.995
+       ],
+       "det": 0.953,
+       "sex_scores": [
+        0.0,
+        1.0,
+        0.0
+       ]
+      }
+     ]
+    },
+    {
+     "src": "photos/efef009d9abda0e5.webp",
+     "scene": "meadow",
+     "birds": [
+      {
+       "box": [
+        0.1449,
+        0.585,
+        0.4178,
+        0.7761
+       ],
+       "name": "House Sparrow",
+       "sex": "male",
+       "conf": 0.997,
+       "reviewed": false,
+       "crop": "photos/efef009d9abda0e5-0.webp",
+       "eva": [
+        "House Sparrow",
+        0.997
+       ],
+       "bioclip": [
+        "House Sparrow",
+        0.995
+       ],
+       "det": 0.941,
+       "sex_scores": [
+        1.0,
+        0.0,
+        0.94
+       ]
+      },
+      {
+       "box": [
+        0.2063,
+        0.5651,
+        0.2835,
+        0.6769
+       ],
+       "name": "sparrow sp.",
+       "sex": "unknown",
+       "conf": 0.862,
+       "reviewed": false,
+       "crop": "photos/efef009d9abda0e5-1.webp",
+       "eva": [
+        "House Sparrow",
+        0.916
+       ],
+       "bioclip": [
+        "House Sparrow",
+        0.426
+       ],
+       "det": 0.54,
+       "sex_scores": [
+        0.07,
+        0.01,
+        0.84
+       ]
+      },
+      {
+       "box": [
+        0.5661,
+        0.5475,
+        0.6567,
+        0.7957
+       ],
+       "name": "House Sparrow",
+       "sex": "female",
+       "conf": 0.997,
+       "reviewed": false,
+       "crop": "photos/efef009d9abda0e5-2.webp",
+       "eva": [
+        "House Sparrow",
+        0.997
+       ],
+       "bioclip": [
+        "House Sparrow",
+        0.995
+       ],
+       "det": 0.954,
+       "sex_scores": [
+        0.0,
+        1.0,
+        0.0
+       ]
+      }
+     ]
+    },
+    {
+     "src": "photos/fc0dbda0c7490e26.webp",
+     "scene": "bokeh",
+     "birds": [
+      {
+       "box": [
+        0.2294,
+        0.5992,
+        0.4982,
+        0.7831
+       ],
+       "name": "House Sparrow",
+       "sex": "male",
+       "conf": 0.997,
+       "reviewed": false,
+       "crop": "photos/fc0dbda0c7490e26-0.webp",
+       "eva": [
+        "House Sparrow",
+        0.996
+       ],
+       "bioclip": [
+        "House Sparrow",
+        0.996
+       ],
+       "det": 0.948,
+       "sex_scores": [
+        1.0,
+        0.0,
+        0.97
+       ]
+      },
+      {
+       "box": [
+        0.6408,
+        0.5629,
+        0.7342,
+        0.8057
+       ],
+       "name": "House Sparrow",
+       "sex": "female",
+       "conf": 0.995,
+       "reviewed": false,
+       "crop": "photos/fc0dbda0c7490e26-1.webp",
+       "eva": [
+        "House Sparrow",
+        0.994
+       ],
+       "bioclip": [
+        "House Sparrow",
+        0.995
+       ],
+       "det": 0.954,
+       "sex_scores": [
+        0.0,
+        1.0,
+        0.0
+       ]
+      }
+     ]
+    },
+    {
+     "src": "photos/241d1d6dad2075ec.webp",
+     "scene": "gradient",
+     "birds": [
+      {
+       "box": [
+        0.2377,
+        0.5805,
+        0.4827,
+        0.8444
+       ],
+       "name": "House Sparrow",
+       "sex": "male",
+       "conf": 0.997,
+       "reviewed": false,
+       "crop": "photos/241d1d6dad2075ec-0.webp",
+       "eva": [
+        "House Sparrow",
+        0.997
+       ],
+       "bioclip": [
+        "House Sparrow",
+        0.995
+       ],
+       "det": 0.953,
+       "sex_scores": [
+        1.0,
+        0.0,
+        0.96
+       ]
+      },
+      {
+       "box": [
+        0.6562,
+        0.545,
+        0.7527,
+        0.8161
+       ],
+       "name": "House Sparrow",
+       "sex": "female",
+       "conf": 0.994,
+       "reviewed": false,
+       "crop": "photos/241d1d6dad2075ec-1.webp",
+       "eva": [
+        "House Sparrow",
+        0.989
+       ],
+       "bioclip": [
+        "House Sparrow",
+        0.995
+       ],
+       "det": 0.954,
+       "sex_scores": [
+        0.0,
+        1.0,
+        0.01
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "species": {
+  "House Sparrow": {
+   "wikipedia": "https://en.wikipedia.org/wiki/House_sparrow",
+   "allaboutbirds": "https://www.allaboutbirds.org/guide/House_Sparrow",
+   "scientific": "Passer domesticus"
+  },
+  "sparrow sp.": {
+   "wikipedia": "https://en.wikipedia.org/wiki/Sparrow",
+   "allaboutbirds": null,
+   "scientific": null
+  }
+ }
+}
