@@ -1757,6 +1757,11 @@ ninja.data = [{
           description: "TEMPURA is an app for live TEM: simulated HRTEM of carbons and other materials, computed in real time in your browser (WebGPU multislice)",
           section: "Projects",handler: () => {
               window.location.href = "/projects/1_livetem/";
+            },},{id: "projects-birds-at-our-feeder",
+          title: 'Birds at our feeder',
+          description: "A family bird study: we photograph the visitors at our window feeder, image classifiers name them, and over time we will learn who comes when, and for which seeds",
+          section: "Projects",handler: () => {
+              window.location.href = "/projects/2_birds/";
             },},{id: "teaching-applied-research",
           title: 'Applied Research',
           description: "Graduate course on applying research in industry and transition from academia",
