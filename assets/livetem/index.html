@@ -149,6 +149,10 @@ input[type=range]::-moz-range-thumb{width:13px;height:13px;border-radius:50%;bac
 .ctfhead span{font-size:14px;color:var(--dim)}
 .fig{position:relative;height:140px;margin-top:4px}
 .fig>canvas{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%}
+.fig.prof{height:170px}#prof{touch-action:none;cursor:ew-resize;border-radius:4px}#prof:focus-visible{outline:2px solid var(--phos);outline-offset:2px}
+#measbox .ctfhead>span{font:13px/1.4 var(--mono);color:var(--ink)}#mtitle{font-size:15px;color:var(--ink)}
+.mctl{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:6px}.lw{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--dim);flex:1 1 220px}.lw span{flex:none}.lw input{flex:1;width:60px}.lw output{flex:none;min-width:5.2em;text-align:right}
+#fftc{cursor:pointer}
 .focus{display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;align-items:center;margin-top:12px;padding:10px;background:var(--panel2);border-radius:8px}
 #knob{width:96px;height:96px;touch-action:none;cursor:ns-resize;border-radius:50%}
 .kr{fill:var(--kr);stroke:var(--line);stroke-width:2}
@@ -209,6 +213,7 @@ input[type=range]::-moz-range-thumb{width:13px;height:13px;border-radius:50%;bac
       <p class="note" id="upwarn" hidden></p>
       <div class="upbox"><span class="lab">Box (Å)</span><input id="upLx" inputmode="decimal" aria-label="Box Lx in Å" placeholder="Lx"><input id="upLy" inputmode="decimal" aria-label="Box Ly in Å" placeholder="Ly"><input id="upLz" inputmode="decimal" aria-label="Box Lz in Å" placeholder="Lz"></div>
       <div class="seg" id="upmode"><button data-v="periodic">Periodic box</button><button data-v="iso">Isolated object</button></div>
+      <div class="seg" id="uporg" role="group" aria-label="Placement of the box"><button data-v="auto">Automatic</button><button data-v="corner">Box from 0</button><button data-v="centre">Box around 0</button></div>
     </div>
     <div class="row" id="lsrow" hidden><span class="lab"><label for="ls">Layer spacing</label><button class="tip" type="button" data-k="ls" aria-label="What is this?">?</button></span><output id="lsv"></output><input type="range" class="lim" id="ls" min="2.8" max="8" step="0.01" value="3.35" style="--lo:7.69%;--hi:100%"></div>
     <p class="tinfo" id="lsi" hidden>Graphite 3.35 Å · turbostratic 3.44 Å · graphite oxide about 6–9 Å</p>
@@ -233,6 +238,10 @@ input[type=range]::-moz-range-thumb{width:13px;height:13px;border-radius:50%;bac
   <section class="scope" aria-label="Viewing screen">
     <div class="screen" id="screen"><canvas id="scr"></canvas><canvas id="fftc"></canvas><div class="hud" id="hud"></div><div class="hud br" id="hud2"></div><div class="wait" id="wait">Computing the exit wave…</div><div class="chip" id="chip" hidden>Computing…</div></div>
     <div class="bar"><div class="seg" id="zoom"><button data-v="1">×1</button><button data-v="2">×2</button><button data-v="4">×4</button></div><button id="bFFT" aria-pressed="true">Live FFT</button><button id="bPh" aria-pressed="false">Phosphor screen</button><button class="tip" type="button" data-k="scr" aria-label="What is this?">?</button><span class="stat busy" id="stat" role="status" aria-live="polite"><i></i><span id="statt">Starting…</span></span></div>
+    <div class="bar"><div class="seg" id="scrview" role="group" aria-label="On the screen"><button data-v="img">Image</button><button data-v="fft">FFT</button></div><div class="seg" id="tool" role="group" aria-label="Dragging on the screen"><button data-v="pan">Move</button><button data-v="line">Line profile</button><button data-v="sq">FFT of a square</button></div><button id="bWhole" hidden>FFT of the whole field</button><button class="tip" type="button" data-k="meas" aria-label="What is this?">?</button></div>
+    <div class="ctfbox" id="measbox" hidden><div class="ctfhead"><h2><span id="mtitle" data-raw></span><button class="tip" type="button" data-k="prof" aria-label="What is this?">?</button></h2><span id="mread" role="status" data-raw></span></div>
+      <div class="fig prof"><canvas id="prof" tabindex="0" role="group" aria-label="Profile with markers A and B"></canvas></div>
+      <div class="mctl"><div class="seg" id="pkind" hidden><button data-v="line">Line</button><button data-v="rad">Radial average</button></div><button id="bSnap" aria-pressed="true">Snap to peaks</button><button id="bLog" aria-pressed="true" hidden>Log scale</button><label class="lw" id="lwrow"><span>Line width</span><input type="range" id="lw" min="0" max="2" step="0.1" value="0.5"><output id="lwv"></output></label><button id="bCSV">Save CSV</button><button id="bNoLine">Remove line</button></div></div>
     <div class="bar"><button id="bPub">Publication image</button><button class="tip" type="button" data-k="pub" aria-label="What is this?">?</button><span class="perf" style="margin-left:auto" id="perf"></span></div>
     <p class="note" id="qnote" hidden></p>
     <div class="ctfbox"><div class="ctfhead"><h2>Contrast transfer<button class="tip" type="button" data-k="ctf" aria-label="What is this?">?</button></h2><span id="res"></span></div><div class="fig"><canvas id="ctf"></canvas></div></div>
@@ -303,6 +312,7 @@ var JA = {
 "the GPU self-check": "GPU の自己診断", "the GPU request": "GPU の取得", "setting up the GPU grid": "GPU グリッドの準備",
 "the exit wave on the GPU": "GPU での出射波の計算", "the image on the GPU": "GPU での像の計算", "the frame on the GPU": "GPU でのフレームの計算",
 "the publication grid": "論文用画像のグリッドの準備", "the publication exit wave": "論文用画像の出射波の計算", "the publication image": "論文用画像の計算", "the publication frame": "論文用画像のフレームの計算",
+"its results at {0} differ from the CPU's in {1} % of the pixels": "{0} での計算結果が CPU と一致しません（画素の {1} %）",
 "its results differ from the CPU's (r = {0})": "計算結果が CPU と一致しません（r = {0}）",
 "the engine returned an invalid image (NaN)": "計算エンジンが無効な像（NaN）を返しました",
 "the engine returned a blank image": "計算エンジンが空の像を返しました",
@@ -338,7 +348,15 @@ var JA = {
 "Load your structure…": "自分の構造を読み込む…",
 "🔒 Private: your file is read and simulated only on this computer, in this page. Nothing is uploaded or stored anywhere.": "🔒 非公開: ファイルの読み込みと計算は、このコンピューター上のこのページ内だけで行います。アップロードや保存は一切しません。",
 "Box (Å)": "セル (Å)", "Box Lx in Å": "セルの Lx (Å)", "Box Ly in Å": "セルの Ly (Å)", "Box Lz in Å": "セルの Lz (Å)",
+// measuring
+"On the screen": "スクリーンの表示", "Image": "像", "Dragging on the screen": "スクリーン上のドラッグ操作", "Move": "移動", "Line profile": "ラインプロファイル",
+"FFT of a square": "正方形の FFT", "FFT of the whole field": "視野全体の FFT", "FFT of a {0} nm square": "{0} nm 角の FFT", "Profile with markers A and B": "マーカー A と B のあるプロファイル",
+"Line": "線", "Radial average": "動径平均", "Snap to peaks": "ピークに吸着", "Log scale": "対数目盛", "Line width": "線の幅", "Save CSV": "CSV を保存", "Remove line": "線を消す",
+"Radial average of the FFT": "FFT の動径平均", "Line profile of the FFT": "FFT のラインプロファイル", "Line profile of the image": "像のラインプロファイル",
+"{0} fringes of {1} nm": "縞 {0} 本、間隔 {1} nm", "contrast {0}": "コントラスト {0}", "angle at the centre {0}°": "中心から見た角度 {0}°",
 "Periodic box": "周期セル", "Isolated object": "孤立した物体",
+"Placement of the box": "セルの配置", "Automatic": "自動", "Box from 0": "0 から始まるセル", "Box around 0": "0 を中心とするセル",
+"box from 0": "0 から始まるセルとして配置", "box around 0": "0 を中心とするセルとして配置",
 "Layer spacing": "層間隔", "Graphite 3.35 Å · turbostratic 3.44 Å · graphite oxide about 6–9 Å": "黒鉛 3.35 Å · 乱層構造 3.44 Å · 酸化黒鉛 約 6–9 Å",
 "Layer rotation": "層の回転", "0° Bernal (AB) graphite · 30° fully turbostratic": "0°: ベルナル (AB) 積層の黒鉛 · 30°: 完全な乱層構造",
 "Squeezed below 3.2 Å: that takes pressures of several GPa.": "3.2 Å 未満まで圧縮しています。実際には数 GPa の圧力が必要です。",
@@ -418,7 +436,11 @@ var JA = {
 "Thick specimen of very heavy atoms: even at the finest setting, expect errors of several per cent of the mean intensity.": "非常に重い原子からなる厚い試料です。最も細かい設定でも、平均強度の数 % の誤差があります。",
 "{0} atoms: {1}": "{0} 原子: {1}",
 "Type the box edges Lx, Ly, Lz in Å to use a periodic box.": "周期セルを使うには、セルの辺 Lx、Ly、Lz を Å 単位で入力してください。",
-"The box is over {0} nm along an axis: too large for the image grid. Cut a smaller piece.": "セルの辺が {0} nm を超えており、計算グリッドに収まりません。小さく切り出してください。",
+"The box is over {0} nm along two axes: too large for the image grid. Cut a smaller piece.": "セルの二辺が {0} nm を超えており、計算グリッドに収まりません。小さく切り出してください。",
+"The box is over {0} nm along an axis, more than this page slices. Cut a smaller piece.": "セルの辺が {0} nm を超えており、このページのスライス計算の上限を超えています。小さく切り出してください。",
+"The structure is moved so that the empty space in its box lies at the faces (by {0} Å).": "セル内の空いた部分が端にくるように構造を移動しました（{0} Å）。",
+"The cell is turned in the file's axes; the atoms are turned with it, so that its edges lie along x, y and z.": "セルがファイルの座標軸に対して回転しているため、辺が x、y、z に沿うように原子ごと回転しました。",
+"The beam path is {0} nm long, so this image used slices of {1} Å instead of at most 2 Å and is approximate. A thinner specimen or less tilt helps.": "電子線の経路が {0} nm と長いため、2 Å 以下ではなく {1} Å のスライスで計算した近似的な像です。試料を薄くするか傾斜を小さくすると改善します。",
 "{0} atoms is more than this page handles ({1}).": "{0} 原子は、このページで扱える上限（{1}）を超えています。",
 "The cell is small, so it is repeated {0} to {1} nm.": "セルが小さいため、{0} 回繰り返して {1} nm にしました。",
 "The object is over {0} nm across: too large for the image grid.": "物体の大きさが {0} nm を超えており、計算グリッドに収まりません。",
@@ -428,7 +450,7 @@ var JA = {
 "box xyz": "セル付き xyz", "extended xyz": "拡張 xyz",
 "The file is {0} MB; the limit is {1} MB.": "ファイルは {0} MB です。上限は {1} MB です。", "Could not read the file.": "ファイルを読み取れません。",
 // "?" tips, by their data-k
-"tip:up": "コンピューターにある原子構造ファイルを読み込みます。ページ上にファイルをドロップすることもできます。データは非公開です。読み込みも計算もこのコンピューター上のこのページ内で行い、サーバーへの送信も保存もしません（再読み込みすると消えます）。対応形式: 2 行目に周期セル Lx Ly Lz (Å) を書いた xyz、Lattice=\"…\" を含む拡張 xyz、CRYST1 のセルを含む PDB。原子番号 103 までのすべての元素を計算します。不明な元素記号があると読み込みません。セルの情報がない構造は真空中の孤立した物体とみなし、自由に回転できる薄片として結像します。実際に周期的な構造なら、セルを入力して「周期セル」を選んでください。小さいセルは 4 nm 以上になるまで繰り返します。対応するのは直方体と六方晶（a = b、なす角 120° または 60°）のセルで、六方晶のセルは原子数が 2 倍の直方体に変換します。",
+"tip:up": "コンピューターにある原子構造ファイルを読み込みます。ページ上にファイルをドロップすることもできます。データは非公開です。読み込みも計算もこのコンピューター上のこのページ内で行い、サーバーへの送信も保存もしません（再読み込みすると消えます）。対応形式: 2 行目に周期セル Lx Ly Lz (Å) を書いた xyz、Lattice=\"…\" を含む拡張 xyz、CRYST1 のセルを含む PDB。原子番号 103 までのすべての元素を計算します。不明な元素記号があると読み込みません。セルの情報がない構造は真空中の孤立した物体とみなし、自由に回転できる薄片として結像します。実際に周期的な構造なら、セルを入力して「周期セル」を選んでください。小さいセルは 4 nm 以上になるまで繰り返します。配置の「自動」では、セルの中央（座標が多くのファイルや他のコードのように 0 から L まで、または −L/2 から L/2 まで）を視野の中央に置き、まわりに 6 Å 以上の空きがある物体は中央に寄せます。「0 から始まるセル」と「0 を中心とするセル」では、ファイルの座標のまま配置します。電子線は座標の小さい側から入射します。メニューの多孔質炭素は 0 を中心に置いているので、同じファイルを 0 から始まるセルとして読み込むと、半セルずれた像になります。対応するのは直方体と六方晶（a = b、なす角 120° または 60°）のセルで、六方晶のセルは原子数が 2 倍の直方体に変換します。",
 "tip:spec": "参照結晶（黒鉛やナノチューブなど。横から見た状態で開きます。層やチューブの軸方向から見るには電子線を c に切り替えます）、ねじれた炭素と曲がった炭素（モアレがセル内で繰り返す整合角のツイスト二層グラフェン、層の回転をスライダーで変えられる乱層構造黒鉛、6 層のオニオン、4 層のナノコーン、Schwarz P 曲面上の負曲率炭素であるシュワルツァイト）、酸化された黒鉛（Hennig や Yang らの金装飾法にならったモデル。深さ 1 層のピットで、O2 による円形と原子状酸素による六角形があり、縁に金のあるものとないものがあります。金粒子の大きさは仮定です）、Thrower が研究した格子欠陥（グラフェンの Stone–Thrower–Wales 欠陥、黒鉛の格子間原子ループと空孔ループの断面。LCBOP ポテンシャルで緩和）、Fujimori らにならった二層ナノチューブ内の硫黄鎖、その他の物質（窒化ホウ素、二硫化モリブデン、チタン酸ストロンチウム、金）、そして不規則炭素の周期モデルである 78 種類の仮想炭素（密度を表示）から選べます。‹ › ボタン、またはリスト上の矢印キーで順に切り替えられます。",
 "tip:face": "傾斜 0° のとき、周期セルのどの辺を電子線に平行にするかを選びます。膜はその軸に垂直に切り出します。",
 "tip:ta": "ホルダー軸 (x) のまわりの試料の回転で、±90° まで傾けられます。標準的な二軸傾斜ホルダーは約 ±40°、トモグラフィー用ホルダーは ±70° 以上です。スライダーのオレンジ色の部分は標準的なホルダーの範囲外です。膜を通る電子線の経路は 1/cos(傾斜角) に比例して長くなります。±70° を超えると試料は有限の薄片になり、90° では端面に沿って見ることになります。",
@@ -448,7 +470,9 @@ var JA = {
 "tip:ap": "後焦点面に置く絞りで、ある角度より大きく散乱された電子を遮ります。小さい絞りほど、低域通過フィルターのように細かい構造とノイズを取り除きます（コントラスト伝達のグラフの網掛け部分）。",
 "tip:cam": "検出器の設定です。線量は像をつくる電子の数を決め、ショットノイズは電子数を乱数で発生させ、ライブ表示は完成した像にカメラの映像のように新しいノイズを与え続けます。像そのものの計算が終わったかどうかは、スクリーン下に表示されます。",
 "tip:ds": "記録する 1 フレームあたりの 1 Å² に入射する電子の数です。電子線に弱い試料の観察のように、線量が低いほど像のノイズが増えます。",
-"tip:scr": "像の拡大と移動（拡大時にドラッグ）ができます。ライブ FFT はフレームのパワースペクトルを示し、0.34 nm（黒鉛 002）と 0.21 nm（黒鉛 100/10）にリングを表示します。「蛍光板」は丸い観察用蛍光板のような表示です。",
+"tip:scr": "像の拡大と移動（拡大時にドラッグ）ができます。ライブ FFT は像（ノイズなし）または描いた正方形のパワースペクトルを示し、0.34 nm（黒鉛 002）と 0.21 nm（黒鉛 100/10）にリングを表示します。「蛍光板」は丸い観察用蛍光板のような表示です。",
+"tip:meas": "「像」と「FFT」で、スクリーンに大きく表示するものを入れ替えます（小さい図をクリックしても切り替わります）。「移動」: 拡大時にドラッグして動かします。「ラインプロファイル」: 線をドラッグして引くと、像または FFT の線上の強度を示します。端や線自体をドラッグして調整でき、Shift を押すと 15° 刻みになります。「正方形の FFT」: 像の上に正方形を描くと、記録したフレームのその部分だけの FFT をノイズを含めて表示します（平均を引き、ハン窓をかけ、8 nm 以上になるまで 0 で埋めます）。内側をドラッグすると移動します。正方形が小さいほどスポットは広がり、q の差が約 2/辺 より小さい二つの間隔は区別できません。視野全体の FFT は、ノイズのない像のものです。",
+"tip:prof": "線の幅にわたって平均したプロファイルです。像では入射強度で割った強度で、真空が 1 です。FFT ではパワースペクトル密度（Å²。ショットノイズだけなら 1/線量で、カメラの応答により減衰します）を、線上の位置に対して、動径平均では q に対して示します。マーカー A と B をドラッグするか、A または B のキーを押してから矢印キーで動かします。「ピークに吸着」（初期状態でオン）では、値の範囲の 1 割以上際立つ最も近い極大または極小（FFT では極大のみ）に、0.03 nm の平滑化をして探した位置でマーカーが合います。オフにすると自由に置けます。両方がピーク上にあるとき、A と B の間の縞の数と平均間隔を示します。コントラストは A と B の間の (最大 − 最小)/(最大 + 最小) で、描かれた曲線から求めるため、ノイズがあると大きくなります。線の幅を広げて平均するか、ショットノイズを切ってください。FFT では q は中心からの距離、1/q は間隔です。精度は FFT の画素（1/窓の幅）で決まり、鋭いスポット一つなら画素の約 1/10 です。縞は必ずしも原子層の位置ではなく、位置も白黒もフォーカスと厚さによって変わります。縞から読んだナノチューブの直径も見かけの値です。",
 "tip:ctf": "現在の光学条件で、各空間周波数が像のコントラストにどれだけ伝わるかを示します。緑: 伝達関数。破線: 焦点の広がりと照射角の広がりによる減衰包絡線。オレンジ色の線: 黒鉛の層間隔 0.34 nm。網掛け: 絞りで遮られる範囲。",
 "tip:pre": "複数の設定をまとめて変える出発点です。加速電圧を設定するプリセットでは、フォーカスもシェルツァーに合わせます。"
 };
@@ -514,7 +538,7 @@ document.getElementById("lang").addEventListener("click", function (e) {
 {
 const $ = id => document.getElementById(id);
 const TR = window.__ltT;   // translation; not "T", which is thickness, temperature or a plot margin below
-const VERSION = "1.3.0";
+const VERSION = "1.4.0";
 window.__ltVersion = 'v'+VERSION;
 $('ver').textContent = VERSION;
 const KSHOW = 0.9, MTF = 0.8;
@@ -1070,6 +1094,19 @@ async function gpuCheck(G){
   const rr=sab/Math.sqrt(saa*sbb);
   if(!(rr>0.999&&mx<1e-3))throw new Error(`its results differ from the CPU's (r = ${rr===rr?rr.toFixed(4):'NaN'})`);
 }
+// LT-15: the same at each grid used at rest (1024², 2048²), which a driver can get wrong although 256² is right. The GPU computes one slice of random
+// atoms before its first image there; a CPU worker then repeats it in the background and, if they differ, the page goes over to the CPU.
+async function gridCheck(G,n){
+  const W=n*0.1,N=600,M=256,rnd=mulberry(n),xy=new Float32Array(2*N),offs=Uint32Array.from([0,N]);
+  for(let a=0;a<2*N;a++)xy[a]=a<2*N/3?n/2+(rnd()-0.5)*M:rnd()*n;   // some over the whole window, most in the part that is compared
+  const o={E:120e3,df:500,cs:0.5e7,spread:0,alpha:1e-3,ap:0,M:0,zm:1},fo={dose:0,mtf:MTF,seed:1,x0:n/2-M/2,m:M,kk:20};
+  const run=async e=>{await e.grid(n,W);await e.exit(xy.slice(),offs.slice(),1,2,120e3,0.5);await e.image(o);return (await e.frame(fo)).img};
+  const a=await run(G);
+  return async()=>{const C=new CPUEngine();await C.init();if(!C.w)return;   // no worker: it would freeze the page
+    let b;try{b=await run(C)}catch(e){console.warn('GPU grid check not done',e);return}finally{C.w.terminate()}
+    let mx=0,k=0;for(let i=0;i<a.length;i++){const d=Math.abs(a[i]-b[i]);if(!(d<=1e-2))k++;mx=Math.max(mx,d)}
+    G.checked=(G.checked||[]).concat({n,max:mx});
+    if(!(mx<=1e-2)){G.bad=`its results at ${n}² differ from the CPU's in ${(100*k/a.length).toFixed(0)} % of the pixels`;if(E===G)request()}}}
 const gpuFailed=why=>`<span class="warn">WebGPU failed on this computer: ${why}.</span> `;
 
 // How to get the GPU version, for the visitor's browser and the reason the page is on the CPU. Pure: the tests call it
@@ -1123,7 +1160,7 @@ function readyStat(){if(tilting)setStat('busy','Preview while you move · full q
 function fpsMark(){const t=performance.now();fr.push(t);while(fr.length&&fr[0]<t-1000)fr.shift();if($('stat').classList.contains('ready'))$('statt').textContent=TR(readyText())}
 // Keys that say which stage must be recomputed: grid (gk), specimen/exit wave (sk), image (ik), frame (fk).
 function stateKeys(n,dz0,eng){const g=geom(),gk=n+'|'+g.W,nzMax=eng.kind==='gpu'?(tilting?300:800):(tilting?60:160);
-  return {g,gk,nzMax,sk:[st.name,st.face,st.a,st.b,st.T,st.kv,st.K,st.Bfix,JSON.stringify(st.Bel),st.ls,st.tw,st.flake,dz0,nzMax,gk].join('|')}}
+  return {g,gk,nzMax,sk:[st.name,st.face,st.a,st.b,st.T,st.kv,st.K,st.Bfix,JSON.stringify(st.Bel),st.ls,st.tw,st.flake,dz0,nzMax,gk,nLoads].join('|')}}
 function frameOpts(g,n){const dx=g.W/n,x0=Math.round(g.P/dx),m=Math.min(n-x0,Math.round(g.S/dx)),kk=Math.min(n/2-1,Math.round(KSHOW*g.W));
   return {fo:{dose:st.noise?st.dose:0,mtf:MTF,seed:st.live&&st.noise?st.seed:7,x0,m,kk},m,kk}}
 // (st.Bfix, a fixed B in Å² for every element, is used by validation/: bOfZ)
@@ -1141,7 +1178,7 @@ function restQuality(){const n=restGrid(),dz=E.dzFinal;if(E.kind!=='gpu'||!heavy
   return {n,dz}}
 const refineDz=()=>heavy()?1:E.dzFinal;
 const refineGrid=()=>Math.max(E.ref.final,fineGrid(geom().W));
-function showFrame(r,g,n,m,kk,sk){checkFrame(r.img);frameData={...r,sk,m,K:2*kk+1,S:g.S,kshow:kk/g.W,q:n};nFrames++;toneAll();started()}
+function showFrame(r,g,n,m,kk,sk){checkFrame(r.img);frameData={...r,sk,m,K:2*kk+1,S:g.S,kshow:kk/g.W,q:n,W:g.W,dx:g.W/n,x0:Math.round(g.P/(g.W/n))};nFrames++;toneAll();started()}
 async function pump(){
   busy=true;let heavy=0,failed=false;
   try{
@@ -1157,6 +1194,8 @@ async function pump(){
       if(E.slow&&!tilting){const k=stateKeys(Q.n,Q.dz,E).sk;if(k!==have.sk&&k!==coarseK){coarseK=k;coarse=true;Q={n:E.preview,dz:E.dzPrev}}}   // LT-19: a quick coarse image first
       const n=Q.n,dz0=Q.dz,{g,gk,sk,nzMax}=stateKeys(n,dz0,E);let fresh=false;
       const G=(p,what)=>E.kind==='gpu'?withTimeout(p,GPU_TIMEOUT,what):p;
+      if(E.bad)throw new Error(E.bad);
+      if(E.kind==='gpu'&&!tilting&&!(E.seen=E.seen||{})[n]){E.seen[n]=1;have.gk='';const cmp=await G(gridCheck(E,n),'the GPU self-check');setTimeout(()=>cmp(),500)}
       if(gk!==have.gk){await G(E.grid(n,g.W),'setting up the GPU grid');have.gk=gk;have.sk=''}
       if(sk!==have.sk){heavy=heavy||performance.now();const t0=performance.now(),sl=slab(n,dz0,nzMax);E.zm=sl.nz*sl.dz/2;setStat('busy',`Computing the exit wave · ${n}², ${sl.nz} slices`);
         let flux;const stale=E.slow&&!tilting&&!coarse?()=>tilting||stateKeys(n,dz0,E).sk!==sk:null;
@@ -1220,6 +1259,7 @@ function qualityNote(){const p=$('qnote'),f=frameData;if(!f||!cur||tilting)retur
   const ref=E.kind==='cpu'&&E.ref&&f.q===perf.rn&&have2.fk,dz=ref?perf.rdz:perf.dz,flux=ref?perf.rflux:perf.flux,out=[];
   if(heavy()&&(dz>dzHeavy()*1.1||geom().W/f.q>PX_HEAVY*1.1))out.push(`Heavy atoms need slices of ${dzHeavy()} Å and pixels of ${PX_HEAVY} Å; this image used ${dz.toFixed(1)} Å and ${(geom().W/f.q).toFixed(2)} Å, so it is approximate.`);
   if(flux<0.99)out.push(`${(100*(1-flux)).toFixed(1)} % of the electrons scattered past the limit of the grid, so the image is approximate. A thinner specimen helps.`);
+  if(!heavy()&&dz>2.2)out.push(`The beam path is ${(2*beamHalf()/10).toFixed(0)} nm long, so this image used slices of ${dz.toFixed(1)} Å instead of at most 2 Å and is approximate. A thinner specimen or less tilt helps.`);
   if(zMax()>70&&2*beamHalf()>50)out.push('Thick specimen of very heavy atoms: even at the finest setting, expect errors of several per cent of the mean intensity.');
   p.hidden=!out.length;p.textContent=out.map(TR).join(' ')}
 function tiltChanged(){
@@ -1228,15 +1268,15 @@ function tiltChanged(){
 
 // ---------- viewing screen ----------
 const off=document.createElement('canvas'),offF=document.createElement('canvas');
-function toneAll(){
-  const f=frameData;if(!f)return;fpsMark();
+function toneAll(still){
+  const f=frameData;if(!f)return;if(still!==true)fpsMark();
   const {img,m}=f;let s=0,s2=0;for(let i=0;i<img.length;i++){s+=img[i];s2+=img[i]*img[i]}
   const mean=s/img.length,sd=Math.sqrt(Math.max(s2/img.length-mean*mean,1e-12)),lo=mean-3*sd,sc=255/(6*sd);
   off.width=off.height=m;const cx=off.getContext('2d'),id=cx.createImageData(m,m),d=id.data,ph=st.phos;
   for(let i=0;i<img.length;i++){let v=(img[i]-lo)*sc;v=v<0?0:v>255?255:v;
     if(ph){d[4*i]=v*.62;d[4*i+1]=v;d[4*i+2]=v*.42}else{d[4*i]=d[4*i+1]=d[4*i+2]=v}d[4*i+3]=255}
   cx.putImageData(id,0,0);
-  const {dif,K}=f,c=(K-1)/2,F=Float32Array.from(dif);F[c*K+c]=0;F[c*K+c]=0;
+  const {P,K}=spec(),c=(K-1)/2,F=Float32Array.from(P);F[c*K+c]=0;F[c*K+c]=0;
   const so=Float32Array.from(F).sort(),med=so[so.length>>1]||1;
   for(let i=0;i<F.length;i++)F[i]=Math.log1p(F[i]/med);
   const so2=Float32Array.from(F).sort(),p=so2[Math.floor(so2.length*.997)]||1;
@@ -1247,24 +1287,28 @@ function toneAll(){
 }
 function drawScreen(){
   const c=$('scr'),f=frameData;if(!f)return;
-  const ctx=c.getContext('2d'),W=c.width,H=c.height,m=f.m,sw=m/st.zoom;
+  drawMeas();   // first: the markers on the screen are the profile's
+  const ctx=c.getContext('2d'),W=c.width,H=c.height,M=screenMap(),F=M.F,src=F?offF:off,dpr=W/c.clientWidth;
   ctx.fillStyle='#050605';ctx.fillRect(0,0,W,H);
-  const cx=Math.min(m-sw/2,Math.max(sw/2,m/2+st.pan[0]*m)),cy=Math.min(m-sw/2,Math.max(sw/2,m/2+st.pan[1]*m));
   ctx.save();
-  if(st.phos){ctx.beginPath();ctx.arc(W/2,H/2,W/2-2,0,7);ctx.clip()}
+  if(st.phos&&!F){ctx.beginPath();ctx.arc(W/2,H/2,W/2-2,0,7);ctx.clip()}
   ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
-  ctx.drawImage(off,cx-sw/2,cy-sw/2,sw,sw,0,0,W,H);
+  ctx.drawImage(src,M.X,M.Y,M.sw,M.sw,0,0,W,H);
   ctx.restore();
-  const fieldNm=f.S/10/st.zoom,bar=fieldNm>4?2:fieldNm>1.6?1:0.5,px=bar/fieldNm*W,x0=W*.05,y0=H*.93,hh=Math.max(4,W/130),dpr=W/c.clientWidth;
+  if(F)rings(ctx,M,W,0,2*dpr);
+  // scale bar: nm in the image, nm⁻¹ in the FFT
+  const field=F?M.sw*M.px*10:f.S/10/st.zoom,bar=F?(field>8?2:field>4?1:0.5):field>4?2:field>1.6?1:0.5,px=bar/field*W,x0=W*.05,y0=H*.93,hh=Math.max(4,W/130),lab=`${bar} ${F?'nm⁻¹':'nm'}`;
   ctx.fillStyle='#000';ctx.fillRect(x0-1,y0-1,px+2,hh+2);ctx.fillStyle='#fff';ctx.fillRect(x0,y0,px,hh);
   ctx.font=`600 ${Math.round(15*dpr)}px ${SANS}`;ctx.textAlign='center';ctx.lineWidth=3*dpr;ctx.strokeStyle='#000';
-  ctx.strokeText(`${bar} nm`,x0+px/2,y0-7*dpr);ctx.fillText(`${bar} nm`,x0+px/2,y0-7*dpr);
+  ctx.strokeText(lab,x0+px/2,y0-7*dpr);ctx.fillText(lab,x0+px/2,y0-7*dpr);
+  drawOverlay(ctx,W,H,ms.view,M,true);
   const fc=$('fftc');fc.hidden=!st.fft;
-  if(st.fft){const fw=fc.width=Math.round(fc.clientWidth*devicePixelRatio),g2=fc.getContext('2d');fc.height=fw;
-    g2.imageSmoothingEnabled=true;g2.drawImage(offF,0,0,fw,fw);
-    g2.strokeStyle='rgba(255,179,92,.75)';g2.lineWidth=Math.max(1,fw/220);g2.setLineDash([4,4]);
-    if(hasC())for(const d of [3.35,2.13]){const r=(1/d)/f.kshow*fw/2;if(r<fw/2){g2.beginPath();g2.arc(fw/2,fw/2,r,Math.PI*1.1,Math.PI*1.9);g2.stroke()}}}
+  if(st.fft){const v=F?'img':'fft',fw=fc.width=Math.round(fc.clientWidth*devicePixelRatio),g2=fc.getContext('2d'),N=screenMap(v,1,[0,0]);fc.height=fw;
+    g2.imageSmoothingEnabled=true;g2.drawImage(F?off:offF,0,0,fw,fw);if(!F)rings(g2,N,fw,Math.PI*1.1,Math.max(1,fw/220));drawOverlay(g2,fw,fw,v,N,false)}
 }
+// Graphite's 002 and 100/10 rings on the FFT: whole circles (a0 = 0) or arcs from a0
+function rings(x,M,W,a0,w){if(!hasC())return;x.strokeStyle=a0?'rgba(255,179,92,.75)':'rgba(255,179,92,.45)';x.lineWidth=a0?w:w/2;x.setLineDash([4,4]);const [u,v]=M.toUV(0,0);
+  for(const d of [3.35,2.13]){const r=1/d/M.px/M.sw*W;if(1/d<M.R){x.beginPath();x.arc(u*W,v*W,r,a0,a0?Math.PI*1.9:7);x.stroke()}}x.setLineDash([])}
 
 // ---------- contrast transfer function ----------
 function drawCTF(){
@@ -1402,14 +1446,14 @@ function sync(){
   $('dfv').textContent=`${Math.abs(df).toFixed(1)} nm`;
   $('dfs').textContent=TR((Math.abs(df)<0.05?'Gaussian focus':df>0?'underfocus':'overfocus')+(Math.abs(df-sch)<0.3&&sch>0.3?' · Scherzer':''));
   $('kg').setAttribute('transform',`rotate(${df*3.6} 50 50)`);$('knob').setAttribute('aria-valuenow',df.toFixed(1));
-  $('hud').textContent=`${st.kv} kV · Cs ${st.cs.toFixed(2)} mm · Δf ${df>=0?'−':'+'}${Math.abs(df).toFixed(1)} nm`;
+  $('hud').textContent=`${st.kv} kV · Cs ${st.cs.toFixed(2)} mm · Δf ${df>=0?'−':'+'}${Math.abs(df).toFixed(1)} nm`+(ms.sel?` · ${TR(`FFT of a ${(ms.sel.s/10).toFixed(2)} nm square`)}`:'');
   if(cur)$('hud2').textContent=`${cur.user?TR('your structure'):cur.name} · α ${st.a.toFixed(1)}° β ${st.b.toFixed(1)}° · ${st.K} K · ${st.noise?nf.format(Math.round(st.dose))+' e/Å²':TR('noise-free')}`;
   if(cur&&cur.iso){$('facts').textContent=TR(`${nf.format(cur.n)} atoms · isolated object in a ${(cur.L[0]/10).toFixed(2)} nm box`);$('struct').value=cur.name}
   else if(cur){$('facts').textContent=TR(`${nf.format(cur.n)} atoms · ${(cur.rhoS!=null?cur.rhoS:cur.rho).toFixed(2)} g/cm³ · cell ${new Set(cur.L.map(v=>v.toFixed(1))).size>1?cur.L.map(v=>(v/10).toFixed(2)).join(' × '):(cur.L[0]/10).toFixed(2)} nm`);$('struct').value=cur.name}
   $('elkey').hidden=!cur||carbonOnly();$('tki').hidden=!!cur&&!cur.sp.includes(6);
   $('elkey').innerHTML=!cur||carbonOnly()?'':cur.sp.map(Z=>`<span><i style="background:${colZ(Z)}"></i>${SYM[Z]}</span>`).join('');
   if(cur)showB();
-  drawCTF();
+  syncMeas();drawCTF();
 }
 // Debye–Waller B boxes for the elements other than carbon, rebuilt only when the elements change so that typing is not interrupted.
 let belK='';
@@ -1419,12 +1463,13 @@ function showB(){const zs=cur.sp.filter(Z=>Z!==6),k=zs.join(',');$('bels').hidde
 $('bels').addEventListener('change',e=>{const Z=+e.target.dataset.z,v=parseFloat(e.target.value);if(v>=0&&v<=20)st.Bel[Z]=v;else delete st.Bel[Z];e.target.value=bOfZ(Z);request()});
 function showPerf(){if(!perf.n)return;$('perf').textContent=TR(`${perf.n}² · ${perf.nz} slices${perf.dz>2.05?` of ${perf.dz.toFixed(1)} Å`:''} · ${nf.format(perf.atoms)} atoms · ${Math.round(perf.exit)} ms`)}
 
+let nLoads=0;   // part of the specimen key: two uploads share a name, and often a box, but not an image
 async function choose(name){
   const was=cur;st.name=name;cur={...meta.find(m=>m.name===name)};cur.sp=spOf(cur);cur.L0=cur.L.slice();st.ls=cur.layer||0;st.tw=cur.gen==='turbo'?30:0;
   if(cur.face)st.face=cur.face;else if(was&&was.face)st.face='c';   // reference crystals open side-on
   if(cur.iso){st.flake=true;st.autoFlake=false}else if(was&&was.iso)st.flake=false;   // an isolated object is always a finite piece
   $('wait').hidden=!!frameData;
-  await loadAtoms(name);st.T=geom().Lb;buildCloud();have.sk='';sync();showEng();request();
+  await loadAtoms(name);nLoads++;st.T=geom().Lb;buildCloud();have.sk='';sync();showEng();request();
   try{history.replaceState(null,'','#'+name)}catch(e){}
 }
 function setFace(f){st.face=f;st.T=geom().Lb;buildCloud();dirty3D=true;sync();request()}
@@ -1466,11 +1511,212 @@ for(let i=0;i<24;i++){const a=i*15*Math.PI/180,l=document.createElementNS('http:
   const wheel=e=>{e.preventDefault();setDf(st.df+Math.sign(e.deltaY)*(e.shiftKey?0.2:1))};
   kn.addEventListener('wheel',wheel,{passive:false});$('screen').addEventListener('wheel',wheel,{passive:false});
 }
-{let d=null;const sc=$('screen');
-  sc.addEventListener('pointerdown',e=>{if(st.zoom>1){d={x:e.clientX,y:e.clientY,p:st.pan.slice()};sc.setPointerCapture(e.pointerId)}});
-  sc.addEventListener('pointermove',e=>{if(!d)return;const w=sc.clientWidth*st.zoom;st.pan=[d.p[0]-(e.clientX-d.x)/w,d.p[1]-(e.clientY-d.y)/w];drawScreen()});
-  sc.addEventListener('pointerup',()=>d=null);sc.addEventListener('pointercancel',()=>d=null);
+// ---------- measuring: line profiles and distances, in the image and in its FFT (LT-32) ----------
+// Lines and squares are kept in the laboratory frame, so they stay on the specimen when the grid changes: Å from the middle of the field (y up) in
+// the image, Å⁻¹ from the centre in the FFT. Markers are positions along the line (or radii, for the radial average) in the same units.
+const ms={view:'img',tool:'pan',snap:true,log:true,radial:false,sel:null,line:{img:null,fft:null},w:{img:5,fft:0.02},mk:{img:[0,0],fft:[0,0],rad:[0.3,0.47]},act:0,zp:{img:[1,[0,0]],fft:[1,[0,0]]}};
+let prof=null,profHover=null,selSpec=null;
+const imgXY=(f,j,i)=>[(f.x0+j)*f.dx-f.W/2,(f.x0+f.m-1-i)*f.dx-f.W/2],imgJI=(f,x,y)=>[(x+f.W/2)/f.dx-f.x0,f.x0+f.m-1-(y+f.W/2)/f.dx];
+// 1D FFT tables for the square's spectrum
+const fftTab={};
+function fft1(n){if(fftTab[n])return fftTab[n];const L=Math.round(Math.log2(n)),rev=new Uint32Array(n),cs=new Float64Array(n/2),sn=new Float64Array(n/2);
+  for(let i=0;i<n;i++){let r=0,x=i;for(let b=0;b<L;b++){r=(r<<1)|(x&1);x>>=1}rev[i]=r}
+  for(let i=0;i<n/2;i++){cs[i]=Math.cos(2*Math.PI*i/n);sn[i]=-Math.sin(2*Math.PI*i/n)}
+  return fftTab[n]=(a,b)=>{for(let i=0;i<n;i++){const r=rev[i];if(r>i){let t=a[i];a[i]=a[r];a[r]=t;t=b[i];b[i]=b[r];b[r]=t}}
+    for(let s=2;s<=n;s<<=1){const h=s>>1,st=n/s;for(let o=0;o<n;o+=s)for(let k=0,w=0;k<h;k++,w+=st){const i=o+k,j=i+h,x=a[j]*cs[w]-b[j]*sn[w],y=a[j]*sn[w]+b[j]*cs[w];
+      a[j]=a[i]-x;b[j]=b[i]-y;a[i]+=x;b[i]+=y}}}}
+// Power spectrum of a square of the recorded frame: mean removed, Hann window, padded with zeros to at least 8 nm.
+function squareSpec(f,q){
+  const [j0,i0]=imgJI(f,q.x-q.s/2,q.y+q.s/2).map(Math.round),n=Math.min(f.m,Math.max(8,Math.round(q.s/f.dx))),J=Math.max(0,Math.min(f.m-n,j0)),I=Math.max(0,Math.min(f.m-n,i0));
+  const N=1<<Math.ceil(Math.log2(Math.max(n,80/f.dx))),kk=Math.min(N/2-1,Math.round(KSHOW*N*f.dx)),K=2*kk+1,h=new Float64Array(n),F=fft1(N);let s=0,w=0;
+  for(let i=0;i<n;i++){h[i]=0.5-0.5*Math.cos(2*Math.PI*i/n);w+=h[i]*h[i];for(let j=0;j<n;j++)s+=f.img[(I+i)*f.m+J+j]}
+  s/=n*n;const gr=new Float64Array(n*(kk+1)),gi=new Float64Array(n*(kk+1)),a=new Float64Array(N),b=new Float64Array(N);
+  for(let r=0;r<n;r+=2){a.fill(0);b.fill(0);   // two real rows in one transform
+    for(let j=0;j<n;j++){a[j]=(f.img[(I+r)*f.m+J+j]-s)*h[j]*h[r];if(r+1<n)b[j]=(f.img[(I+r+1)*f.m+J+j]-s)*h[j]*h[r+1]}
+    F(a,b);for(let u=0;u<=kk;u++){const v=(N-u)%N;gr[r*(kk+1)+u]=(a[u]+a[v])/2;gi[r*(kk+1)+u]=(b[u]-b[v])/2;
+      if(r+1<n){gr[(r+1)*(kk+1)+u]=(b[u]+b[v])/2;gi[(r+1)*(kk+1)+u]=(a[v]-a[u])/2}}}
+  const P=new Float32Array(K*K);
+  for(let u=0;u<=kk;u++){a.fill(0);b.fill(0);for(let r=0;r<n;r++){a[r]=gr[r*(kk+1)+u];b[r]=gi[r*(kk+1)+u]}F(a,b);
+    for(let r=0;r<K;r++){const v=(r-kk+N)%N,p=a[v]*a[v]+b[v]*b[v];P[r*K+kk+u]=p;P[(K-1-r)*K+kk-u]=p}}
+  return {P,K,dk:1/(N*f.dx),norm:f.dx*f.dx/(w*w),q,f}}
+// The spectrum on the screen: the square's, if one is drawn, else the engine's (whole window, noise-free). P × norm is the power spectral density in Å² (shot noise: 1/dose).
+let specCost=0,specT=0;
+function spec(){const f=frameData;
+  if(!ms.sel)return {P:f.dif,K:f.K,dk:1/f.W,norm:f.dx*f.dx/(0.375*f.q)**2};
+  if(!selSpec||selSpec.q!==ms.sel||selSpec.f!==f&&!(st.live&&st.noise&&performance.now()-specT<3*specCost)){const t=performance.now();selSpec=squareSpec(f,ms.sel);specT=performance.now();specCost=specT-t}
+  return selSpec}
+// What the screen shows: n² pixels, the visible part of it, and the conversions between screen fractions (u, v from the top left) and physical coordinates.
+function screenMap(view=ms.view,zoom=st.zoom,pan=st.pan){
+  const f=frameData,F=view==='fft',s=F?spec():null,n=F?s.K:f.m,c=(n-1)/2,sw=n/zoom,at=p=>Math.min(n-sw/2,Math.max(sw/2,n/2+p*n))-sw/2,X=at(pan[0]),Y=at(pan[1]);
+  const R=F?c*s.dk:f.m*f.dx/2;
+  return {F,s,n,sw,X,Y,R,px:(F?s.dk:f.dx),
+    toUV:(x,y)=>{const p=F?[c+x/s.dk,c-y/s.dk]:imgJI(f,x,y);return [(p[0]+0.5-X)/sw,(p[1]+0.5-Y)/sw]},
+    toXY:(u,v)=>{const j=u*sw+X-0.5,i=v*sw+Y-0.5;return F?[(j-c)*s.dk,(c-i)*s.dk]:imgXY(f,j,i)}}}
+const limXY=(p,M)=>p.map(v=>Math.max(-M.R,Math.min(M.R,v)));
+const mkKey=()=>ms.view==='fft'?(ms.radial?'rad':'fft'):'img';
+function defaultLine(){const M=screenMap(),v=ms.view;
+  ms.line[v]=v==='img'?[[-0.3*M.R*2,0],[0.3*M.R*2,0]]:[[-0.75*M.R,0],[0.75*M.R,0]];placeMarks()}
+function placeMarks(){const L=ms.line[ms.view],l=Math.hypot(L[1][0]-L[0][0],L[1][1]-L[0][1]);ms.mk[ms.view]=[0.25*l,0.75*l];ms.fresh=ms.view}   // fresh: both start on maxima, if there are any
+const cub=(a,b,c,d,t)=>b+0.5*t*(c-a+t*(2*a-5*b+4*c-d+t*(3*(b-c)+d-a)));
+// The profile under the line: step of a pixel (a quarter in the FFT), averaged over the width. Image: bilinear. FFT: cubic, of the amplitude
+// (linear interpolation of the power would pull every peak onto a pixel; this finds a sine's frequency within 0.11 pixel).
+function takeProfile(){
+  const f=frameData,v=ms.view,M=screenMap(),s=M.s;
+  if(v==='fft'&&ms.radial){const K=s.K,c=(K-1)/2,n=c+1,y=new Float64Array(n),w=new Float64Array(n);
+    for(let i=0;i<K;i++)for(let j=0;j<K;j++){const r=Math.hypot(i-c,j-c),k=Math.floor(r),t=r-k,p=s.P[i*K+j]*s.norm;if(k<n){y[k]+=p*(1-t);w[k]+=1-t}if(k+1<n){y[k+1]+=p*t;w[k+1]+=t}}
+    return {key:'rad',y:y.map((p,k)=>p/w[k]),step:s.dk,len:c*s.dk}}
+  const L0=ms.line[v];if(!L0)return null;
+  const a=limXY(L0[0],M),b=limXY(L0[1],M),len=Math.hypot(b[0]-a[0],b[1]-a[1]);if(!(len>2*M.px))return null;
+  const ux=(b[0]-a[0])/len,uy=(b[1]-a[1])/len,n=Math.max(3,Math.round(len/(M.F?M.px/4:M.px))+1),step=len/(n-1),y=new Float64Array(n),sd=M.F?M.px/2:M.px,h=Math.floor(ms.w[v]/2/sd+1e-9);
+  const K=M.n,c=(K-1)/2,A=(i,j)=>Math.sqrt(s.P[Math.max(0,Math.min(K-1,i))*K+Math.max(0,Math.min(K-1,j))]);
+  const get=M.F?(x,z)=>{const p=c+x/s.dk,r=c-z/s.dk,j=Math.floor(p),i=Math.floor(r);if(p<0||r<0||p>K-1||r>K-1)return NaN;
+      const R=[-1,0,1,2].map(d=>cub(A(i+d,j-1),A(i+d,j),A(i+d,j+1),A(i+d,j+2),p-j)),q=Math.max(0,cub(R[0],R[1],R[2],R[3],r-i));return q*q*s.norm}
+    :(x,z)=>{const [p,r]=imgJI(f,x,z);if(p< -0.51||r< -0.51||p>f.m-0.49||r>f.m-0.49)return NaN;const j=Math.max(0,Math.min(f.m-2,Math.floor(p))),i=Math.max(0,Math.min(f.m-2,Math.floor(r))),
+      t=Math.max(0,Math.min(1,p-j)),w=Math.max(0,Math.min(1,r-i)),o=i*f.m+j;return (1-w)*((1-t)*f.img[o]+t*f.img[o+1])+w*((1-t)*f.img[o+f.m]+t*f.img[o+f.m+1])};
+  for(let k=0;k<n;k++){let z=0,m=0;for(let d=-h;d<=h;d++){const g=get(a[0]+ux*k*step-uy*d*sd,a[1]+uy*k*step+ux*d*sd);if(g===g){z+=g;m++}}y[k]=m?z/m:NaN}
+  return {key:v,y,step,len,a,u:[ux,uy],at:t=>[a[0]+ux*t,a[1]+uy*t]}}
+// Values used for peaks: the image's, smoothed (Gaussian, 0.3 Å); the FFT's, logarithmic if shown so.
+function peakCurve(p){
+  if(p.key!=='img')return ms.log?p.y.map(v=>Math.log10(Math.max(v,1e-12))):p.y;
+  const sg=0.3/p.step,r=Math.ceil(3*sg),g=[];for(let d=-r;d<=r;d++)g.push(Math.exp(-0.5*(d/sg)**2));
+  return p.y.map((_,k)=>{let s=0,w=0;for(let d=-r;d<=r;d++){const v=p.y[k+d];if(v===v&&v!==undefined){s+=v*g[d+r];w+=g[d+r]}}return w?s/w:NaN})}
+const radiusAt=(p,t)=>p.key==='rad'?t:p.key==='fft'?Math.hypot(...p.at(t)):0;
+const used=(p,k)=>p.z[k]===p.z[k]&&(p.key==='img'||radiusAt(p,k*p.step)>2.5*screenPx);
+let screenPx=0.0125;   // FFT pixel (Å⁻¹): the first 2.5 pixels around the centre (mean, window) are left out of ranges and peaks
+// Alternating maxima and minima that differ by more than a tenth of the range (so noise does not count), refined with a parabola.
+function extrema(p){const z=p.z;let lo=Infinity,hi=-Infinity;for(let k=0;k<z.length;k++)if(used(p,k)){if(z[k]<lo)lo=z[k];if(z[k]>hi)hi=z[k]}
+  p.lo=lo;p.hi=hi;const D=0.1*(hi-lo),out=[];let mx=-Infinity,mn=Infinity,kx=0,kn=0,dir=0;if(!(D>0))return out;
+  const add=(k,t)=>{if(k<2||k>z.length-3||!used(p,k-1)||!used(p,k+1))return;const d=z[k-1]-2*z[k]+z[k+1],o=Math.abs(d)>1e-15?0.5*(z[k-1]-z[k+1])/d:0;out.push({t:(k+Math.max(-1,Math.min(1,o)))*p.step,z:z[k],max:t})};
+  for(let k=0;k<z.length;k++){if(!used(p,k))continue;const v=z[k];if(v>mx){mx=v;kx=k}if(v<mn){mn=v;kn=k}
+    if(dir>=0&&v<mx-D){add(kx,true);dir=-1;mn=v;kn=k;mx=-Infinity}else if(dir<=0&&v>mn+D){add(kn,false);dir=1;mx=v;kx=k;mn=Infinity}}
+  return out}
+function near(p,t,max){let b=null;for(const e of p.ex)if((e.max||!max&&p.key==='img')&&(!b||Math.abs(e.t-t)<Math.abs(b.t-t)))b=e;return b&&Math.abs(b.t-t)<(max?0.2:0.08)*p.len?b:null}   // the FFT's minima are of no use
+// Profile, peaks, markers (snapped if asked) and what they measure.
+function measure(){
+  const p=takeProfile();if(!p)return null;screenPx=ms.view==='fft'?spec().dk:screenPx;p.z=peakCurve(p);p.ex=extrema(p);
+  if(ms.fresh&&ms.fresh===p.key){const top=f=>p.ex.filter(e=>e.max&&f(e.t)).reduce((b,e)=>!b||e.z>b.z?e:b,null),m=p.key==='fft'?[top(t=>t<p.len/2),top(t=>t>p.len/2)]:ms.mk[p.key].map(t=>near(p,t,true));if(m[0]&&m[1]&&m[0]!==m[1])ms.mk[p.key]=m.map(e=>e.t);ms.fresh=null}
+  p.mk=ms.mk[p.key].map(t0=>{const t=Math.max(0,Math.min(p.len,t0)),e=ms.snap?near(p,t):null,tt=e?e.t:t,k=Math.min(p.y.length-1,Math.round(tt/p.step));return {t:tt,e,z:e?e.z:p.z[k],y:p.y[k]}});
+  const [A,B]=p.mk,d=Math.abs(B.t-A.t);p.d=d;
+  if(p.key==='img'){let lo=Infinity,hi=-Infinity;const k0=Math.round(Math.min(A.t,B.t)/p.step),k1=Math.round(Math.max(A.t,B.t)/p.step);
+    for(let k=k0;k<=k1;k++){if(p.y[k]<lo)lo=p.y[k];if(p.y[k]>hi)hi=p.y[k]}
+    p.contrast=hi+lo>0?(hi-lo)/(hi+lo):0;p.n=A.e&&B.e?Math.abs(p.ex.indexOf(A.e)-p.ex.indexOf(B.e))/2:0}
+  else{p.q=p.mk.map(m=>radiusAt(p,m.t));
+    if(p.key==='fft'&&Math.min(...p.q)>2.5*screenPx){const a=p.at(A.t),b=p.at(B.t);p.ang=Math.acos(Math.max(-1,Math.min(1,(a[0]*b[0]+a[1]*b[1])/(p.q[0]*p.q[1]))))*180/Math.PI}}
+  return p}
+function measText(p){
+  if(p.key==='img')return `A–B ${(p.d/10).toFixed(3)} nm${p.n?` · ${p.n%1?p.n.toFixed(1):p.n} fringes of ${(p.d/10/p.n).toFixed(3)} nm`:''} · contrast ${p.contrast.toFixed(3)}`;
+  const q=(n,v)=>`${n} ${(v*10).toFixed(2)} nm⁻¹${v>2.5*screenPx?` = 1/(${(0.1/v).toFixed(3)} nm)`:''}`;
+  return `${q('A',p.q[0])} · ${q('B',p.q[1])} · A–B ${(p.d*10).toFixed(2)} nm⁻¹${p.ang!==undefined?` · angle at the centre ${p.ang.toFixed(1)}°`:''}`}
+const niceStep=(r,n)=>{const e=10**Math.floor(Math.log10(r/n)),m=r/n/e;return (m<1.5?1:m<3.5?2:m<7.5?5:10)*e};
+let profMap=null;
+function drawMeas(){
+  const on=!!frameData&&(ms.tool==='line'||!!ms.line[ms.view]);$('measbox').hidden=!on;prof=on?measure():null;
+  $('bWhole').hidden=!ms.sel;$('mread').textContent=prof?TR(measText(prof)):'';
+  const c=$('prof');if(!on)return;
+  const x=c.getContext('2d'),dpr=devicePixelRatio,W=c.width=Math.round(c.clientWidth*dpr),H=c.height=Math.round(c.clientHeight*dpr),p=prof;if(!W)return;
+  x.clearRect(0,0,W,H);profMap=null;if(!p)return;
+  const F=p.key!=='img',lg=F&&ms.log,Z=lg?v=>Math.log10(Math.max(v,1e-12)):v=>v;let lo=Infinity,hi=-Infinity;
+  for(let k=0;k<p.y.length;k++)if(used(p,k)){const v=Z(p.y[k]);if(v<lo)lo=v;if(v>hi)hi=v}
+  if(!(hi>lo)){const m=lo===lo&&isFinite(lo)?lo:0;lo=m-0.5;hi=m+0.5}
+  if(F&&!lg)lo=0;const e=0.06*(hi-lo);hi+=e+0.06*(hi-lo);if(!(F&&!lg))lo-=e;
+  const L=58*dpr,R=12*dpr,T=8*dpr,B=24*dpr,X=t=>L+t/p.len*(W-L-R),Y=v=>T+(hi-v)/(hi-lo)*(H-T-B),sx=t=>t*10**(F?1:-1);
+  profMap={L:L/dpr,w:(W-L-R)/dpr,len:p.len};
+  x.font=`${13*dpr}px ${SANS}`;x.strokeStyle=css('--line');x.fillStyle=css('--dim');x.lineWidth=dpr;
+  const xs=niceStep(sx(p.len),6),unit=F?'nm⁻¹':'nm',uw=x.measureText(unit).width+8*dpr,dx=xs<0.0999?2:xs<0.999?1:0;x.textAlign='center';
+  for(let k=0;k*xs<=sx(p.len)*1.0001;k++){const q=X(k*xs/sx(1));x.beginPath();x.moveTo(q,T);x.lineTo(q,H-B);x.stroke();if(q<W-R-uw-10*dpr)x.fillText((k*xs).toFixed(dx),q,H-6*dpr)}
+  x.textAlign='right';x.fillText(unit,W-R,H-6*dpr);
+  let ys=niceStep(hi-lo,3);if(lg)ys=Math.max(1,Math.round(ys));
+  const dy=Math.max(0,-Math.floor(Math.log10(ys)+1e-9));
+  for(let v=Math.ceil(lo/ys)*ys;v<=hi+1e-12;v+=ys){const q=Y(v);x.beginPath();x.moveTo(L,q);x.lineTo(W-R,q);x.stroke();
+    x.fillText(lg?`10${String(Math.round(v)).replace(/[-0-9]/g,d=>'⁻⁰¹²³⁴⁵⁶⁷⁸⁹'['-0123456789'.indexOf(d)])}`:F?v.toExponential(0):v.toFixed(Math.min(dy,4)),L-6*dpr,q+4*dpr)}
+  x.save();x.beginPath();x.rect(L,T,W-L-R,H-T-B);x.clip();
+  const [A,M]=p.mk;x.fillStyle=css('--beam');x.globalAlpha=0.1;x.fillRect(X(Math.min(A.t,M.t)),T,X(Math.abs(A.t-M.t))-L,H-T-B);x.globalAlpha=1;
+  x.strokeStyle=css('--phos');x.lineWidth=1.6*dpr;x.lineJoin='round';x.beginPath();let pen=false;
+  for(let k=0;k<p.y.length;k++){const v=p.y[k];if(v!==v){pen=false;continue}const q=Y(Z(v));if(pen)x.lineTo(X(k*p.step),q);else x.moveTo(X(k*p.step),q);pen=true}
+  x.stroke();x.restore();
+  p.mk.forEach((m,k)=>{const q=X(m.t);x.strokeStyle=css(k===ms.act?'--hot':'--beam');x.lineWidth=2*dpr;x.beginPath();x.moveTo(q,T+16*dpr);x.lineTo(q,H-B);x.stroke();
+    if(m.e){x.fillStyle=css('--panel');x.beginPath();x.arc(q,Math.max(T,Math.min(H-B,Y(Z(m.y)))),4*dpr,0,7);x.fill();x.stroke()}
+    x.fillStyle=css('--ink');x.textAlign='center';x.font=`600 ${13*dpr}px ${SANS}`;x.fillText('AB'[k],q,T+12*dpr)});
+  if(profHover!==null){const k=Math.round(profHover/p.step),v=p.y[k];if(v===v&&v!==undefined){const q=X(k*p.step);x.strokeStyle=css('--axis');x.lineWidth=dpr;x.beginPath();x.moveTo(q,T);x.lineTo(q,H-B);x.stroke();
+    x.font=`${13*dpr}px ${SANS}`;x.fillStyle=css('--ink');x.textAlign=q>W*0.6?'right':'left';
+    x.fillText(`${sx(k*p.step).toFixed(F?2:3)} ${unit}, ${F?v.toExponential(2)+' Å²':v.toFixed(3)+' I/I₀'}`,q+(q>W*0.6?-6:6)*dpr,T+26*dpr)}}
 }
+// On the screen: the line with its width and markers, or the square.
+function drawOverlay(x,W,H,view,M,full){
+  const dpr=full?W/$('scr').clientWidth:devicePixelRatio,P=p=>{const [u,v]=M.toUV(p[0],p[1]);return [u*W,v*H]},two=fn=>{x.strokeStyle='rgba(0,0,0,.75)';x.lineWidth=4*dpr;fn();x.strokeStyle='#8fd3ff';x.lineWidth=1.6*dpr;fn()};
+  if(view==='img'&&ms.sel){const q=ms.sel,[x0,y0]=P([q.x-q.s/2,q.y+q.s/2]),[x1,y1]=P([q.x+q.s/2,q.y-q.s/2]);x.setLineDash([6*dpr,4*dpr]);two(()=>x.strokeRect(x0,y0,x1-x0,y1-y0));x.setLineDash([])}
+  const L=ms.line[view];if(!full||!L||view==='fft'&&ms.radial)return;
+  const a=limXY(L[0],M),b=limXY(L[1],M),p=P(a),q=P(b),l=Math.hypot(q[0]-p[0],q[1]-p[1])||1,nx=-(q[1]-p[1])/l,ny=(q[0]-p[0])/l,hw=ms.w[view]/2/M.px/M.sw*W;
+  if(hw>dpr){x.fillStyle='rgba(143,211,255,.16)';x.beginPath();x.moveTo(p[0]+nx*hw,p[1]+ny*hw);x.lineTo(q[0]+nx*hw,q[1]+ny*hw);x.lineTo(q[0]-nx*hw,q[1]-ny*hw);x.lineTo(p[0]-nx*hw,p[1]-ny*hw);x.fill()}
+  two(()=>{x.beginPath();x.moveTo(...p);x.lineTo(...q);x.stroke()});
+  for(const e of [p,q]){x.fillStyle='#8fd3ff';x.strokeStyle='#000';x.lineWidth=dpr;x.beginPath();x.arc(e[0],e[1],4*dpr,0,7);x.fill();x.stroke()}
+  if(prof&&prof.key===view)prof.mk.forEach((m,k)=>{const e=P(prof.at(m.t)),t=9*dpr;two(()=>{x.beginPath();x.moveTo(e[0]-nx*t,e[1]-ny*t);x.lineTo(e[0]+nx*t,e[1]+ny*t);x.stroke()});
+    x.font=`600 ${Math.round(14*dpr)}px ${SANS}`;x.textAlign='center';x.lineWidth=3*dpr;x.strokeStyle='#000';x.fillStyle='#fff';const s=ny>0||ny===0&&nx<0?-1:1,X=e[0]+s*nx*t*2.1,Y=e[1]+s*ny*t*2.1+5*dpr;x.strokeText('AB'[k],X,Y);x.fillText('AB'[k],X,Y)});
+}
+function setView(v){if(v===ms.view)return;ms.zp[ms.view]=[st.zoom,st.pan];ms.view=v;[st.zoom,st.pan]=ms.zp[v];if(ms.tool==='sq'&&v==='fft')ms.tool='pan';
+  if(ms.tool==='line'&&!ms.line[v]&&frameData)defaultLine();profHover=null;sync();drawScreen()}
+function setTool(t){ms.tool=t;if(t==='sq')setView('img');if(t==='line'&&!ms.line[ms.view]&&frameData)defaultLine();sync();drawScreen()}
+bindSeg('scrview',setView);bindSeg('tool',setTool);
+$('bWhole').onclick=()=>{ms.sel=null;sync();toneAll()};
+$('lw').addEventListener('input',e=>{ms.w[ms.view]=ms.view==='fft'?+e.target.value/20:+e.target.value*10;sync();drawScreen()});   // 0-2 nm, 0-1 nm⁻¹
+$('bSnap').onclick=()=>{ms.snap=!ms.snap;if(prof&&!ms.snap)ms.mk[prof.key]=prof.mk.map(m=>m.t);sync();drawScreen()};
+$('bLog').onclick=()=>{ms.log=!ms.log;sync();drawScreen()};
+bindSeg('pkind',v=>{ms.radial=v==='rad';sync();drawScreen()});
+$('bNoLine').onclick=()=>{ms.line[ms.view]=null;ms.radial=false;ms.tool='pan';sync();drawScreen()};
+$('fftc').addEventListener('click',()=>setView(ms.view==='img'?'fft':'img'));
+function syncMeas(){press('scrview',ms.view);press('tool',ms.tool);const F=ms.view==='fft';$('pkind').hidden=$('bLog').hidden=!F;press('pkind',ms.radial?'rad':'line');
+  $('lwrow').hidden=F&&ms.radial;$('lw').value=F?ms.w.fft*20:ms.w.img/10;$('lwv').textContent=F?`${(ms.w.fft*10).toFixed(1)} nm⁻¹`:`${(ms.w.img/10).toFixed(1)} nm`;
+  $('bSnap').setAttribute('aria-pressed',ms.snap);$('bLog').setAttribute('aria-pressed',ms.log);$('screen').style.cursor=ms.tool==='pan'?(st.zoom>1?'grab':''):'crosshair';
+  $('mtitle').textContent=TR(F&&ms.radial?'Radial average of the FFT':F?'Line profile of the FFT':'Line profile of the image')}
+// Dragging on the screen: an end of the line, the whole line, or a new one; the same for the square; otherwise the picture.
+{let d=null;const sc=$('screen'),pos=e=>{const r=sc.getBoundingClientRect();return [(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height]};
+  const hit=(e,M,p)=>{const r=sc.clientWidth,[u,v]=M.toUV(p[0],p[1]),q=pos(e);return Math.hypot((u-q[0])*r,(v-q[1])*r)},reach=e=>e.pointerType==='touch'?24:11;
+  sc.addEventListener('pointerdown',e=>{if(e.target.id==='fftc'||e.button>0||!frameData)return;const M=screenMap(),q=pos(e),xy=limXY(M.toXY(...q),M),L=ms.line[ms.view];
+    if(ms.tool==='line'&&!(ms.view==='fft'&&ms.radial)){
+      if(L){const h=L.map(p=>hit(e,M,limXY(p,M))),l=Math.hypot(L[1][0]-L[0][0],L[1][1]-L[0][1])||1,t=((xy[0]-L[0][0])*(L[1][0]-L[0][0])+(xy[1]-L[0][1])*(L[1][1]-L[0][1]))/l/l;
+        if(Math.min(...h)<reach(e))d={k:'end',i:h[0]<h[1]?0:1};
+        else if(t>0&&t<1&&hit(e,M,[L[0][0]+t*(L[1][0]-L[0][0]),L[0][1]+t*(L[1][1]-L[0][1])])<reach(e))d={k:'line',xy,L:L.map(p=>p.slice())}}
+      if(!d)d={k:'new',xy}}
+    else if(ms.tool==='sq'){const s=ms.sel;d=s&&Math.abs(xy[0]-s.x)<s.s/2&&Math.abs(xy[1]-s.y)<s.s/2?{k:'sqmove',xy,s}:{k:'sq',xy}}
+    else if(st.zoom>1)d={k:'pan',x:e.clientX,y:e.clientY,p:st.pan.slice()};
+    if(d)sc.setPointerCapture(e.pointerId)});
+  sc.addEventListener('pointermove',e=>{if(!d)return;const M=screenMap(),v=ms.view,xy=limXY(M.toXY(...pos(e)),M);
+    if(d.k==='pan'){const w=sc.clientWidth*st.zoom;st.pan=[d.p[0]-(e.clientX-d.x)/w,d.p[1]-(e.clientY-d.y)/w]}
+    else if(d.k==='new'){if(Math.hypot(xy[0]-d.xy[0],xy[1]-d.xy[1])<4*M.px)return;ms.line[v]=[d.xy,xy];placeMarks();d={k:'end',i:1,fresh:true}}
+    else if(d.k==='end'){const L=ms.line[v],o=L[1-d.i];let p=xy;
+      if(e.shiftKey){const l=Math.hypot(p[0]-o[0],p[1]-o[1]),a=Math.round(Math.atan2(p[1]-o[1],p[0]-o[0])*12/Math.PI)*Math.PI/12;p=limXY([o[0]+l*Math.cos(a),o[1]+l*Math.sin(a)],M)}   // Shift: steps of 15°
+      L[d.i]=p;if(d.fresh)placeMarks()}
+    else if(d.k==='line'){let mx=xy[0]-d.xy[0],my=xy[1]-d.xy[1];const in1=(m,k)=>Math.max(-M.R-Math.min(d.L[0][k],d.L[1][k]),Math.min(M.R-Math.max(d.L[0][k],d.L[1][k]),m));mx=in1(mx,0);my=in1(my,1);ms.line[v]=d.L.map(p=>[p[0]+mx,p[1]+my])}
+    else if(d.k==='sq'){const s=Math.max(Math.abs(xy[0]-d.xy[0]),Math.abs(xy[1]-d.xy[1])),sx=xy[0]<d.xy[0]?-1:1,sy=xy[1]<d.xy[1]?-1:1,r=Math.min(s,sx>0?M.R-d.xy[0]:M.R+d.xy[0],sy>0?M.R-d.xy[1]:M.R+d.xy[1]);
+      if(r<5)return;ms.sel={x:d.xy[0]+sx*r/2,y:d.xy[1]+sy*r/2,s:r}}
+    else if(d.k==='sqmove'){const R=M.R-d.s.s/2,c=w=>Math.max(-R,Math.min(R,w));ms.sel={x:c(d.s.x+xy[0]-d.xy[0]),y:c(d.s.y+xy[1]-d.xy[1]),s:d.s.s}}
+    if(d.k==='sq'||d.k==='sqmove'){sync();toneAll(true)}else drawScreen()});
+  const up=()=>d=null;sc.addEventListener('pointerup',up);sc.addEventListener('pointercancel',up);
+}
+// The plot: drag a marker (the nearer one), or use the arrow keys: from peak to peak, or by one step when snapping is off.
+{let on=false;const c=$('prof'),at=e=>{const r=c.getBoundingClientRect();return Math.max(0,Math.min(profMap.len,(e.clientX-r.left-profMap.L)/profMap.w*profMap.len))};
+  const put=t=>{ms.mk[prof.key][ms.act]=t;drawScreen()};
+  c.addEventListener('pointerdown',e=>{if(!prof||!profMap)return;const t=at(e),m=prof.mk;ms.act=Math.abs(t-m[0].t)<=Math.abs(t-m[1].t)?0:1;ms.mk[prof.key]=m.map(v=>v.t);on=true;c.setPointerCapture(e.pointerId);put(t)});
+  c.addEventListener('pointermove',e=>{if(!prof||!profMap)return;profHover=at(e);if(on)put(profHover);else drawMeas()});
+  const up=()=>{if(on&&prof)ms.mk[prof.key]=prof.mk.map(v=>v.t);on=false};c.addEventListener('pointerup',up);c.addEventListener('pointercancel',up);
+  c.addEventListener('pointerleave',()=>{profHover=null;drawMeas()});
+  c.addEventListener('keydown',e=>{if(!prof)return;const k=e.key.toLowerCase();
+    if(k==='a'||k==='b'){ms.act=k==='a'?0:1;drawScreen();e.preventDefault()}
+    else if(k==='arrowleft'||k==='arrowright'){e.preventDefault();const s=k==='arrowleft'?-1:1,t=prof.mk[ms.act].t;let n=t+s*prof.step*(e.shiftKey?10:1);
+      if(ms.snap){const L=prof.ex.filter(v=>s*(v.t-t)>1e-6);if(L.length)n=(s>0?L[0]:L[L.length-1]).t;else return}
+      ms.mk[prof.key]=prof.mk.map(v=>v.t);put(Math.max(0,Math.min(prof.len,n)))}});
+}
+// The profile as a CSV file, with the imaging conditions and what was measured.
+function profileCSV(){const p=prof,F=p.key!=='img',n=v=>+v.toPrecision(7),P=v=>`(${v.map(w=>(F?w*10:w/10).toFixed(4)).join(', ')})`,u=F?'nm^-1':'nm';
+  const out=[`TEMPURA v${VERSION}`,condText(),!F?'intensity divided by the incident intensity':'power spectral density (Hann window) of '+(ms.sel?`a square of ${(ms.sel.s/10).toFixed(3)} nm of the recorded frame, centre (${(ms.sel.x/10).toFixed(3)}, ${(ms.sel.y/10).toFixed(3)}) nm`:'the whole simulated window, without noise')];
+  out.push(p.key==='rad'?'radial average':`line from ${P(p.at(0))} to ${P(p.at(p.len))} ${u} (origin at the centre, y up), averaged over ${F?(ms.w.fft*10).toFixed(2):(ms.w.img/10).toFixed(2)} ${u}`);
+  out.push(`markers A ${n(F?p.mk[0].t*10:p.mk[0].t/10)} B ${n(F?p.mk[1].t*10:p.mk[1].t/10)} ${u} along the profile: ${measText(p)}`);
+  const head=p.key==='img'?'distance_nm,intensity':p.key==='rad'?'q_nm^-1,power_A^2':'distance_nm^-1,q_nm^-1,power_A^2';
+  const rows=[];for(let k=0;k<p.y.length;k++){const t=k*p.step;rows.push((p.key==='fft'?[t*10,radiusAt(p,t)*10,p.y[k]]:[F?t*10:t/10,p.y[k]]).map(v=>v===v?n(v):'').join(','))}
+  return out.map(l=>'# '+l).concat(head,rows).join('\n')+'\n'}
+$('bCSV').onclick=()=>{if(!prof)return;const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+profileCSV()],{type:'text/csv;charset=utf-8'}));
+  a.download=`tempura_${cur.name}_${prof.key==='img'?'profile':prof.key==='rad'?'radial':'fft_profile'}.csv`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),10000)};
+
 {let d=null;const sg=$('stage');
   sg.addEventListener('pointerdown',e=>{d={x:e.clientX,y:e.clientY,orbit:e.shiftKey||e.button===2};sg.setPointerCapture(e.pointerId)});
   sg.addEventListener('contextmenu',e=>e.preventDefault());
@@ -1500,7 +1746,7 @@ function resize(){
   const s=$('scr');s.width=Math.round(s.clientWidth*dpr);s.height=Math.round(s.clientHeight*dpr);
   dirty3D=true;drawScreen();drawCTF();
 }
-if(window.ResizeObserver){const ro=new ResizeObserver(resize);ro.observe($('stage'));ro.observe($('screen'));ro.observe($('ctf'))}else{addEventListener('resize',resize);setTimeout(resize,0)}
+if(window.ResizeObserver){const ro=new ResizeObserver(resize);ro.observe($('stage'));ro.observe($('screen'));ro.observe($('ctf'));ro.observe($('prof'))}else{addEventListener('resize',resize);setTimeout(resize,0)}
 
 function tick(t){
   requestAnimationFrame(tick);
@@ -1542,7 +1788,7 @@ async function boot(){
 // extended xyz (Lattice="…", pbc="…", Properties=…), PDB (CRYST1 cell, first model). All elements up to Z = 103 (LT-10); an
 // unknown symbol is an error. A file without a periodic box is an isolated object in a vacuum box,
 // imaged as a flake (no periodic copies). Small cells are repeated to at least UP.MIN_CELL; rectangular and hexagonal cells.
-const UP={MIN_CELL:40,MAX_L:200,MAX_ATOMS:300000,MARGIN:5,ISO_MIN:30,MAX_BYTES:200e6};
+const UP={MIN_CELL:40,MAX_L:200,MAX_T:500,GAP:6,MAX_ATOMS:300000,MARGIN:5,ISO_MIN:30,MAX_BYTES:200e6};
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
 const NUM=/^[-+]?(\d+\.?\d*|\.\d+)([eE][-+]?\d+)?$/;
 // The periodic cell: {L}, the edges of an orthogonal box along x, y, z; or, for a hexagonal cell (a = b at 120° or 60°, c perpendicular; LT-18),
@@ -1551,14 +1797,18 @@ const NUM=/^[-+]?(\d+\.?\d*|\.\d+)([eE][-+]?\d+)?$/;
 function cellBox(a,b,c){const len=v=>Math.hypot(v[0],v[1],v[2]),off=[a[1],a[2],b[0],b[2],c[0],c[1]],big=Math.max(len(a),len(b),len(c));
   if(off.every(v=>Math.abs(v)<=1e-4*big)){const L=[a[0],b[1],c[2]];if(!L.every(v=>v>0))throw new Error('The cell has a zero or negative edge.');return {L}}
   const A=len(a),B=len(b),C=len(c);if(!(A>0&&B>0&&C>0))throw new Error('The cell has a zero or negative edge.');
-  const cg=dot(a,b)/(A*B);
+  const cg=dot(a,b)/(A*B),perp=(u,v,w)=>Math.abs(dot(u,v))<=1e-3*w;
+  if(perp(a,b,A*B)&&perp(a,c,A*C)&&perp(b,c,B*C)){const x=a.map(v=>v/A),y=b.map(v=>v/B);return {L:[A,B,C],rot:[x,y,cross(x,y)]}}   // turned (LT-21); a left-handed cell is never mirrored
   if(Math.abs(dot(a,c))>1e-3*A*C||Math.abs(dot(b,c))>1e-3*B*C||Math.abs(A-B)>1e-3*A||Math.abs(Math.abs(cg)-0.5)>1e-3)
     throw new Error('The cell is neither rectangular nor hexagonal (a = b at 120° or 60°, c perpendicular to both). Other cells are not supported for now.');
   const x=a.map(v=>v/A),z=c.map(v=>v/C),y=cross(z,x);
   return {L:[A,A*Math.sqrt(3),C],rot:[x,y,z],shift:[Math.sign(cg)*A/2,Math.sign(dot(b,y))*A*Math.sqrt(3)/2,0]}}
 // Atoms of a hexagonal cell in its rectangular one: turned, then copied by b (the caller wraps them into the box).
 function hexAtoms(r){if(!r.cell||!r.cell.rot)return r;
-  const n=r.toks.length,P=new Float64Array(6*n),{rot,shift}=r.cell;
+  const n=r.toks.length,{rot,shift}=r.cell;
+  if(!shift){const P=new Float64Array(3*n);for(let i=0;i<n;i++)for(let k=0;k<3;k++)P[3*i+k]=rot[k][0]*r.P[3*i]+rot[k][1]*r.P[3*i+1]+rot[k][2]*r.P[3*i+2];
+    return Object.assign(r,{P,warn:r.warn.concat("The cell is turned in the file's axes; the atoms are turned with it, so that its edges lie along x, y and z.")})}
+  const P=new Float64Array(6*n);
   for(let i=0;i<n;i++)for(let k=0;k<3;k++){const v=rot[k][0]*r.P[3*i]+rot[k][1]*r.P[3*i+1]+rot[k][2]*r.P[3*i+2];P[3*i+k]=v;P[3*(n+i)+k]=v+shift[k]}
   return Object.assign(r,{P,toks:Array.from(r.toks).concat(Array.from(r.toks)),n0:n,warn:r.warn.concat('The hexagonal cell is converted to a rectangular one with twice the atoms.')})}
 function parseXYZ(lines){
@@ -1625,17 +1875,35 @@ function closePairs(P,L,d,per){const n=P.length/3,nc=L.map(v=>Math.max(1,Math.fl
       if(!per&&h.some((v,k)=>v<0||v>=nc[k]))continue;const a=cell.get(key(...h.map((v,k)=>(v+nc[k])%nc[k])));if(!a)continue;
       for(const j of a){if(j<=i)continue;let s=0;for(let k=0;k<3;k++){let u=P[3*j+k]-P[3*i+k];if(per)u-=L[k]*Math.round(u/L[k]);s+=u*u}if(s<d*d)c++}}}
   return c}
+// LT-24: the page puts a box's origin at the middle of the field, which would cut an object that sits in the middle of its box. If the atoms leave
+// an empty slab of UP.GAP or more across axis k, the shift (Å) that brings the object to the middle of the field; otherwise null (a solid crystal).
+function centreShift(P,k,L){const n=P.length/3,v=new Float64Array(n);for(let i=0;i<n;i++)v[i]=((P[3*i+k]%L)+L)%L;
+  v.sort();let g=v[0]+L-v[n-1],hi=v[n-1],lo=v[0];for(let i=1;i<n;i++)if(v[i]-v[i-1]>g){g=v[i]-v[i-1];hi=v[i-1];lo=v[i]}
+  if(g<UP.GAP)return null;const c=lo+(L-g)/2;return -c+L*Math.round(c/L)}
+// LT-31: where a box's middle is. Most files (and other simulation codes) use coordinates from 0 to L, so it is at L/2 ('corner'); some use -L/2 to L/2
+// ('centre'). Decided by the middle of the atoms' range, modulo L, along the axes they span (over 0.6 L); 'corner' if they span none.
+function boxOrigin(P,L){let s=0,n=0;
+  for(let k=0;k<3;k++){let lo=Infinity,hi=-Infinity;for(let i=k;i<P.length;i+=3){const v=P[i];if(v<lo)lo=v;if(v>hi)hi=v}
+    if(hi-lo>0.6*L[k]){const m=(lo+hi)/2/L[k];s+=Math.abs(m-Math.round(m));n++}}
+  return n&&s/n<0.25?'centre':'corner'}
 // The specimen the page uses: atoms centred in [-L/2, L/2) as loadAtoms gives them, the box, and notes for the user.
-function prepareUpload(u,mode,L0){
+function prepareUpload(u,mode,L0,org){
   if(mode==='iso'&&u.n0<u.n)u=Object.assign({},u,{P:u.P.subarray(0,3*u.n0),n:u.n0,kinds:u.kinds&&u.kinds.subarray(0,u.n0)});   // the file's own atoms, not the converted cell's
-  const P=u.P,n=u.n,warn=[];let Q,K=u.kinds,L,iso=mode==='iso';
+  const P=u.P,n=u.n,warn=[];let Q,K=u.kinds,L,iso=mode==='iso',at=null;
   if(!iso){if(!(L0&&L0.length===3&&L0.every(v=>v>0)))throw new Error('Type the box edges Lx, Ly, Lz in Å to use a periodic box.');
-    if(L0.some(v=>v>UP.MAX_L))throw new Error(`The box is over ${UP.MAX_L/10} nm along an axis: too large for the image grid. Cut a smaller piece.`);
+    const Ls=L0.slice().sort((a,b)=>a-b);   // the field is the smaller in-plane edge, so the longest edge is only ever the thickness (LT-30)
+    if(Ls[1]>UP.MAX_L)throw new Error(`The box is over ${UP.MAX_L/10} nm along two axes: too large for the image grid. Cut a smaller piece.`);
+    if(Ls[2]>UP.MAX_T)throw new Error(`The box is over ${UP.MAX_T/10} nm along an axis, more than this page slices. Cut a smaller piece.`);
     const rep=L0.map(v=>Math.max(1,Math.ceil(UP.MIN_CELL/v)));L=L0.map((v,k)=>v*rep[k]);const N=n*rep[0]*rep[1]*rep[2];
     if(N>UP.MAX_ATOMS)throw new Error(`${nf.format(N)} atoms is more than this page handles (${nf.format(UP.MAX_ATOMS)}).`);
+    // 'auto' centres the box (LT-31) and an object with empty space around it (LT-24); 'corner' and 'centre' follow the file exactly
+    const auto=!st.raw&&(org||'auto')==='auto';at=st.raw?'centre':auto?boxOrigin(P,L0):org;
+    const base=L.map(v=>at==='corner'?-v/2:0),mv=[0,1,2].map(k=>{const s=auto&&rep[k]===1?centreShift(P,k,L0[k]):null;return s===null?base[k]:s});
+    const by=mv.map((v,k)=>{const d=v-base[k];return d-L0[k]*Math.round(d/L0[k])});
+    if(by.some(v=>Math.abs(v)>0.5))warn.push(`The structure is moved so that the empty space in its box lies at the faces (by ${by.map(v=>v.toFixed(1)).join(', ')} Å).`);
     Q=new Float32Array(3*N);let q=0;if(u.kinds){K=new Uint8Array(N);for(let r=0,e=N/n;r<e;r++)K.set(u.kinds,r*n)}
     for(let a=0;a<rep[0];a++)for(let b=0;b<rep[1];b++)for(let c=0;c<rep[2];c++){const o=[a*L0[0],b*L0[1],c*L0[2]];
-      for(let i=0;i<n;i++)for(let k=0;k<3;k++){const v=((P[3*i+k]%L0[k])+L0[k])%L0[k]+o[k];Q[q++]=v>=L[k]/2?v-L[k]:v}}   // wrapped, not shifted: same frame as the built-in specimens
+      for(let i=0;i<n;i++)for(let k=0;k<3;k++){const v=(((P[3*i+k]+mv[k])%L0[k])+L0[k])%L0[k]+o[k];Q[q++]=v>=L[k]/2?v-L[k]:v}}   // wrapped, not shifted: same frame as the built-in specimens
     if(rep.some(v=>v>1))warn.push(`The cell is small, so it is repeated ${rep.join(' × ')} to ${L.map(v=>(v/10).toFixed(2)).join(' × ')} nm.`)}
   else{if(n>UP.MAX_ATOMS)throw new Error(`${nf.format(n)} atoms is more than this page handles (${nf.format(UP.MAX_ATOMS)}).`);
     const lo=[Infinity,Infinity,Infinity],hi=[-Infinity,-Infinity,-Infinity];
@@ -1647,19 +1915,21 @@ function prepareUpload(u,mode,L0){
     L=[S,S,S]}
   const close=closePairs(Q,L,0.6,!iso);
   if(close)warn.push(`${close>=1000?'Over 1000':nf.format(close)} pairs of atoms are closer than 0.6 Å${iso?'':': check the box (periodic copies may overlap)'}.`);
-  return {P:Q,K,sp:u.sp,L,iso,warn}}
+  return {P:Q,K,sp:u.sp,L,iso,at,warn}}
+let upOrg='auto';   // LT-31: placement of the box
 let upl=null;   // the parsed file, kept so that the box or mode can be changed without reading it again
 let upLast=null;
 function upMsg(info,warn,err){upLast=[info,warn,err];$('uppanel').hidden=false;$('upinfo').textContent=TR(info||'');const w=$('upwarn');
   w.textContent=err?TR(err):(warn||[]).map(TR).join(' ');w.hidden=!w.textContent;w.classList.toggle('err',!!err)}
-async function useUpload(mode){
+async function useUpload(mode,org){
+  upOrg=org||'auto';
   const u=upl,L0=['upLx','upLy','upLz'].map(id=>parseFloat($(id).value));
-  let p;try{p=prepareUpload(u,mode,mode==='iso'?null:L0)}catch(e){upMsg(upInfo(u),null,e.message);return false}
+  let p;try{p=prepareUpload(u,mode,mode==='iso'?null:L0,upOrg)}catch(e){upMsg(upInfo(u),null,e.message);return false}
   const N=p.P.length/3,V=p.L[0]*p.L[1]*p.L[2];let M=0;for(const e in u.counts)M+=u.counts[e]*MASS[ZOF[e]];M*=N/u.n;
   meta=meta.filter(m=>m.name!=='upload');
   meta.unshift({name:'upload',label:`Your structure · ${u.name||'file'}`,ref:true,user:true,face:'c',iso:p.iso,n:N,L:p.L,rho:+(M/0.602214/V).toFixed(3),file:u.name,sp:p.sp});
-  atoms.upload=p.P;kinds.upload=p.K;fillMenu();press('upmode',mode);
-  upMsg(upInfo(u)+(p.iso?' · isolated object in vacuum':` · periodic box ${p.L.map(v=>(v/10).toFixed(2)).join(' × ')} nm`),u.warn.concat(p.warn));
+  atoms.upload=p.P;kinds.upload=p.K;fillMenu();press('upmode',mode);press('uporg',upOrg);$('uporg').hidden=p.iso;
+  upMsg(upInfo(u)+(p.iso?' · isolated object in vacuum':` · periodic box ${p.L.map(v=>(v/10).toFixed(2)).join(' × ')} nm · ${p.at==='corner'?'box from 0':'box around 0'}`),u.warn.concat(p.warn));
   await choose('upload');return true}
 const upInfo=u=>`${u.name||'file'} · ${u.fmt} · ${u.sp.length===1&&u.sp[0]===6?`${nf.format(u.n)} carbon atoms`:`${nf.format(u.n)} atoms: ${u.sp.map(Z=>`${nf.format(u.counts[SYM[Z]])} ${SYM[Z]}`).join(', ')}`}${u.box?'':' · no periodic box in the file'}`;
 async function readUpload(f){
@@ -1670,7 +1940,7 @@ async function readUpload(f){
   ['upLx','upLy','upLz'].forEach((id,k)=>{$(id).value=upl.box?+upl.box[k].toFixed(4):''});
   return useUpload(upl.box?'periodic':'iso')}
 $('upfile').addEventListener('change',e=>{const f=e.target.files[0];if(f)readUpload(f);e.target.value=''});
-bindSeg('upmode',v=>{if(upl)useUpload(v)});
+bindSeg('upmode',v=>{if(upl)useUpload(v)});bindSeg('uporg',v=>{if(upl)useUpload('periodic',v)});
 for(const id of ['upLx','upLy','upLz'])$(id).addEventListener('keydown',e=>{if(e.key==='Enter'&&upl)useUpload('periodic')});
 addEventListener('dragover',e=>{if(e.dataTransfer&&Array.from(e.dataTransfer.types||[]).indexOf('Files')>=0)e.preventDefault()});
 addEventListener('drop',e=>{const f=e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0];if(f){e.preventDefault();readUpload(f)}});
@@ -1702,6 +1972,7 @@ async function pubRender(){
   }catch(e){console.error(e);setStat('err','Publication image failed: '+e.message)}
   finally{have.gk=have.sk=have.ik=have.fk='';busy=false;pubBusy=false;$('bPub').disabled=false;request()}
 }
+const condText=()=>`${cur.label||cur.name} · simulated HRTEM · ${st.kv} kV, Cs ${st.cs.toFixed(2)} mm, Δf ${st.df>=0?'−':'+'}${Math.abs(st.df).toFixed(1)} nm · α ${st.a.toFixed(1)}°, β ${st.b.toFixed(1)}° · ${(st.T/10).toFixed(1)} nm ${st.flake?'flake':'film'} · ${st.K} K · ${st.noise?nf.format(Math.round(st.dose))+' e/Å²':'noise-free'}${cur.layer&&Math.abs(st.ls-cur.layer)>1e-6?` · layers ${st.ls.toFixed(2)} Å`:''}${cur.gen==='turbo'?` · layers turned ±${st.tw.toFixed(1)}°`:''}${carbonOnly()?'':' · B '+species().filter(e=>e.Z!==6).map(e=>`${SYM[e.Z]} ${e.B}`).join(', ')+' Å²'}`;
 async function savePub(img,m0,S){
   let s=0,s2=0;for(const v of img){s+=v;s2+=v*v}
   const mean=s/img.length,sd=Math.sqrt(Math.max(s2/img.length-mean*mean,1e-12)),lo=mean-3*sd,sc=255/(6*sd);
@@ -1718,7 +1989,7 @@ async function savePub(img,m0,S){
   x.strokeText(`${bar} nm`,bx+px/2,by-fs*0.5);x.fillStyle='#fff';x.fillText(`${bar} nm`,bx+px/2,by-fs*0.5);
   // caption band: conditions, credit
   const pad=Math.round(m*0.025),fit=(t,w,size,wt='')=>{let z=size;x.font=`${wt}${z}px ${SANS}`;while(z>8&&x.measureText(t).width>w){z--;x.font=`${wt}${z}px ${SANS}`}};
-  const cond=`${cur.label||cur.name} · simulated HRTEM · ${st.kv} kV, Cs ${st.cs.toFixed(2)} mm, Δf ${st.df>=0?'−':'+'}${Math.abs(st.df).toFixed(1)} nm · α ${st.a.toFixed(1)}°, β ${st.b.toFixed(1)}° · ${(st.T/10).toFixed(1)} nm ${st.flake?'flake':'film'} · ${st.K} K · ${st.noise?nf.format(Math.round(st.dose))+' e/Å²':'noise-free'}${cur.layer&&Math.abs(st.ls-cur.layer)>1e-6?` · layers ${st.ls.toFixed(2)} Å`:''}${cur.gen==='turbo'?` · layers turned ±${st.tw.toFixed(1)}°`:''}${carbonOnly()?'':' · B '+species().filter(e=>e.Z!==6).map(e=>`${SYM[e.Z]} ${e.B}`).join(', ')+' Å²'}`;
+  const cond=condText();
   const credit=`© ${new Date().getFullYear()} ${CREDIT.name} · ${CREDIT.site} · All rights reserved${CREDIT.doi?' · doi:'+CREDIT.doi:''}`,tool=`TEMPURA v${VERSION}`;
   x.fillStyle='#fff';x.fillRect(0,m,m,band);x.textAlign='left';x.fillStyle='#1f1f1e';
   fit(cond,m-2*pad,Math.round(band*0.27),'500 ');x.fillText(cond,pad,m+band*0.42);
@@ -1734,7 +2005,7 @@ async function savePub(img,m0,S){
 $('bPub').onclick=pubRender;
 // ---------- "?" tips ----------
 const TIPS={
-  up:'Load an atomic structure from your computer, or drop the file anywhere on the page. It stays private: the file is read and simulated by this page on your own computer, and nothing is sent to a server or stored (reloading the page forgets it). Formats: xyz with the periodic box Lx Ly Lz (Å) on line 2, extended xyz with Lattice="…", and PDB with a CRYST1 cell. All elements up to Z = 103 are simulated; an unknown symbol is refused. Without a box the structure is an isolated object in vacuum, imaged as a flake that turns freely; type a box and choose Periodic box if it is really periodic. Small cells are repeated to at least 4 nm. Cells must be rectangular or hexagonal (a = b at 120° or 60°); a hexagonal one is converted to a rectangular one with twice the atoms.',
+  up:'Load an atomic structure from your computer, or drop the file anywhere on the page. It stays private: the file is read and simulated by this page on your own computer, and nothing is sent to a server or stored (reloading the page forgets it). Formats: xyz with the periodic box Lx Ly Lz (Å) on line 2, extended xyz with Lattice="…", and PDB with a CRYST1 cell. All elements up to Z = 103 are simulated; an unknown symbol is refused. Without a box the structure is an isolated object in vacuum, imaged as a flake that turns freely; type a box and choose Periodic box if it is really periodic. Small cells are repeated to at least 4 nm. Placement: Automatic puts the middle of the box (coordinates 0 to L, as in most files and other codes, or −L/2 to L/2) at the middle of the field, and centres an object with at least 6 Å of empty space around it; Box from 0 and Box around 0 follow the file as it is. The beam meets the lowest coordinates first. The porous carbons of the menu are placed around 0, so a porous file imaged from 0 shows the same carbon shifted by half a box. Cells must be rectangular or hexagonal (a = b at 120° or 60°); a hexagonal one is converted to a rectangular one with twice the atoms.',
   spec:'Reference crystals (graphite, nanotubes; they open side-on, switch the beam to c to look down the layers or tubes), twisted and curved carbons (twisted bilayer graphene at commensurate angles, so the moiré repeats in the box; turbostratic graphite, with a slider for how far its layers turn; a six-shell onion; a four-wall nanocone; schwarzites, negatively curved carbons on the Schwarz P surface), oxidised graphite (a model after the gold-decoration microscopy of Hennig and of Yang: a pit one layer deep, round as made by O2 or hexagonal as made by atomic oxygen, bare or with gold on its edge; the particle sizes are assumed), lattice defects after Thrower (Stone–Thrower–Wales defects in graphene; cross-sections of an interstitial and a vacancy loop in graphite, relaxed with the LCBOP potential), sulfur chains in double-walled nanotubes after Fujimori, a few other materials (boron nitride, molybdenum disulfide, strontium titanate, gold) and the 78 virtual carbons, periodic boxes of disordered carbon, each listed with its density. Use ‹ › or the arrow keys in the list to step through them.',
   face:'Which edge of the periodic cell points along the beam before any tilt. The film is cut perpendicular to it.',
   ta:'Rotation of the specimen about the holder axis (x), up to ±90°. A standard double-tilt holder reaches about ±40°, tomography holders ±70° or more; the orange part of the track is beyond a standard holder. The beam path through a film grows as 1/cos(tilt); past ±70° the specimen becomes a finite flake, so at 90° you look along its edge.',
@@ -1754,7 +2025,9 @@ const TIPS={
   ap:'An aperture in the back focal plane that blocks electrons scattered beyond an angle. Smaller apertures remove fine detail and noise, like a low-pass filter (shaded in the contrast-transfer plot).',
   cam:'The detector: dose sets how many electrons make the image, shot noise draws random counts, and live frames keep drawing new noise on the finished image, like a camera feed. The status under the screen says when the image itself is ready.',
   ds:'Electrons per Å² in each recorded frame. Lower dose means a noisier image, as in beam-sensitive work.',
-  scr:'Zoom and pan the micrograph (drag when zoomed). Live FFT shows the power spectrum of the frame, with rings at 0.34 nm (graphite 002) and 0.21 nm (graphite 100/10). Phosphor screen gives the round viewing-screen look.',
+  scr:'Zoom and pan the micrograph (drag when zoomed). Live FFT shows the power spectrum of the image (without noise), or of a square that you draw, with rings at 0.34 nm (graphite 002) and 0.21 nm (graphite 100/10). Phosphor screen gives the round viewing-screen look.',
+  meas:'Image and FFT swap places on the screen (or click the inset). Move: drag the picture when it is zoomed. Line profile: drag a line and read the intensity along it, in the image or in the FFT; drag an end or the line itself to adjust it, with Shift for steps of 15°. FFT of a square: drag a square on the image and the FFT shows only that part of the recorded frame, with its noise (mean removed, Hann window, padded with zeros to at least 8 nm); drag inside it to move it. A small square gives broad spots: two spacings closer than about 2/side in q cannot be told apart. The FFT of the whole field is the one of the noise-free image.',
+  prof:'The profile under the line, averaged across its width. Image: intensity divided by the incident intensity, so vacuum is 1. FFT: power spectral density in Å² (shot noise alone gives 1/dose, damped by the camera), against the position along the line or, for the radial average, against q. Drag the markers A and B, or press A or B and use the arrow keys. Snap to peaks (on at first) puts each marker on the nearest maximum or minimum (in the FFT, maximum) that stands out by a tenth of the range, found after smoothing by 0.03 nm; turn it off to place them freely. With both on peaks, the fringes between A and B are counted and their mean spacing is given. Contrast is (max − min)/(max + min) between A and B on the curve as drawn, so noise raises it: average over a wider line or turn the shot noise off. In the FFT, q is the distance from the centre and 1/q the spacing; the FFT pixel (1/window) limits its precision, for a single sharp spot to about a tenth of a pixel. A fringe is not always a layer of atoms: its position and sign change with focus and thickness, so the diameter of a nanotube read from its fringes is an apparent one.',
   ctf:'How strongly each spatial frequency is passed to image contrast with the current optics. Green: transfer function; dashed: damping envelopes from focus spread and divergence; orange line: the 0.34 nm graphite layer spacing; shaded: blocked by the aperture.',
   pre:'Starting points that set several controls at once. Presets that set the voltage also reset the focus to Scherzer.',
 };
@@ -1770,7 +2043,7 @@ const TIPS={
   addEventListener('keydown',e=>{if(e.key==='Escape')hide()});addEventListener('scroll',hide,{passive:true});
 }
 // Re-theme when the OS setting changes or the site's toggle is used in another tab.
-const retheme=()=>{const t=themeOf();if(t!==document.documentElement.getAttribute('data-theme')){document.documentElement.setAttribute('data-theme',t);drawCTF()}};
+const retheme=()=>{const t=themeOf();if(t!==document.documentElement.getAttribute('data-theme')){document.documentElement.setAttribute('data-theme',t);drawCTF();drawMeas()}};
 {const mq=matchMedia('(prefers-color-scheme: dark)');if(mq.addEventListener)mq.addEventListener('change',retheme);else if(mq.addListener)mq.addListener(retheme)}   // addListener: Safari < 14
 addEventListener('storage',e=>{if(e.key==='theme')retheme()});
 // Hooks for the test suite (tests/) and the console: state, the last frame, and the functions that act on them.
@@ -1778,12 +2051,12 @@ window.__lt={st,core,get cur(){return cur},get meta(){return meta},get frame(){r
   busy:()=>busy||again||refining,choose,setFace,buildCloud,sync,request,tiltChanged,geom,parse:parseStructure,prepare:prepareUpload,readUpload,redo:()=>{have.fk='';have2.fk=''},
   gpuHelp,elements:()=>cur.sp.map(Z=>SYM[Z]),kinds:()=>kinds[st.name]?Array.from(kinds[st.name]):null,atoms:()=>Array.from(curAtoms()),cell:()=>cur.L.slice(),rot:()=>rot(),
   // atoms as the beam meets them: laboratory frame (beam along +z), inside the simulated window, as slab() selects them
-  labAtoms:()=>{const g=geom(),R=rot(),h=g.W/2,t=st.T/2,c=cloud,fs=g.S/2,out=[];
+  ms,profile:()=>prof,measure:()=>{drawScreen();return prof},csv:profileCSV,spec:()=>frameData&&spec(),screenMap,labAtoms:()=>{const g=geom(),R=rot(),h=g.W/2,t=st.T/2,c=cloud,fs=g.S/2,out=[];
     for(let a=0;a<c.length/3;a++){const x=c[3*a],y=c[3*a+1],z=c[3*a+2];if(z<-t||z>=t||(st.flake&&(Math.abs(x)>=fs||Math.abs(y)>=fs)))continue;
       const lx=R[0]*x+R[1]*y+R[2]*z,ly=R[3]*x+R[4]*y+R[5]*z;if(lx<-h||lx>=h||ly<-h||ly>=h)continue;out.push(lx,ly,R[6]*x+R[7]*y+R[8]*z)}
     return out}};   // the specimen as simulated (centred, Å) and its cell
 // A language switch: rewrite everything the script has written (the static text is done by __ltT's own code).
-window.__ltRelabel=()=>{fillMenu();showPresets();showEng();showPerf();if(cur)sync();if(upLast)upMsg(...upLast);
+window.__ltRelabel=()=>{fillMenu();showPresets();showEng();showPerf();if(cur)sync();drawMeas();if(upLast)upMsg(...upLast);
   if(statNow!==null)$('chip').textContent=TR(statNow.split(' · ')[0])+'…';
   if(statNow!==null)$('statt').textContent=TR($('stat').classList.contains('ready')?readyText():statNow);if(glMsg)glFail(glMsg);dirty3D=true};
 window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h!==st.name&&meta.some(m=>m.name===h))choose(h)});
