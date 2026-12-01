@@ -538,7 +538,7 @@ document.getElementById("lang").addEventListener("click", function (e) {
 {
 const $ = id => document.getElementById(id);
 const TR = window.__ltT;   // translation; not "T", which is thickness, temperature or a plot margin below
-const VERSION = "1.4.0";
+const VERSION = "1.4.1";
 window.__ltVersion = 'v'+VERSION;
 $('ver').textContent = VERSION;
 const KSHOW = 0.9, MTF = 0.8;
@@ -1017,7 +1017,6 @@ function setTurbo(){const P=genTurbo(cur,st.tw);atoms[st.name]=P;scaled.k='';cur
   cur.rho=cur.n*12.011/0.602214/(cur.L0[0]*cur.L0[1]*cur.L0[2]);cur.rhoS=cur.rho;applyLayer();return P}
 
 async function loadAtoms(name){
-  if(cur&&cur.gen==='turbo'&&cur.name===name)return setTurbo();
   if(atoms[name])return atoms[name];
   const r=await fetch(`atoms/${name}.txt`);if(!r.ok)throw new Error(`atoms/${name}.txt: ${r.status}`);
   const bin=atob((await r.text()).trim()),u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);
@@ -1448,8 +1447,8 @@ function sync(){
   $('kg').setAttribute('transform',`rotate(${df*3.6} 50 50)`);$('knob').setAttribute('aria-valuenow',df.toFixed(1));
   $('hud').textContent=`${st.kv} kV · Cs ${st.cs.toFixed(2)} mm · Δf ${df>=0?'−':'+'}${Math.abs(df).toFixed(1)} nm`+(ms.sel?` · ${TR(`FFT of a ${(ms.sel.s/10).toFixed(2)} nm square`)}`:'');
   if(cur)$('hud2').textContent=`${cur.user?TR('your structure'):cur.name} · α ${st.a.toFixed(1)}° β ${st.b.toFixed(1)}° · ${st.K} K · ${st.noise?nf.format(Math.round(st.dose))+' e/Å²':TR('noise-free')}`;
-  if(cur&&cur.iso){$('facts').textContent=TR(`${nf.format(cur.n)} atoms · isolated object in a ${(cur.L[0]/10).toFixed(2)} nm box`);$('struct').value=cur.name}
-  else if(cur){$('facts').textContent=TR(`${nf.format(cur.n)} atoms · ${(cur.rhoS!=null?cur.rhoS:cur.rho).toFixed(2)} g/cm³ · cell ${new Set(cur.L.map(v=>v.toFixed(1))).size>1?cur.L.map(v=>(v/10).toFixed(2)).join(' × '):(cur.L[0]/10).toFixed(2)} nm`);$('struct').value=cur.name}
+  if(cur&&cur.iso){$('facts').textContent=TR(`${nf.format(cur.n)} atoms · isolated object in a ${(cur.L[0]/10).toFixed(2)} nm box`);$('struct').value=want||cur.name}
+  else if(cur){$('facts').textContent=TR(`${nf.format(cur.n)} atoms · ${(cur.rhoS!=null?cur.rhoS:cur.rho).toFixed(2)} g/cm³ · cell ${new Set(cur.L.map(v=>v.toFixed(1))).size>1?cur.L.map(v=>(v/10).toFixed(2)).join(' × '):(cur.L[0]/10).toFixed(2)} nm`);$('struct').value=want||cur.name}
   $('elkey').hidden=!cur||carbonOnly();$('tki').hidden=!!cur&&!cur.sp.includes(6);
   $('elkey').innerHTML=!cur||carbonOnly()?'':cur.sp.map(Z=>`<span><i style="background:${colZ(Z)}"></i>${SYM[Z]}</span>`).join('');
   if(cur)showB();
@@ -1464,12 +1463,18 @@ $('bels').addEventListener('change',e=>{const Z=+e.target.dataset.z,v=parseFloat
 function showPerf(){if(!perf.n)return;$('perf').textContent=TR(`${perf.n}² · ${perf.nz} slices${perf.dz>2.05?` of ${perf.dz.toFixed(1)} Å`:''} · ${nf.format(perf.atoms)} atoms · ${Math.round(perf.exit)} ms`)}
 
 let nLoads=0;   // part of the specimen key: two uploads share a name, and often a box, but not an image
+let pick=0,want=null;   // the specimen asked for last: the page switches to it only when its atoms are here (LT-34)
 async function choose(name){
-  const was=cur;st.name=name;cur={...meta.find(m=>m.name===name)};cur.sp=spOf(cur);cur.L0=cur.L.slice();st.ls=cur.layer||0;st.tw=cur.gen==='turbo'?30:0;
+  const id=++pick,m=meta.find(m=>m.name===name);want=name;$('wait').hidden=!!frameData;
+  try{if(m.gen!=='turbo')await loadAtoms(name)}
+  catch(e){if(id!==pick)return;want=null;if(!cur)throw e;
+    sync();readyStat();setStat('err','Simulation error: '+e.message);return}   // the old specimen stays
+  if(id!==pick)return;                       // another one was chosen meanwhile
+  const was=cur;want=null;st.name=name;cur={...m};cur.sp=spOf(cur);cur.L0=cur.L.slice();st.ls=cur.layer||0;st.tw=cur.gen==='turbo'?30:0;
   if(cur.face)st.face=cur.face;else if(was&&was.face)st.face='c';   // reference crystals open side-on
   if(cur.iso){st.flake=true;st.autoFlake=false}else if(was&&was.iso)st.flake=false;   // an isolated object is always a finite piece
-  $('wait').hidden=!!frameData;
-  await loadAtoms(name);nLoads++;st.T=geom().Lb;buildCloud();have.sk='';sync();showEng();request();
+  if(cur.gen==='turbo')setTurbo();
+  nLoads++;st.T=geom().Lb;buildCloud();have.sk='';sync();showEng();request();
   try{history.replaceState(null,'','#'+name)}catch(e){}
 }
 function setFace(f){st.face=f;st.T=geom().Lb;buildCloud();dirty3D=true;sync();request()}
@@ -1477,7 +1482,7 @@ function bindSeg(id,fn){$(id).addEventListener('click',e=>{const b=e.target.clos
 function opt(fn){return e=>{fn(e);sync();request()}}
 
 $('struct').addEventListener('change',e=>choose(e.target.value));
-const step=d=>{const i=meta.findIndex(m=>m.name===st.name);choose(meta[(i+d+meta.length)%meta.length].name)};
+const step=d=>{const i=meta.findIndex(m=>m.name===(want||st.name));choose(meta[(i+d+meta.length)%meta.length].name)};
 $('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);
 bindSeg('face',v=>setFace(v));
 $('ta').addEventListener('input',e=>{st.a=+e.target.value;tiltChanged()});
@@ -2048,7 +2053,7 @@ const retheme=()=>{const t=themeOf();if(t!==document.documentElement.getAttribut
 addEventListener('storage',e=>{if(e.key==='theme')retheme()});
 // Hooks for the test suite (tests/) and the console: state, the last frame, and the functions that act on them.
 window.__lt={st,core,get cur(){return cur},get meta(){return meta},get frame(){return frameData},get frames(){return nFrames},get engine(){return E},get perf(){return perf},
-  busy:()=>busy||again||refining,choose,setFace,buildCloud,sync,request,tiltChanged,geom,parse:parseStructure,prepare:prepareUpload,readUpload,redo:()=>{have.fk='';have2.fk=''},
+  busy:()=>busy||want!==null||again||refining,choose,setFace,buildCloud,sync,request,tiltChanged,geom,parse:parseStructure,prepare:prepareUpload,readUpload,redo:()=>{have.fk='';have2.fk=''},
   gpuHelp,elements:()=>cur.sp.map(Z=>SYM[Z]),kinds:()=>kinds[st.name]?Array.from(kinds[st.name]):null,atoms:()=>Array.from(curAtoms()),cell:()=>cur.L.slice(),rot:()=>rot(),
   // atoms as the beam meets them: laboratory frame (beam along +z), inside the simulated window, as slab() selects them
   ms,profile:()=>prof,measure:()=>{drawScreen();return prof},csv:profileCSV,spec:()=>frameData&&spec(),screenMap,labAtoms:()=>{const g=geom(),R=rot(),h=g.W/2,t=st.T/2,c=cloud,fs=g.S/2,out=[];
@@ -2059,7 +2064,7 @@ window.__lt={st,core,get cur(){return cur},get meta(){return meta},get frame(){r
 window.__ltRelabel=()=>{fillMenu();showPresets();showEng();showPerf();if(cur)sync();drawMeas();if(upLast)upMsg(...upLast);
   if(statNow!==null)$('chip').textContent=TR(statNow.split(' · ')[0])+'…';
   if(statNow!==null)$('statt').textContent=TR($('stat').classList.contains('ready')?readyText():statNow);if(glMsg)glFail(glMsg);dirty3D=true};
-window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h!==st.name&&meta.some(m=>m.name===h))choose(h)});
+window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h!==(want||st.name)&&meta.some(m=>m.name===h))choose(h)});
 
 async function selftest(){ // compares the GPU and CPU paths on the same specimen (local testing only)
   while(busy||!have.fk)await new Promise(r=>setTimeout(r,100));
