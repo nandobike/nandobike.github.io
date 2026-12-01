@@ -1,0 +1,186 @@
+<meta charset="utf-8">
+<title>Porous carbon structures</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a research structure browser
+   IDEA a microscope viewer: one large plate, a stage of samples, a turret of contrast modes
+   PICTURE the selected render, as large as the screen allows
+   COLOUR neutral graphite chrome so every render background sits well, coral marks the selection
+   TYPE Inter Tight 700 + Inter
+   LAYOUT laptop: plate left, controls + sample grid right; phone: plate, style chips, sample grid */
+:root{color-scheme:light dark;--bg:light-dark(#f6f6f5,#111214);--panel:light-dark(#ffffff,#1a1b1e);--ink:light-dark(#151617,#ececea);--mute:light-dark(#5d6167,#9fa3a8);--rule:light-dark(#dfe0e2,#2b2d31);--sel:#ff5a44}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+.app{display:grid;grid-template-columns:minmax(0,1fr) minmax(330px,430px);gap:20px;height:100%;padding:16px max(2vw,16px,env(safe-area-inset-right,0px)) 16px max(2vw,16px,env(safe-area-inset-left,0px))}
+.plate{position:relative;display:grid;place-items:center;min-height:0;background:var(--panel);border:1px solid var(--rule);border-radius:12px;overflow:hidden;container-type:size}
+.view{width:min(100cqw,100cqh);height:min(100cqw,100cqh);background-repeat:no-repeat;transition:opacity .15s}
+.view.loading{opacity:.55}
+.plate .empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:var(--mute);padding:24px}
+.plate .nav{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;border:0;background:rgba(20,21,23,.55);color:#fff;font-size:20px;cursor:pointer}
+.plate .nav:hover{background:rgba(20,21,23,.8)}
+#pv{left:12px}#nx{right:12px}
+.side{display:flex;flex-direction:column;gap:16px;min-height:0}
+h1{margin:0;font:700 clamp(28px,3vw,40px)/1.05 "Inter Tight",Inter,sans-serif;letter-spacing:-.02em}
+.facts{display:grid;grid-template-columns:repeat(3,auto);justify-content:start;gap:2px 24px;margin-top:10px;font-variant-numeric:tabular-nums}
+.facts dt{color:var(--mute);font-size:13px}
+.facts dd{margin:0;font:600 18px/1.2 "Inter Tight",Inter,sans-serif;white-space:nowrap}
+.styles{display:flex;flex-direction:column;gap:8px}
+.grp{display:flex;flex-wrap:wrap;gap:6px}
+.grp-l{font-size:13px;color:var(--mute);margin-top:2px}
+.chip{font:500 14px Inter,sans-serif;padding:7px 12px;min-height:36px;border-radius:99px;border:1px solid var(--rule);background:var(--panel);color:var(--ink);cursor:pointer;white-space:nowrap}
+.chip:hover{border-color:var(--mute)}
+.chip[aria-pressed=true]{background:var(--sel);border-color:var(--sel);color:#fff}
+.chip.na{opacity:.45}
+.blurb{margin:0;color:var(--mute);min-height:3em}
+.recipe{border:1px solid var(--rule);background:var(--panel);border-radius:10px;padding:12px 14px}
+.recipe h2{margin:0 0 6px;font:600 16px "Inter Tight",Inter,sans-serif}
+.recipe .chips{display:flex;flex-wrap:wrap;gap:6px 14px;margin:0 0 8px;font-variant-numeric:tabular-nums}
+.recipe .chips div{display:flex;flex-direction:column}
+.recipe dt{color:var(--mute);font-size:12px}
+.recipe dd{margin:0;font:600 16px/1.2 "Inter Tight",Inter,sans-serif;white-space:nowrap}
+.recipe dd.hot{color:var(--sel)}
+.recipe p{margin:0;font-size:14px}
+.copy{font-size:12px;color:var(--mute);margin:0}
+.pick{display:flex;flex-direction:column;gap:8px;min-height:0;flex:1}
+.pick-h{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.pick-h h2{margin:0;font:600 16px "Inter Tight",Inter,sans-serif}
+select{font:14px Inter,sans-serif;padding:6px 8px;border-radius:8px;border:1px solid var(--rule);background:var(--panel);color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:6px;overflow-y:auto;padding:2px;align-content:start}
+.tile{position:relative;aspect-ratio:1;border-radius:6px;border:0;padding:0;cursor:pointer;background-color:#2a2c30;background-repeat:no-repeat;outline:1px solid var(--rule)}
+.tile span{position:absolute;left:3px;bottom:3px;font:600 11px Inter,sans-serif;color:#fff;background:rgba(0,0,0,.55);padding:0 4px;border-radius:3px;font-variant-numeric:tabular-nums}
+.tile[aria-current=true]{outline:3px solid var(--sel);outline-offset:1px}
+.tile:focus-visible{outline:3px solid var(--sel)}
+.keys{font-size:13px;color:var(--mute);margin:0}
+.keys kbd{font:12px Inter,sans-serif;border:1px solid var(--rule);border-radius:4px;padding:0 5px;background:var(--panel)}
+@media(max-width:900px){
+  html,body{height:auto}
+  .app{grid-template-columns:1fr;height:auto}
+  .plate{aspect-ratio:1;max-height:none}
+  .styles .grp{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}
+  .grid{overflow:visible;grid-template-columns:repeat(auto-fill,minmax(58px,1fr))}
+  .keys{display:none}
+}
+</style>
+
+<div class="app">
+  <div class="plate" id="plate">
+    <div class="view" id="img" role="img" aria-label=""></div>
+    <div class="empty" id="empty" hidden></div>
+    <button class="nav" id="pv" aria-label="Previous structure">←</button>
+    <button class="nav" id="nx" aria-label="Next structure">→</button>
+  </div>
+  <div class="side">
+    <div>
+      <h1 id="title">Structure</h1>
+      <dl class="facts">
+        <div><dt>Carbon atoms</dt><dd id="f-n"></dd></div>
+        <div><dt>Box edge</dt><dd id="f-l"></dd></div>
+        <div><dt>Density</dt><dd id="f-r"></dd></div>
+      </dl>
+    </div>
+    <div class="styles" id="styles"></div>
+    <section class="recipe" aria-live="polite">
+      <h2>How it was made</h2>
+      <dl class="chips">
+        <div><dt>Annealed at</dt><dd class="hot" id="r-T"></dd></div>
+        <div><dt>Density</dt><dd id="r-rho"></dd></div>
+        <div><dt>sp² atoms</dt><dd id="r-sp2"></dd></div>
+        <div><dt>Layer flatness</dt><dd id="r-dih"></dd></div>
+        <div><dt>Surface area</dt><dd id="r-sa"></dd></div>
+        <div><dt>Largest pore</dt><dd id="r-mp"></dd></div>
+      </dl>
+      <p id="r-note"></p>
+    </section>
+    <p class="blurb" id="blurb"></p>
+    <div class="pick">
+      <div class="pick-h"><h2 id="count">Structures</h2>
+        <label><span class="grp-l">Sort </span><select id="sort"><option value="name">by number</option><option value="rho">by density</option><option value="box">by box size</option><option value="atoms">by atom count</option><option value="T">by anneal temperature</option></select></label>
+      </div>
+      <div class="grid" id="grid"></div>
+    </div>
+    <p class="copy">Flatness is the spread of dihedral angles: lower means flatter, more graphite-like layers. Surface area and pore size from Poreblazer. © 2026 Fernando Vallejos-Burgos. All rights reserved.</p>
+    <p class="keys"><kbd>←</kbd> <kbd>→</kbd> structure &nbsp; <kbd>↑</kbd> <kbd>↓</kbd> style</p>
+  </div>
+</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+let M=null,S=[],order=[],cur=0,sty="studio";
+const has=(n,k)=>(M.have[n]||[]).includes(k);
+function load(){fetch("manifest.json").then(r=>r.json()).then(m=>{M=m;S=m.structures;order=S.map((_,i)=>i);fromHash();build();show()}).catch(()=>{$("empty").hidden=false;$("empty").textContent="Could not load the structure list."})}
+function build(){
+  const groups=[["look","Looks"],["sci","Science"],["ref","Reference"]];
+  $("styles").innerHTML=groups.map(([g,l])=>`<div class="grp-l">${l}</div><div class="grp">`+M.styles.filter(s=>s.group==g).map(s=>`<button class="chip" data-s="${s.key}">${s.title}</button>`).join("")+`</div>`).join("");
+  sortGrid();
+}
+function sortGrid(){
+  const k=$("sort").value;
+  order=S.map((_,i)=>i).sort((a,b)=>k=="name"?a-b:(S[a][k]-S[b][k])||a-b);
+  $("grid").innerHTML=order.map(i=>`<button class="tile" data-i="${i}" aria-label="Structure ${S[i].name}"><span>${S[i].name}</span></button>`).join("");
+  paintTiles();
+}
+function paintTiles(){
+  const T=M.thumb,C=M.cols;
+  document.querySelectorAll(".tile").forEach(t=>{
+    const i=+t.dataset.i,w=t.clientWidth||64,sc=w/T;
+    t.style.backgroundImage=`url(thumbs/${sty}.webp)`;
+    t.style.backgroundSize=`${C*T*sc}px auto`;
+    t.style.backgroundPosition=`${-(i%C)*T*sc}px ${-Math.floor(i/C)*T*sc}px`;
+    t.setAttribute("aria-current",i==cur);
+  });
+}
+function show(){
+  const s=S[cur],st=M.styles.find(x=>x.key==sty);
+  $("title").textContent=`Structure ${s.name}`;
+  $("f-n").textContent=s.atoms.toLocaleString("en-US");
+  $("f-l").textContent=`${s.box.toFixed(1)} Å`;
+  $("f-r").textContent=`${s.rho.toFixed(2)} g/cm³`;
+  $("blurb").textContent=st.blurb;
+  $("r-T").textContent=`${s.T.toLocaleString("en-US")} K`;
+  $("r-rho").textContent=`${s.rho.toFixed(2)} g/cm³`;
+  $("r-sp2").textContent=`${s.sp2}%`;
+  $("r-dih").textContent=`${s.dih}° spread`;
+  $("r-sa").textContent=`${s.sa.toLocaleString("en-US")} m²/g`;
+  $("r-mp").textContent=`${(s.maxpore/10).toFixed(1)} nm`;
+  $("r-note").textContent=s.note;
+  document.querySelectorAll(".chip").forEach(c=>{c.setAttribute("aria-pressed",c.dataset.s==sty);c.classList.toggle("na",!has(s.name,c.dataset.s))});
+  const done=S.filter(x=>has(x.name,sty)).length;
+  $("count").textContent=done<S.length?`Structures (${done} of ${S.length} rendered)`:`${S.length} structures`;
+  if(has(s.name,sty)){$("img").hidden=false;$("empty").hidden=true;paint(s.name,sty);$("img").setAttribute("aria-label",`Structure ${s.name}, ${st.title} style`)}
+  else{$("img").hidden=true;$("empty").hidden=false;$("empty").textContent=`Structure ${s.name} in ${st.title} style is not rendered yet.`}
+  paintTiles();
+  const h=`#${s.name}-${sty}`;if(location.hash!=h)history.replaceState(null,"",h);
+}
+// all styles of a structure live in one contact sheet: sheets/<name>.webp, a grid of 1000 px cells
+const sheets={};let want="";
+function sheet(n){return sheets[n]||(sheets[n]=new Promise(ok=>{const im=new Image();im.onload=()=>ok(im.src);im.onerror=()=>ok(null);im.src=`sheets/${n}.webp?v=${M.have[n].length}`}))}
+function paint(n,k){
+  const v=$("img"),j=M.styles.findIndex(x=>x.key==k),C=M.sheet_cols,R=M.sheet_rows,tok=want=n+"/"+k;
+  v.classList.add("loading");
+  sheet(n).then(src=>{if(want!=tok)return;v.classList.remove("loading");if(!src)return;
+    v.style.backgroundImage=`url("${src}")`;v.style.backgroundSize=`${C*100}% ${R*100}%`;
+    v.style.backgroundPosition=`${(j%C)/(C-1)*100}% ${Math.floor(j/C)/(R-1)*100}%`;
+    const p=order.indexOf(cur);sheet(S[order[(p+1)%order.length]].name)});
+}
+function fromHash(){const m=location.hash.match(/^#(\d{3})-([a-z]+)$/);if(!m)return;const i=S.findIndex(s=>s.name==m[1]);if(i>=0)cur=i;if(M.styles.some(s=>s.key==m[2]))sty=m[2]}
+function step(d){const p=order.indexOf(cur);cur=order[(p+d+order.length)%order.length];show();document.querySelector(`.tile[data-i="${cur}"]`)?.scrollIntoView({block:"nearest"})}
+function stepStyle(d){const ks=M.styles.map(s=>s.key);sty=ks[(ks.indexOf(sty)+d+ks.length)%ks.length];show()}
+document.addEventListener("click",e=>{
+  const c=e.target.closest(".chip");if(c){sty=c.dataset.s;show();return}
+  const t=e.target.closest(".tile");if(t){cur=+t.dataset.i;show()}
+});
+$("pv").onclick=()=>step(-1);$("nx").onclick=()=>step(1);
+$("sort").onchange=sortGrid;
+document.addEventListener("keydown",e=>{if(!M||e.target.tagName=="SELECT")return;
+  if(e.key=="ArrowRight"){step(1);e.preventDefault()}if(e.key=="ArrowLeft"){step(-1);e.preventDefault()}
+  if(e.key=="ArrowDown"){stepStyle(1);e.preventDefault()}if(e.key=="ArrowUp"){stepStyle(-1);e.preventDefault()}});
+window.addEventListener("hashchange",()=>{if(M){fromHash();show()}});
+new ResizeObserver(()=>M&&paintTiles()).observe($("grid"));
+load();
+}
+</script>

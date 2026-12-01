@@ -1,0 +1,14 @@
+Porous carbon structures: a gallery of 78 simulated porous carbon structures
+rendered in 15 styles
+
+Copyright (c) 2026 Fernando Vallejos-Burgos. All rights reserved.
+
+This notice covers every file in this directory and its subdirectories,
+including index.html, manifest.json and all images in sheets/ and thumbs/. It
+takes precedence over any other license found elsewhere in the repository or
+website that hosts them.
+
+The files are made available for viewing in a web browser only. No part of
+them, including the atomic structures and the rendered images, may be copied,
+downloaded for reuse, redistributed, modified, published, or used in other work
+without prior written permission from the copyright holder.
