@@ -1752,6 +1752,11 @@ ninja.data = [{
           description: "Interactive energy landscapes for Lennard-Jones particle permeation through graphene nanowindows",
           section: "Projects",handler: () => {
               window.location.href = "/projects/0_nanowindow_landscapes/";
+            },},{id: "projects-porous-carbon-structures",
+          title: 'Porous carbon structures',
+          description: "16 computer-generated porous carbons, each shown in 14 ways from atoms to simulated HRTEM, with the density and annealing temperature that made each one",
+          section: "Projects",handler: () => {
+              window.location.href = "/projects/1_carbon_structures/";
             },},{id: "projects-live-hrtem-tempura",
           title: 'Live HRTEM (TEMPURA)',
           description: "TEMPURA is an app for live TEM: simulated HRTEM of carbons and other materials, computed in real time in your browser (WebGPU multislice)",
