@@ -272,7 +272,7 @@ input[type=range]::-moz-range-thumb{width:13px;height:13px;border-radius:50%;bac
   <p>The specimen is a film cut from the periodic structure, perpendicular to the chosen cell axis, and laterally continuous. The double-tilt holder turns it in the fixed vertical beam, so the beam's path through the film grows as 1/cos(tilt). Tilt α goes to ±90° and β to ±70°, past what a standard holder allows (beyond ±70° the film becomes a finite flake); at high tilt the slices are made thicker (shown under the screen) to keep the simulation live. The simulated window extends past the field on every side by a margin that follows the optics (2.4 nm at the starting conditions), so tilted films have no wrap-around seams in the field. At zero tilt, with the beam along c and one cell of thickness, the image matches the gallery's HRTEM view, which in turn correlates at r ≈ 0.93 with the paper's MacTempas images.</p>
   <p data-html>Physics: Kirkland's scattering factors (Z = 1–103), phase grating and Fresnel propagation with a 2/3 band limit, and Debye–Waller damping of thermal vibrations, with B from a Debye model calibrated to B = 0.5 Å² at 20 °C (θ<sub>D</sub> ≈ 800 K). Focal spread is averaged over 7 Gauss–Hermite foci, and over the directions of the beam (divergence) to second order in the angle, in six coherent waves per focus, with what they leave out added back as a uniform term. Noise is Poisson at the set dose, seen through a detector with a 0.8 Å⁻¹ Gaussian MTF.</p>
   <p class="legal"><span>© 2026 Fernando Vallejos-Burgos · made with the assistance of Claude Opus 5.5 · v<span id="ver"></span></span>
-    <span>All rights reserved: code and data may not be copied, redistributed or reused without written permission · <a href="https://vallejos.cl/">vallejos.cl</a></span></p>
+    <span>Code: BSD 3-Clause License · structures: CC BY 4.0 · <a href="LICENSE.txt">LICENSE.txt</a> · <a href="https://vallejos.cl/">vallejos.cl</a></span></p>
 </footer>
 <div id="tipbox" role="tooltip" hidden></div>
 
@@ -380,7 +380,7 @@ var JA = {
 "The specimen is a film cut from the periodic structure, perpendicular to the chosen cell axis, and laterally continuous. The double-tilt holder turns it in the fixed vertical beam, so the beam's path through the film grows as 1/cos(tilt). Tilt α goes to ±90° and β to ±70°, past what a standard holder allows (beyond ±70° the film becomes a finite flake); at high tilt the slices are made thicker (shown under the screen) to keep the simulation live. The simulated window extends past the field on every side by a margin that follows the optics (2.4 nm at the starting conditions), so tilted films have no wrap-around seams in the field. At zero tilt, with the beam along c and one cell of thickness, the image matches the gallery's HRTEM view, which in turn correlates at r ≈ 0.93 with the paper's MacTempas images.": "試料は、周期構造を選んだセル軸に垂直に切り出した、面内に連続した膜です。電子線は鉛直方向に固定され、二軸傾斜ホルダーが試料を傾けるので、膜を通る電子線の経路は 1/cos(傾斜角) に比例して長くなります。傾斜は α が ±90°、β が ±70° までで、標準的なホルダーの範囲を超えます（±70° を超えると膜は有限の薄片になります）。高傾斜では、リアルタイム性を保つためスライスを厚くします（スクリーンの下に表示）。計算領域は視野より四方に広く、その余白は光学条件に応じて決まる（初期条件では 2.4 nm）ため、傾斜した膜でも視野内に周期境界の継ぎ目は現れません。傾斜 0°、電子線が c 軸に平行、厚さ 1 セルのとき、像はギャラリーの HRTEM 表示と一致し、その表示と論文の MacTempas 像との相関は r ≈ 0.93 です。",
 "Physics: Kirkland's scattering factors (Z = 1–103), phase grating and Fresnel propagation with a 2/3 band limit, and Debye–Waller damping of thermal vibrations, with B from a Debye model calibrated to B = 0.5 Å² at 20 °C (θ<sub>D</sub> ≈ 800 K). Focal spread is averaged over 7 Gauss–Hermite foci, and over the directions of the beam (divergence) to second order in the angle, in six coherent waves per focus, with what they leave out added back as a uniform term. Noise is Poisson at the set dose, seen through a detector with a 0.8 Å⁻¹ Gaussian MTF.": "物理モデル: Kirkland による炭素の散乱因子、位相格子とフレネル伝播（2/3 の帯域制限）、および熱振動によるデバイ・ワラー減衰。B はデバイモデルから求め、20 °C で B = 0.5 Å²（θ<sub>D</sub> ≈ 800 K）となるように較正しています。焦点の広がりは 7 点のガウス・エルミート求積で平均し、照射角の広がりは、角度の 2 次まで考慮した 6 個のコヒーレント波（焦点ごと）で平均し、残りの強度は一様な項として補います。ノイズは設定した線量でのポアソンノイズで、0.8 Å⁻¹ のガウス型 MTF をもつ検出器を通して観察します。",
 "made with the assistance of Claude Opus 5.5": "Claude Opus 5.5 の支援を受けて制作",
-"All rights reserved: code and data may not be copied, redistributed or reused without written permission ·": "無断転載禁止: コードおよびデータを、書面による許可なく複製、再配布、再利用することはできません ·",
+"Code: BSD 3-Clause License": "コード: BSD 3-Clause ライセンス", "structures: CC BY 4.0 ·": "構造データ: CC BY 4.0 ·",
 // readouts
 "{0} nm (1 cell)": "{0} nm（1 セル）", "noise off": "ノイズなし", "noise-free": "ノイズなし", "your structure": "読み込んだ構造",
 "Gaussian focus": "ガウスフォーカス", "underfocus": "アンダーフォーカス", "overfocus": "オーバーフォーカス",
@@ -538,7 +538,7 @@ document.getElementById("lang").addEventListener("click", function (e) {
 {
 const $ = id => document.getElementById(id);
 const TR = window.__ltT;   // translation; not "T", which is thickness, temperature or a plot margin below
-const VERSION = "1.4.1";
+const VERSION = "1.4.2";
 window.__ltVersion = 'v'+VERSION;
 $('ver').textContent = VERSION;
 const KSHOW = 0.9, MTF = 0.8;
@@ -1951,7 +1951,7 @@ addEventListener('dragover',e=>{if(e.dataTransfer&&Array.from(e.dataTransfer.typ
 addEventListener('drop',e=>{const f=e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0];if(f){e.preventDefault();readUpload(f)}});
 
 // ---------- publication image ----------
-const CREDIT={name:'Fernando Vallejos-Burgos',site:'www.vallejos.cl',doi:''};   // put the DOI here once there is one
+const CREDIT={name:'Fernando Vallejos-Burgos',site:'www.vallejos.cl',doi:''};   // 10.5281/zenodo.24748139 (all versions) once the Zenodo record is published (LT-2); also in the footer
 const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
 const crc32=b=>{let c=0xFFFFFFFF;for(const v of b)c=CRC[(c^v)&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0};
 function chunk(type,data){const ch=new Uint8Array(12+data.length),dv=new DataView(ch.buffer);dv.setUint32(0,data.length);
@@ -1995,7 +1995,7 @@ async function savePub(img,m0,S){
   // caption band: conditions, credit
   const pad=Math.round(m*0.025),fit=(t,w,size,wt='')=>{let z=size;x.font=`${wt}${z}px ${SANS}`;while(z>8&&x.measureText(t).width>w){z--;x.font=`${wt}${z}px ${SANS}`}};
   const cond=condText();
-  const credit=`© ${new Date().getFullYear()} ${CREDIT.name} · ${CREDIT.site} · All rights reserved${CREDIT.doi?' · doi:'+CREDIT.doi:''}`,tool=`TEMPURA v${VERSION}`;
+  const credit=`© ${new Date().getFullYear()} ${CREDIT.name} · ${CREDIT.site}${CREDIT.doi?' · doi:'+CREDIT.doi:''}`,tool=`TEMPURA v${VERSION}`;
   x.fillStyle='#fff';x.fillRect(0,m,m,band);x.textAlign='left';x.fillStyle='#1f1f1e';
   fit(cond,m-2*pad,Math.round(band*0.27),'500 ');x.fillText(cond,pad,m+band*0.42);
   x.font=`${Math.round(band*0.22)}px ${SANS}`;const tw=x.measureText(tool).width;
@@ -2003,7 +2003,7 @@ async function savePub(img,m0,S){
   x.font=`${Math.round(band*0.22)}px ${SANS}`;x.textAlign='right';x.fillText(tool,m-pad,m+band*0.80);
   const png=await new Promise(r=>c.toBlob(r,'image/png'));
   const blob=pngWithMeta(await png.arrayBuffer(),{Title:`Simulated HRTEM: ${cur.label||cur.name}`,Author:CREDIT.name,
-    Copyright:`© ${new Date().getFullYear()} ${CREDIT.name}. All rights reserved.`,Description:cond,Software:tool,Source:'https://'+CREDIT.site+'/'+(CREDIT.doi?' doi:'+CREDIT.doi:'')},300);
+    Copyright:`© ${new Date().getFullYear()} ${CREDIT.name}`,Description:cond,Software:tool,Source:'https://'+CREDIT.site+'/'+(CREDIT.doi?' doi:'+CREDIT.doi:'')},300);
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`tempura_${cur.name}_${st.kv}kV.png`;document.body.append(a);a.click();a.remove();
   setTimeout(()=>URL.revokeObjectURL(a.href),10000);
 }
