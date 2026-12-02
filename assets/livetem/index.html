@@ -47,7 +47,7 @@ document.documentElement.setAttribute("data-theme", themeOf());
 /* VOICE work: a microscope console for carbon scientists, playful only in that it really runs
    IDEA the operator's desk of a 120 kV TEM: specimen stage in its beam, viewing screen, optics panel
    PICTURE the live micrograph on the viewing screen, beside the tilting specimen inside the beam
-   COLOUR graphite console #0f1214, panels #171b1e, phosphor green #a6f26b for live state, beam cyan #8fd3ff
+   COLOR graphite console #0f1214, panels #171b1e, phosphor green #a6f26b for live state, beam cyan #8fd3ff
    TYPE system sans for text (same stack as Nanowindow landscapes), system mono for instrument readouts
    THEME light and dark follow the site; the stage and the viewing screen stay dark in both, like a real viewport
    LAYOUT laptop: stage | screen | optics; 720px: screen on top, stage and optics side by side; phone: screen, stage, optics */
@@ -189,7 +189,7 @@ input[type=range]::-moz-range-thumb{width:13px;height:13px;border-radius:50%;bac
   <div>
     <h1>TEMPURA</h1>
     <p class="tag" data-raw lang="en"><b>TEM</b> <b>P</b>ictures, <b>U</b>pdated in <b>R</b>eal time, <b>A</b>nywhere</p>
-    <p class="sub">Tilt the specimen, turn the focus and watch the micrograph form. Each of the 78 virtual carbons, plus reference crystals, nanotubes, twisted bilayers, an onion, a nanocone and schwarzites, oxidised graphite decorated with gold, and a few other materials, is imaged by a multislice simulation that reruns on your graphics card as you work the controls.</p>
+    <p class="sub">Tilt the specimen, turn the focus and watch the micrograph form. Each of the 78 virtual carbons, plus reference crystals, nanotubes, twisted bilayers, an onion, a nanocone and schwarzites, oxidized graphite decorated with gold, phthalocyanine molecules on graphene and a few other materials, is imaged by a multislice simulation that reruns on your graphics card as you work the controls.</p>
   </div>
   <div class="side">
     <div class="seg" id="lang" role="group" aria-label="Language"><button type="button" data-v="en" lang="en" aria-pressed="true" data-raw>English</button><button type="button" data-v="ja" lang="ja" aria-pressed="false" data-raw>日本語</button></div>
@@ -213,7 +213,7 @@ input[type=range]::-moz-range-thumb{width:13px;height:13px;border-radius:50%;bac
       <p class="note" id="upwarn" hidden></p>
       <div class="upbox"><span class="lab">Box (Å)</span><input id="upLx" inputmode="decimal" aria-label="Box Lx in Å" placeholder="Lx"><input id="upLy" inputmode="decimal" aria-label="Box Ly in Å" placeholder="Ly"><input id="upLz" inputmode="decimal" aria-label="Box Lz in Å" placeholder="Lz"></div>
       <div class="seg" id="upmode"><button data-v="periodic">Periodic box</button><button data-v="iso">Isolated object</button></div>
-      <div class="seg" id="uporg" role="group" aria-label="Placement of the box"><button data-v="auto">Automatic</button><button data-v="corner">Box from 0</button><button data-v="centre">Box around 0</button></div>
+      <div class="seg" id="uporg" role="group" aria-label="Placement of the box"><button data-v="auto">Automatic</button><button data-v="corner">Box from 0</button><button data-v="center">Box around 0</button></div>
     </div>
     <div class="row" id="lsrow" hidden><span class="lab"><label for="ls">Layer spacing</label><button class="tip" type="button" data-k="ls" aria-label="What is this?">?</button></span><output id="lsv"></output><input type="range" class="lim" id="ls" min="2.8" max="8" step="0.01" value="3.35" style="--lo:7.69%;--hi:100%"></div>
     <p class="tinfo" id="lsi" hidden>Graphite 3.35 Å · turbostratic 3.44 Å · graphite oxide about 6–9 Å</p>
@@ -272,7 +272,7 @@ input[type=range]::-moz-range-thumb{width:13px;height:13px;border-radius:50%;bac
   <p>The specimen is a film cut from the periodic structure, perpendicular to the chosen cell axis, and laterally continuous. The double-tilt holder turns it in the fixed vertical beam, so the beam's path through the film grows as 1/cos(tilt). Tilt α goes to ±90° and β to ±70°, past what a standard holder allows (beyond ±70° the film becomes a finite flake); at high tilt the slices are made thicker (shown under the screen) to keep the simulation live. The simulated window extends past the field on every side by a margin that follows the optics (2.4 nm at the starting conditions), so tilted films have no wrap-around seams in the field. At zero tilt, with the beam along c and one cell of thickness, the image matches the gallery's HRTEM view, which in turn correlates at r ≈ 0.93 with the paper's MacTempas images.</p>
   <p data-html>Physics: Kirkland's scattering factors (Z = 1–103), phase grating and Fresnel propagation with a 2/3 band limit, and Debye–Waller damping of thermal vibrations, with B from a Debye model calibrated to B = 0.5 Å² at 20 °C (θ<sub>D</sub> ≈ 800 K). Focal spread is averaged over 7 Gauss–Hermite foci, and over the directions of the beam (divergence) to second order in the angle, in six coherent waves per focus, with what they leave out added back as a uniform term. Noise is Poisson at the set dose, seen through a detector with a 0.8 Å⁻¹ Gaussian MTF.</p>
   <p class="legal"><span>© 2026 Fernando Vallejos-Burgos · made with the assistance of Claude Opus 5.5 · v<span id="ver"></span></span>
-    <span>Code: BSD 3-Clause License · structures: CC BY 4.0 · <a href="LICENSE.txt">LICENSE.txt</a> · <a href="https://vallejos.cl/">vallejos.cl</a></span></p>
+    <span>Code: BSD 3-Clause License · structures: CC BY 4.0 · <a href="LICENSE.txt">LICENSE.txt</a> · <a href="https://doi.org/10.5281/zenodo.24748139">doi:10.5281/zenodo.24748139</a> · <a href="https://vallejos.cl/">vallejos.cl</a></span></p>
 </footer>
 <div id="tipbox" role="tooltip" hidden></div>
 
@@ -296,7 +296,7 @@ var JA = {
 "Could not start: {0}": "起動できませんでした: {0}",
 "Simulation error: {0}": "シミュレーションエラー: {0}",
 // header and engine
-"Tilt the specimen, turn the focus and watch the micrograph form. Each of the 78 virtual carbons, plus reference crystals, nanotubes, twisted bilayers, an onion, a nanocone and schwarzites, oxidised graphite decorated with gold, and a few other materials, is imaged by a multislice simulation that reruns on your graphics card as you work the controls.": "試料を傾け、フォーカスを回すと、その場で顕微鏡像が変わります。78 種類の仮想炭素のほか、参照結晶、ナノチューブ、ツイスト二層グラフェン、カーボンオニオン、ナノコーン、シュワルツァイト、金で装飾した酸化黒鉛、その他いくつかの物質を収録しています。像はマルチスライス法で計算し、操作のたびにお使いのグラフィックスカードで再計算します。",
+"Tilt the specimen, turn the focus and watch the micrograph form. Each of the 78 virtual carbons, plus reference crystals, nanotubes, twisted bilayers, an onion, a nanocone and schwarzites, oxidized graphite decorated with gold, phthalocyanine molecules on graphene and a few other materials, is imaged by a multislice simulation that reruns on your graphics card as you work the controls.": "試料を傾け、フォーカスを回すと、その場で顕微鏡像が変わります。78 種類の仮想炭素のほか、参照結晶、ナノチューブ、ツイスト二層グラフェン、カーボンオニオン、ナノコーン、シュワルツァイト、金で装飾した酸化黒鉛、グラフェン上のフタロシアニン分子、その他いくつかの物質を収録しています。像はマルチスライス法で計算し、操作のたびにお使いのグラフィックスカードで再計算します。",
 "Starting the microscope…": "顕微鏡を起動しています…",
 "Language": "言語",
 "<span class=\"warn\">Calculations run very slowly on this computer or in this browser. Images come coarse first.</span> {0}": "<span class=\"warn\">このコンピューターまたはブラウザーでは計算が非常に遅くなっています。まず粗い像を表示します。</span> {0}",
@@ -353,7 +353,7 @@ var JA = {
 "FFT of a square": "正方形の FFT", "FFT of the whole field": "視野全体の FFT", "FFT of a {0} nm square": "{0} nm 角の FFT", "Profile with markers A and B": "マーカー A と B のあるプロファイル",
 "Line": "線", "Radial average": "動径平均", "Snap to peaks": "ピークに吸着", "Log scale": "対数目盛", "Line width": "線の幅", "Save CSV": "CSV を保存", "Remove line": "線を消す",
 "Radial average of the FFT": "FFT の動径平均", "Line profile of the FFT": "FFT のラインプロファイル", "Line profile of the image": "像のラインプロファイル",
-"{0} fringes of {1} nm": "縞 {0} 本、間隔 {1} nm", "contrast {0}": "コントラスト {0}", "angle at the centre {0}°": "中心から見た角度 {0}°",
+"{0} fringes of {1} nm": "縞 {0} 本、間隔 {1} nm", "contrast {0}": "コントラスト {0}", "angle at the center {0}°": "中心から見た角度 {0}°",
 "Periodic box": "周期セル", "Isolated object": "孤立した物体",
 "Placement of the box": "セルの配置", "Automatic": "自動", "Box from 0": "0 から始まるセル", "Box around 0": "0 を中心とするセル",
 "box from 0": "0 から始まるセルとして配置", "box around 0": "0 を中心とするセルとして配置",
@@ -427,7 +427,8 @@ var JA = {
 "More than 255 elements.": "元素の種類が 255 を超えています。",
 "Lattice defects": "格子欠陥", "Graphene, three Stone–Thrower–Wales defects": "グラフェン（Stone–Thrower–Wales 欠陥 3 個）", "Graphite with an interstitial loop, edge-on": "格子間原子ループをもつ黒鉛（横から）", "Graphite with a vacancy loop, edge-on": "空孔ループをもつ黒鉛（横から）",
 "Filled nanotubes": "内包ナノチューブ", "Zigzag sulfur chain in a nanotube": "ナノチューブ内のジグザグ硫黄鎖", "Linear sulfur chain in a nanotube": "ナノチューブ内の直線状硫黄鎖",
-"Oxidised graphite": "酸化された黒鉛", "Graphite with an etch pit, one layer deep": "深さ 1 層のエッチピットをもつ黒鉛", "The same pit, its edge decorated with gold": "同じピット（縁を金で装飾）", "Hexagonal pit, decorated with gold": "六角形のピット（金で装飾）",
+"Phthalocyanines": "フタロシアニン", "CoPc monolayer on graphene": "グラフェン上の CoPc 単分子層", "CoPc islands on bilayer graphene": "二層グラフェン上の CoPc アイランド", "α-CuPc crystallite, along its stacking axis": "α-CuPc 微結晶（積層軸方向）",
+"Oxidized graphite": "酸化された黒鉛", "Graphite with an etch pit, one layer deep": "深さ 1 層のエッチピットをもつ黒鉛", "The same pit, its edge decorated with gold": "同じピット（縁を金で装飾）", "Hexagonal pit, decorated with gold": "六角形のピット（金で装飾）",
 "Other materials": "その他の物質", "Hexagonal boron nitride, one sheet": "六方晶窒化ホウ素（1 層）", "Molybdenum disulfide, one layer": "二硫化モリブデン（1 層）", "Strontium titanate, along [001]": "チタン酸ストロンチウム（[001] 方向）", "Gold, along [001]": "金（[001] 方向）",
 "Only carbon's vibration follows the temperature. Other elements keep the B set here (0.5 Å² unless you change it). Absorption by thermal diffuse scattering is not calculated, which matters most for heavy elements.": "温度に応じて変わるのは炭素の熱振動だけです。ほかの元素は、ここで設定した B（変更しなければ 0.5 Å²）を使います。熱散漫散乱による吸収は計算しません。重い元素ほど影響が大きくなります。",
 "B (Å²)": "B (Å²)",
@@ -451,7 +452,7 @@ var JA = {
 "The file is {0} MB; the limit is {1} MB.": "ファイルは {0} MB です。上限は {1} MB です。", "Could not read the file.": "ファイルを読み取れません。",
 // "?" tips, by their data-k
 "tip:up": "コンピューターにある原子構造ファイルを読み込みます。ページ上にファイルをドロップすることもできます。データは非公開です。読み込みも計算もこのコンピューター上のこのページ内で行い、サーバーへの送信も保存もしません（再読み込みすると消えます）。対応形式: 2 行目に周期セル Lx Ly Lz (Å) を書いた xyz、Lattice=\"…\" を含む拡張 xyz、CRYST1 のセルを含む PDB。原子番号 103 までのすべての元素を計算します。不明な元素記号があると読み込みません。セルの情報がない構造は真空中の孤立した物体とみなし、自由に回転できる薄片として結像します。実際に周期的な構造なら、セルを入力して「周期セル」を選んでください。小さいセルは 4 nm 以上になるまで繰り返します。配置の「自動」では、セルの中央（座標が多くのファイルや他のコードのように 0 から L まで、または −L/2 から L/2 まで）を視野の中央に置き、まわりに 6 Å 以上の空きがある物体は中央に寄せます。「0 から始まるセル」と「0 を中心とするセル」では、ファイルの座標のまま配置します。電子線は座標の小さい側から入射します。メニューの多孔質炭素は 0 を中心に置いているので、同じファイルを 0 から始まるセルとして読み込むと、半セルずれた像になります。対応するのは直方体と六方晶（a = b、なす角 120° または 60°）のセルで、六方晶のセルは原子数が 2 倍の直方体に変換します。",
-"tip:spec": "参照結晶（黒鉛やナノチューブなど。横から見た状態で開きます。層やチューブの軸方向から見るには電子線を c に切り替えます）、ねじれた炭素と曲がった炭素（モアレがセル内で繰り返す整合角のツイスト二層グラフェン、層の回転をスライダーで変えられる乱層構造黒鉛、6 層のオニオン、4 層のナノコーン、Schwarz P 曲面上の負曲率炭素であるシュワルツァイト）、酸化された黒鉛（Hennig や Yang らの金装飾法にならったモデル。深さ 1 層のピットで、O2 による円形と原子状酸素による六角形があり、縁に金のあるものとないものがあります。金粒子の大きさは仮定です）、Thrower が研究した格子欠陥（グラフェンの Stone–Thrower–Wales 欠陥、黒鉛の格子間原子ループと空孔ループの断面。LCBOP ポテンシャルで緩和）、Fujimori らにならった二層ナノチューブ内の硫黄鎖、その他の物質（窒化ホウ素、二硫化モリブデン、チタン酸ストロンチウム、金）、そして不規則炭素の周期モデルである 78 種類の仮想炭素（密度を表示）から選べます。‹ › ボタン、またはリスト上の矢印キーで順に切り替えられます。",
+"tip:spec": "参照結晶（黒鉛やナノチューブなど。横から見た状態で開きます。層やチューブの軸方向から見るには電子線を c に切り替えます）、ねじれた炭素と曲がった炭素（モアレがセル内で繰り返す整合角のツイスト二層グラフェン、層の回転をスライダーで変えられる乱層構造黒鉛、6 層のオニオン、4 層のナノコーン、Schwarz P 曲面上の負曲率炭素であるシュワルツァイト）、酸化された黒鉛（Hennig や Yang らの金装飾法にならったモデル。深さ 1 層のピットで、O2 による円形と原子状酸素による六角形があり、縁に金のあるものとないものがあります。金粒子の大きさは仮定です）、Thrower が研究した格子欠陥（グラフェンの Stone–Thrower–Wales 欠陥、黒鉛の格子間原子ループと空孔ループの断面。LCBOP ポテンシャルで緩和）、Fujimori らにならった二層ナノチューブ内の硫黄鎖、フタロシアニン（グラフェン上の CoPc。単位格子は Hämäläinen がグラフェン/Ir(111) 上で、Scheffler が黒鉛上で STM により測定したもの。積層軸方向から見た α-CuPc の微結晶。線量を上げると金属原子が最初に見えます）、その他の物質（窒化ホウ素、二硫化モリブデン、チタン酸ストロンチウム、金）、そして不規則炭素の周期モデルである 78 種類の仮想炭素（密度を表示）から選べます。‹ › ボタン、またはリスト上の矢印キーで順に切り替えられます。",
 "tip:face": "傾斜 0° のとき、周期セルのどの辺を電子線に平行にするかを選びます。膜はその軸に垂直に切り出します。",
 "tip:ta": "ホルダー軸 (x) のまわりの試料の回転で、±90° まで傾けられます。標準的な二軸傾斜ホルダーは約 ±40°、トモグラフィー用ホルダーは ±70° 以上です。スライダーのオレンジ色の部分は標準的なホルダーの範囲外です。膜を通る電子線の経路は 1/cos(傾斜角) に比例して長くなります。±70° を超えると試料は有限の薄片になり、90° では端面に沿って見ることになります。",
 "tip:shape": "連続膜: 実際の薄膜のように面内に限りなく続き、電子線の経路は 1/cos(傾斜角) に比例して長くなります。薄片: 視野と同じ大きさの有限の試料片（ステージ上の枠）で、真横になるまで回せます。α が ±70° を超えると自動的に薄片に切り替わります。",
@@ -538,7 +539,7 @@ document.getElementById("lang").addEventListener("click", function (e) {
 {
 const $ = id => document.getElementById(id);
 const TR = window.__ltT;   // translation; not "T", which is thickness, temperature or a plot margin below
-const VERSION = "1.4.2";
+const VERSION = "1.5.0";
 window.__ltVersion = 'v'+VERSION;
 $('ver').textContent = VERSION;
 const KSHOW = 0.9, MTF = 0.8;
@@ -567,7 +568,7 @@ function cpuCore(){
         for(let s=0;s<n;s+=size)for(let k=0;k<h;k++){const wr=cs[k*step],wi=dir*sn[k*step],a=s+k,b=a+h;
           const xr=tr[b]*wr-ti[b]*wi,xi=tr[b]*wi+ti[b]*wr;tr[b]=tr[a]-xr;ti[b]=ti[a]-xi;tr[a]+=xr;ti[a]+=xi}}
     }
-    return function(re,im,dir){ // dir -1 forward, +1 inverse (normalised)
+    return function(re,im,dir){ // dir -1 forward, +1 inverse (normalized)
       const sc=dir>0?1/n:1;
       for(let r=0;r<n;r++){const o=r*n;for(let i=0;i<n;i++){tr[i]=re[o+i];ti[i]=im[o+i]}line(dir);for(let i=0;i<n;i++){re[o+i]=tr[i]*sc;im[o+i]=ti[i]*sc}}
       for(let c=0;c<n;c++){for(let i=0;i<n;i++){tr[i]=re[i*n+c];ti[i]=im[i*n+c]}line(dir);for(let i=0;i<n;i++){re[i*n+c]=tr[i]*sc;im[i*n+c]=ti[i]*sc}}
@@ -985,7 +986,7 @@ const THETA=(()=>{let lo=200,hi=3000;for(let i=0;i<60;i++){const m=(lo+hi)/2;if(
 const bOf=T=>8*Math.PI**2*debyeU2(T,THETA);
 const rot=()=>m3(rx(st.a*Math.PI/180),ry(st.b*Math.PI/180));   // film frame -> lab (beam along +z)
 // Margin around the field (Å). The objective lens moves image detail sideways by R(k) = |Cs λ³k³ − Δf λk|
-// (delocalisation); detail from beyond the simulated window would wrap into the field. The spatial-coherence envelope is
+// (delocalization); detail from beyond the simulated window would wrap into the field. The spatial-coherence envelope is
 // exactly exp(−(πα/λ)² R²) and the temporal one and the aperture bound k, so the margin covers the largest R whose
 // detail survives them (product > 0.03), in 4 Å steps between 12 and 64 Å. Found by validation/ (LT-12): a fixed 12 Å
 // let the seam leak into the field edge at Scherzer focus.
@@ -1364,7 +1365,7 @@ function initGL(){
   gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
   cbuf=gl.createBuffer();ibuf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,ibuf);gl.enableVertexAttribArray(1);gl.vertexAttribPointer(1,3,gl.FLOAT,false,0,0);gl.vertexAttribDivisor(1,1);
 }
-// Colours of the elements on the stage (carbon alone keeps the height shading), as hex; the others get a fixed hue each.
+// Colors of the elements on the stage (carbon alone keeps the height shading), as hex; the others get a fixed hue each.
 const COL={1:'#e8ecf0',5:'#e9a3b4',6:'#8b8f94',7:'#6f8cf0',8:'#ee5a52',9:'#8fd67a',14:'#e0b57a',15:'#f0a050',16:'#f0d050',17:'#6fd66f',22:'#a9b0b8',26:'#d98050',28:'#62c26a',29:'#d98a4a',30:'#8d93c8',38:'#5fd08a',42:'#58bcbc',47:'#c9ced4',56:'#4fb84f',79:'#f2c83a',82:'#7d8fa3'};
 const colZ=Z=>COL[Z]||`hsl(${(Z*47)%360},45%,62%)`,rgb=Z=>{const c=colZ(Z);if(c[0]==='#')return [1,3,5].map(i=>parseInt(c.slice(i,i+2),16));
   const h=((Z*47)%360)/60,f=n=>{const k=(n+h*2)%12;return Math.round(255*(0.62-0.45*0.38*Math.max(-1,Math.min(k-3,Math.min(9-k,1)))))};return [f(0),f(8),f(4)]};
@@ -1518,7 +1519,7 @@ for(let i=0;i<24;i++){const a=i*15*Math.PI/180,l=document.createElementNS('http:
 }
 // ---------- measuring: line profiles and distances, in the image and in its FFT (LT-32) ----------
 // Lines and squares are kept in the laboratory frame, so they stay on the specimen when the grid changes: Å from the middle of the field (y up) in
-// the image, Å⁻¹ from the centre in the FFT. Markers are positions along the line (or radii, for the radial average) in the same units.
+// the image, Å⁻¹ from the center in the FFT. Markers are positions along the line (or radii, for the radial average) in the same units.
 const ms={view:'img',tool:'pan',snap:true,log:true,radial:false,sel:null,line:{img:null,fft:null},w:{img:5,fft:0.02},mk:{img:[0,0],fft:[0,0],rad:[0.3,0.47]},act:0,zp:{img:[1,[0,0]],fft:[1,[0,0]]}};
 let prof=null,profHover=null,selSpec=null;
 const imgXY=(f,j,i)=>[(f.x0+j)*f.dx-f.W/2,(f.x0+f.m-1-i)*f.dx-f.W/2],imgJI=(f,x,y)=>[(x+f.W/2)/f.dx-f.x0,f.x0+f.m-1-(y+f.W/2)/f.dx];
@@ -1587,7 +1588,7 @@ function peakCurve(p){
   return p.y.map((_,k)=>{let s=0,w=0;for(let d=-r;d<=r;d++){const v=p.y[k+d];if(v===v&&v!==undefined){s+=v*g[d+r];w+=g[d+r]}}return w?s/w:NaN})}
 const radiusAt=(p,t)=>p.key==='rad'?t:p.key==='fft'?Math.hypot(...p.at(t)):0;
 const used=(p,k)=>p.z[k]===p.z[k]&&(p.key==='img'||radiusAt(p,k*p.step)>2.5*screenPx);
-let screenPx=0.0125;   // FFT pixel (Å⁻¹): the first 2.5 pixels around the centre (mean, window) are left out of ranges and peaks
+let screenPx=0.0125;   // FFT pixel (Å⁻¹): the first 2.5 pixels around the center (mean, window) are left out of ranges and peaks
 // Alternating maxima and minima that differ by more than a tenth of the range (so noise does not count), refined with a parabola.
 function extrema(p){const z=p.z;let lo=Infinity,hi=-Infinity;for(let k=0;k<z.length;k++)if(used(p,k)){if(z[k]<lo)lo=z[k];if(z[k]>hi)hi=z[k]}
   p.lo=lo;p.hi=hi;const D=0.1*(hi-lo),out=[];let mx=-Infinity,mn=Infinity,kx=0,kn=0,dir=0;if(!(D>0))return out;
@@ -1611,7 +1612,7 @@ function measure(){
 function measText(p){
   if(p.key==='img')return `A–B ${(p.d/10).toFixed(3)} nm${p.n?` · ${p.n%1?p.n.toFixed(1):p.n} fringes of ${(p.d/10/p.n).toFixed(3)} nm`:''} · contrast ${p.contrast.toFixed(3)}`;
   const q=(n,v)=>`${n} ${(v*10).toFixed(2)} nm⁻¹${v>2.5*screenPx?` = 1/(${(0.1/v).toFixed(3)} nm)`:''}`;
-  return `${q('A',p.q[0])} · ${q('B',p.q[1])} · A–B ${(p.d*10).toFixed(2)} nm⁻¹${p.ang!==undefined?` · angle at the centre ${p.ang.toFixed(1)}°`:''}`}
+  return `${q('A',p.q[0])} · ${q('B',p.q[1])} · A–B ${(p.d*10).toFixed(2)} nm⁻¹${p.ang!==undefined?` · angle at the center ${p.ang.toFixed(1)}°`:''}`}
 const niceStep=(r,n)=>{const e=10**Math.floor(Math.log10(r/n)),m=r/n/e;return (m<1.5?1:m<3.5?2:m<7.5?5:10)*e};
 let profMap=null;
 function drawMeas(){
@@ -1713,8 +1714,8 @@ function syncMeas(){press('scrview',ms.view);press('tool',ms.tool);const F=ms.vi
 }
 // The profile as a CSV file, with the imaging conditions and what was measured.
 function profileCSV(){const p=prof,F=p.key!=='img',n=v=>+v.toPrecision(7),P=v=>`(${v.map(w=>(F?w*10:w/10).toFixed(4)).join(', ')})`,u=F?'nm^-1':'nm';
-  const out=[`TEMPURA v${VERSION}`,condText(),!F?'intensity divided by the incident intensity':'power spectral density (Hann window) of '+(ms.sel?`a square of ${(ms.sel.s/10).toFixed(3)} nm of the recorded frame, centre (${(ms.sel.x/10).toFixed(3)}, ${(ms.sel.y/10).toFixed(3)}) nm`:'the whole simulated window, without noise')];
-  out.push(p.key==='rad'?'radial average':`line from ${P(p.at(0))} to ${P(p.at(p.len))} ${u} (origin at the centre, y up), averaged over ${F?(ms.w.fft*10).toFixed(2):(ms.w.img/10).toFixed(2)} ${u}`);
+  const out=[`TEMPURA v${VERSION}`,condText(),!F?'intensity divided by the incident intensity':'power spectral density (Hann window) of '+(ms.sel?`a square of ${(ms.sel.s/10).toFixed(3)} nm of the recorded frame, center (${(ms.sel.x/10).toFixed(3)}, ${(ms.sel.y/10).toFixed(3)}) nm`:'the whole simulated window, without noise')];
+  out.push(p.key==='rad'?'radial average':`line from ${P(p.at(0))} to ${P(p.at(p.len))} ${u} (origin at the center, y up), averaged over ${F?(ms.w.fft*10).toFixed(2):(ms.w.img/10).toFixed(2)} ${u}`);
   out.push(`markers A ${n(F?p.mk[0].t*10:p.mk[0].t/10)} B ${n(F?p.mk[1].t*10:p.mk[1].t/10)} ${u} along the profile: ${measText(p)}`);
   const head=p.key==='img'?'distance_nm,intensity':p.key==='rad'?'q_nm^-1,power_A^2':'distance_nm^-1,q_nm^-1,power_A^2';
   const rows=[];for(let k=0;k<p.y.length;k++){const t=k*p.step;rows.push((p.key==='fft'?[t*10,radiusAt(p,t)*10,p.y[k]]:[F?t*10:t/10,p.y[k]]).map(v=>v===v?n(v):'').join(','))}
@@ -1882,16 +1883,16 @@ function closePairs(P,L,d,per){const n=P.length/3,nc=L.map(v=>Math.max(1,Math.fl
   return c}
 // LT-24: the page puts a box's origin at the middle of the field, which would cut an object that sits in the middle of its box. If the atoms leave
 // an empty slab of UP.GAP or more across axis k, the shift (Å) that brings the object to the middle of the field; otherwise null (a solid crystal).
-function centreShift(P,k,L){const n=P.length/3,v=new Float64Array(n);for(let i=0;i<n;i++)v[i]=((P[3*i+k]%L)+L)%L;
+function centerShift(P,k,L){const n=P.length/3,v=new Float64Array(n);for(let i=0;i<n;i++)v[i]=((P[3*i+k]%L)+L)%L;
   v.sort();let g=v[0]+L-v[n-1],hi=v[n-1],lo=v[0];for(let i=1;i<n;i++)if(v[i]-v[i-1]>g){g=v[i]-v[i-1];hi=v[i-1];lo=v[i]}
   if(g<UP.GAP)return null;const c=lo+(L-g)/2;return -c+L*Math.round(c/L)}
 // LT-31: where a box's middle is. Most files (and other simulation codes) use coordinates from 0 to L, so it is at L/2 ('corner'); some use -L/2 to L/2
-// ('centre'). Decided by the middle of the atoms' range, modulo L, along the axes they span (over 0.6 L); 'corner' if they span none.
+// ('center'). Decided by the middle of the atoms' range, modulo L, along the axes they span (over 0.6 L); 'corner' if they span none.
 function boxOrigin(P,L){let s=0,n=0;
   for(let k=0;k<3;k++){let lo=Infinity,hi=-Infinity;for(let i=k;i<P.length;i+=3){const v=P[i];if(v<lo)lo=v;if(v>hi)hi=v}
     if(hi-lo>0.6*L[k]){const m=(lo+hi)/2/L[k];s+=Math.abs(m-Math.round(m));n++}}
-  return n&&s/n<0.25?'centre':'corner'}
-// The specimen the page uses: atoms centred in [-L/2, L/2) as loadAtoms gives them, the box, and notes for the user.
+  return n&&s/n<0.25?'center':'corner'}
+// The specimen the page uses: atoms centered in [-L/2, L/2) as loadAtoms gives them, the box, and notes for the user.
 function prepareUpload(u,mode,L0,org){
   if(mode==='iso'&&u.n0<u.n)u=Object.assign({},u,{P:u.P.subarray(0,3*u.n0),n:u.n0,kinds:u.kinds&&u.kinds.subarray(0,u.n0)});   // the file's own atoms, not the converted cell's
   const P=u.P,n=u.n,warn=[];let Q,K=u.kinds,L,iso=mode==='iso',at=null;
@@ -1901,9 +1902,9 @@ function prepareUpload(u,mode,L0,org){
     if(Ls[2]>UP.MAX_T)throw new Error(`The box is over ${UP.MAX_T/10} nm along an axis, more than this page slices. Cut a smaller piece.`);
     const rep=L0.map(v=>Math.max(1,Math.ceil(UP.MIN_CELL/v)));L=L0.map((v,k)=>v*rep[k]);const N=n*rep[0]*rep[1]*rep[2];
     if(N>UP.MAX_ATOMS)throw new Error(`${nf.format(N)} atoms is more than this page handles (${nf.format(UP.MAX_ATOMS)}).`);
-    // 'auto' centres the box (LT-31) and an object with empty space around it (LT-24); 'corner' and 'centre' follow the file exactly
-    const auto=!st.raw&&(org||'auto')==='auto';at=st.raw?'centre':auto?boxOrigin(P,L0):org;
-    const base=L.map(v=>at==='corner'?-v/2:0),mv=[0,1,2].map(k=>{const s=auto&&rep[k]===1?centreShift(P,k,L0[k]):null;return s===null?base[k]:s});
+    // 'auto' centers the box (LT-31) and an object with empty space around it (LT-24); 'corner' and 'center' follow the file exactly
+    const auto=!st.raw&&(org||'auto')==='auto';at=st.raw?'center':auto?boxOrigin(P,L0):org;
+    const base=L.map(v=>at==='corner'?-v/2:0),mv=[0,1,2].map(k=>{const s=auto&&rep[k]===1?centerShift(P,k,L0[k]):null;return s===null?base[k]:s});
     const by=mv.map((v,k)=>{const d=v-base[k];return d-L0[k]*Math.round(d/L0[k])});
     if(by.some(v=>Math.abs(v)>0.5))warn.push(`The structure is moved so that the empty space in its box lies at the faces (by ${by.map(v=>v.toFixed(1)).join(', ')} Å).`);
     Q=new Float32Array(3*N);let q=0;if(u.kinds){K=new Uint8Array(N);for(let r=0,e=N/n;r<e;r++)K.set(u.kinds,r*n)}
@@ -1951,7 +1952,7 @@ addEventListener('dragover',e=>{if(e.dataTransfer&&Array.from(e.dataTransfer.typ
 addEventListener('drop',e=>{const f=e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0];if(f){e.preventDefault();readUpload(f)}});
 
 // ---------- publication image ----------
-const CREDIT={name:'Fernando Vallejos-Burgos',site:'www.vallejos.cl',doi:''};   // 10.5281/zenodo.24748139 (all versions) once the Zenodo record is published (LT-2); also in the footer
+const CREDIT={name:'Fernando Vallejos-Burgos',site:'www.vallejos.cl',doi:'10.5281/zenodo.24748139'};   // Zenodo, all versions (LT-2); also in the footer
 const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
 const crc32=b=>{let c=0xFFFFFFFF;for(const v of b)c=CRC[(c^v)&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0};
 function chunk(type,data){const ch=new Uint8Array(12+data.length),dv=new DataView(ch.buffer);dv.setUint32(0,data.length);
@@ -2010,8 +2011,8 @@ async function savePub(img,m0,S){
 $('bPub').onclick=pubRender;
 // ---------- "?" tips ----------
 const TIPS={
-  up:'Load an atomic structure from your computer, or drop the file anywhere on the page. It stays private: the file is read and simulated by this page on your own computer, and nothing is sent to a server or stored (reloading the page forgets it). Formats: xyz with the periodic box Lx Ly Lz (Å) on line 2, extended xyz with Lattice="…", and PDB with a CRYST1 cell. All elements up to Z = 103 are simulated; an unknown symbol is refused. Without a box the structure is an isolated object in vacuum, imaged as a flake that turns freely; type a box and choose Periodic box if it is really periodic. Small cells are repeated to at least 4 nm. Placement: Automatic puts the middle of the box (coordinates 0 to L, as in most files and other codes, or −L/2 to L/2) at the middle of the field, and centres an object with at least 6 Å of empty space around it; Box from 0 and Box around 0 follow the file as it is. The beam meets the lowest coordinates first. The porous carbons of the menu are placed around 0, so a porous file imaged from 0 shows the same carbon shifted by half a box. Cells must be rectangular or hexagonal (a = b at 120° or 60°); a hexagonal one is converted to a rectangular one with twice the atoms.',
-  spec:'Reference crystals (graphite, nanotubes; they open side-on, switch the beam to c to look down the layers or tubes), twisted and curved carbons (twisted bilayer graphene at commensurate angles, so the moiré repeats in the box; turbostratic graphite, with a slider for how far its layers turn; a six-shell onion; a four-wall nanocone; schwarzites, negatively curved carbons on the Schwarz P surface), oxidised graphite (a model after the gold-decoration microscopy of Hennig and of Yang: a pit one layer deep, round as made by O2 or hexagonal as made by atomic oxygen, bare or with gold on its edge; the particle sizes are assumed), lattice defects after Thrower (Stone–Thrower–Wales defects in graphene; cross-sections of an interstitial and a vacancy loop in graphite, relaxed with the LCBOP potential), sulfur chains in double-walled nanotubes after Fujimori, a few other materials (boron nitride, molybdenum disulfide, strontium titanate, gold) and the 78 virtual carbons, periodic boxes of disordered carbon, each listed with its density. Use ‹ › or the arrow keys in the list to step through them.',
+  up:'Load an atomic structure from your computer, or drop the file anywhere on the page. It stays private: the file is read and simulated by this page on your own computer, and nothing is sent to a server or stored (reloading the page forgets it). Formats: xyz with the periodic box Lx Ly Lz (Å) on line 2, extended xyz with Lattice="…", and PDB with a CRYST1 cell. All elements up to Z = 103 are simulated; an unknown symbol is refused. Without a box the structure is an isolated object in vacuum, imaged as a flake that turns freely; type a box and choose Periodic box if it is really periodic. Small cells are repeated to at least 4 nm. Placement: Automatic puts the middle of the box (coordinates 0 to L, as in most files and other codes, or −L/2 to L/2) at the middle of the field, and centers an object with at least 6 Å of empty space around it; Box from 0 and Box around 0 follow the file as it is. The beam meets the lowest coordinates first. The porous carbons of the menu are placed around 0, so a porous file imaged from 0 shows the same carbon shifted by half a box. Cells must be rectangular or hexagonal (a = b at 120° or 60°); a hexagonal one is converted to a rectangular one with twice the atoms.',
+  spec:'Reference crystals (graphite, nanotubes; they open side-on, switch the beam to c to look down the layers or tubes), twisted and curved carbons (twisted bilayer graphene at commensurate angles, so the moiré repeats in the box; turbostratic graphite, with a slider for how far its layers turn; a six-shell onion; a four-wall nanocone; schwarzites, negatively curved carbons on the Schwarz P surface), oxidized graphite (a model after the gold-decoration microscopy of Hennig and of Yang: a pit one layer deep, round as made by O2 or hexagonal as made by atomic oxygen, bare or with gold on its edge; the particle sizes are assumed), lattice defects after Thrower (Stone–Thrower–Wales defects in graphene; cross-sections of an interstitial and a vacancy loop in graphite, relaxed with the LCBOP potential), sulfur chains in double-walled nanotubes after Fujimori, phthalocyanines (CoPc on graphene, with the cells measured by STM on graphene/Ir(111) by Hämäläinen and on graphite by Scheffler; a crystallite of α-CuPc seen along its stacking axis; the metal atoms show first as the dose rises), a few other materials (boron nitride, molybdenum disulfide, strontium titanate, gold) and the 78 virtual carbons, periodic boxes of disordered carbon, each listed with its density. Use ‹ › or the arrow keys in the list to step through them.',
   face:'Which edge of the periodic cell points along the beam before any tilt. The film is cut perpendicular to it.',
   ta:'Rotation of the specimen about the holder axis (x), up to ±90°. A standard double-tilt holder reaches about ±40°, tomography holders ±70° or more; the orange part of the track is beyond a standard holder. The beam path through a film grows as 1/cos(tilt); past ±70° the specimen becomes a finite flake, so at 90° you look along its edge.',
   shape:'Continuous film: laterally endless, like a real thin film; the beam path grows as 1/cos(tilt). Flake: a finite piece the size of the field (the box on the stage), which you can turn fully edge-on. Tilting α past ±70° switches to the flake on its own.',
@@ -2032,7 +2033,7 @@ const TIPS={
   ds:'Electrons per Å² in each recorded frame. Lower dose means a noisier image, as in beam-sensitive work.',
   scr:'Zoom and pan the micrograph (drag when zoomed). Live FFT shows the power spectrum of the image (without noise), or of a square that you draw, with rings at 0.34 nm (graphite 002) and 0.21 nm (graphite 100/10). Phosphor screen gives the round viewing-screen look.',
   meas:'Image and FFT swap places on the screen (or click the inset). Move: drag the picture when it is zoomed. Line profile: drag a line and read the intensity along it, in the image or in the FFT; drag an end or the line itself to adjust it, with Shift for steps of 15°. FFT of a square: drag a square on the image and the FFT shows only that part of the recorded frame, with its noise (mean removed, Hann window, padded with zeros to at least 8 nm); drag inside it to move it. A small square gives broad spots: two spacings closer than about 2/side in q cannot be told apart. The FFT of the whole field is the one of the noise-free image.',
-  prof:'The profile under the line, averaged across its width. Image: intensity divided by the incident intensity, so vacuum is 1. FFT: power spectral density in Å² (shot noise alone gives 1/dose, damped by the camera), against the position along the line or, for the radial average, against q. Drag the markers A and B, or press A or B and use the arrow keys. Snap to peaks (on at first) puts each marker on the nearest maximum or minimum (in the FFT, maximum) that stands out by a tenth of the range, found after smoothing by 0.03 nm; turn it off to place them freely. With both on peaks, the fringes between A and B are counted and their mean spacing is given. Contrast is (max − min)/(max + min) between A and B on the curve as drawn, so noise raises it: average over a wider line or turn the shot noise off. In the FFT, q is the distance from the centre and 1/q the spacing; the FFT pixel (1/window) limits its precision, for a single sharp spot to about a tenth of a pixel. A fringe is not always a layer of atoms: its position and sign change with focus and thickness, so the diameter of a nanotube read from its fringes is an apparent one.',
+  prof:'The profile under the line, averaged across its width. Image: intensity divided by the incident intensity, so vacuum is 1. FFT: power spectral density in Å² (shot noise alone gives 1/dose, damped by the camera), against the position along the line or, for the radial average, against q. Drag the markers A and B, or press A or B and use the arrow keys. Snap to peaks (on at first) puts each marker on the nearest maximum or minimum (in the FFT, maximum) that stands out by a tenth of the range, found after smoothing by 0.03 nm; turn it off to place them freely. With both on peaks, the fringes between A and B are counted and their mean spacing is given. Contrast is (max − min)/(max + min) between A and B on the curve as drawn, so noise raises it: average over a wider line or turn the shot noise off. In the FFT, q is the distance from the center and 1/q the spacing; the FFT pixel (1/window) limits its precision, for a single sharp spot to about a tenth of a pixel. A fringe is not always a layer of atoms: its position and sign change with focus and thickness, so the diameter of a nanotube read from its fringes is an apparent one.',
   ctf:'How strongly each spatial frequency is passed to image contrast with the current optics. Green: transfer function; dashed: damping envelopes from focus spread and divergence; orange line: the 0.34 nm graphite layer spacing; shaded: blocked by the aperture.',
   pre:'Starting points that set several controls at once. Presets that set the voltage also reset the focus to Scherzer.',
 };
@@ -2059,7 +2060,7 @@ window.__lt={st,core,get cur(){return cur},get meta(){return meta},get frame(){r
   ms,profile:()=>prof,measure:()=>{drawScreen();return prof},csv:profileCSV,spec:()=>frameData&&spec(),screenMap,labAtoms:()=>{const g=geom(),R=rot(),h=g.W/2,t=st.T/2,c=cloud,fs=g.S/2,out=[];
     for(let a=0;a<c.length/3;a++){const x=c[3*a],y=c[3*a+1],z=c[3*a+2];if(z<-t||z>=t||(st.flake&&(Math.abs(x)>=fs||Math.abs(y)>=fs)))continue;
       const lx=R[0]*x+R[1]*y+R[2]*z,ly=R[3]*x+R[4]*y+R[5]*z;if(lx<-h||lx>=h||ly<-h||ly>=h)continue;out.push(lx,ly,R[6]*x+R[7]*y+R[8]*z)}
-    return out}};   // the specimen as simulated (centred, Å) and its cell
+    return out}};   // the specimen as simulated (centered, Å) and its cell
 // A language switch: rewrite everything the script has written (the static text is done by __ltT's own code).
 window.__ltRelabel=()=>{fillMenu();showPresets();showEng();showPerf();if(cur)sync();drawMeas();if(upLast)upMsg(...upLast);
   if(statNow!==null)$('chip').textContent=TR(statNow.split(' · ')[0])+'…';

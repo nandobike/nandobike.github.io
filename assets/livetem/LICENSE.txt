@@ -2,6 +2,8 @@ TEMPURA: live multislice HRTEM simulation in the web browser
 
 Copyright (c) 2026 Fernando Vallejos-Burgos
 
+Cite: https://doi.org/10.5281/zenodo.24748139
+
 This directory holds two kinds of files under two licenses:
 
 - index.html, the software, is under the BSD 3-Clause license (below).
@@ -10,6 +12,9 @@ This directory holds two kinds of files under two licenses:
   https://creativecommons.org/licenses/by/4.0/. For the 78 porous carbons, also
   cite F. Vallejos-Burgos et al., Carbon 215 (2023) 118431,
   https://doi.org/10.1016/j.carbon.2023.118431.
+
+The full archive, with the tools that build the data, the tests and the
+validation, is at the DOI above.
 
 -----------------------------------------------------------------------
 BSD 3-Clause License (index.html)
