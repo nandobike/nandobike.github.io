@@ -4,6 +4,7 @@ title: Test Course 101
 description: This is a test course to debug the display
 importance: 2
 category: test
+published: false # template, kept for reference
 ---
 
 ## Course Content

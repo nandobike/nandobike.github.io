@@ -7,6 +7,7 @@ tags: comments
 categories: sample-posts external-services
 giscus_comments: true
 related_posts: false
+published: false # al-folio sample, kept for reference
 ---
 
 This post shows how to add GISCUS comments.

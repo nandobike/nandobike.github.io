@@ -4,7 +4,7 @@ title: projects
 permalink: /projects/
 description: Interactive tools and data from my research.
 nav: true
-nav_order: 6
+nav_order: 2
 # display_categories: [work, fun] # re-enable once there are several categories
 horizontal: false
 ---

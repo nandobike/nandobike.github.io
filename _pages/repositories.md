@@ -1,10 +1,10 @@
 ---
 layout: page
 permalink: /repositories/
-title: repositories
-description: Edit the `_data/repositories.yml` and change the `github_users` and `github_repos` lists to include your own GitHub profile and repositories.
+title: code
+description: Open-source code from my research. Most of my work lives in private repositories; the interactive tools are on the projects page.
 nav: true
-nav_order: 2
+nav_order: 7
 ---
 
 {% if site.data.repositories.github_users %}

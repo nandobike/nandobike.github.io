@@ -3,7 +3,7 @@ layout: about
 title: about
 permalink: /
 #subtitle: <a href='#'>Affiliations</a>. Address. Contacts. Motto. Etc.
-subtitle: Innovating Carbon Science through Advanced Tests and Data-Driven Insights
+subtitle: Innovating Carbon Science through Advanced Test Rigs and Data-Driven Insights
 
 profile:
   align: right
