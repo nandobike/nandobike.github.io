@@ -810,6 +810,39 @@
      ]
     },
     {
+     "src": "photos/80d33e4fb2c72fa0.webp",
+     "scene": "meadow",
+     "birds": [
+      {
+       "box": [
+        0.5053,
+        0.6409,
+        0.6844,
+        0.7955
+       ],
+       "name": "House Sparrow",
+       "sex": "female",
+       "conf": 0.994,
+       "reviewed": false,
+       "crop": "photos/80d33e4fb2c72fa0-0.webp",
+       "eva": [
+        "House Sparrow",
+        0.995
+       ],
+       "bioclip": [
+        "House Sparrow",
+        0.989
+       ],
+       "det": 0.955,
+       "sex_scores": [
+        0.0,
+        1.0,
+        0.0
+       ]
+      }
+     ]
+    },
+    {
      "src": "photos/f27fbf5c97afe044.webp",
      "scene": "meadow",
      "birds": [
@@ -1019,13 +1052,511 @@
      ]
     }
    ]
+  },
+  {
+   "date": "2026-12-03",
+   "about": "about 8 am",
+   "sky": "cloudy",
+   "light": "day",
+   "season": "winter",
+   "seed": {
+    "name": "Supreme Blend wild bird food (listed ingredients: peanuts, sunflower seeds and chips, raisins)",
+    "brand": "Member's Mark",
+    "by_eye": false
+   },
+   "species": {
+    "House Finch": {
+     "max": 3,
+     "male": 1,
+     "female": 2,
+     "detections": 16
+    },
+    "finch sp.": {
+     "max": 1,
+     "male": 0,
+     "female": 0,
+     "detections": 1
+    }
+   },
+   "best": 8,
+   "photos": [
+    {
+     "src": "photos/3c04474c1c7894ed.webp",
+     "scene": "meadow",
+     "birds": [
+      {
+       "box": [
+        0.2249,
+        0.6156,
+        0.3428,
+        0.7679
+       ],
+       "name": "House Finch",
+       "sex": "male",
+       "conf": 0.995,
+       "reviewed": false,
+       "crop": "photos/3c04474c1c7894ed-0.webp",
+       "eva": [
+        "House Finch",
+        0.998
+       ],
+       "bioclip": [
+        "House Finch",
+        0.96
+       ],
+       "det": 0.941,
+       "sex_scores": [
+        1.0,
+        0.0,
+        0.95
+       ]
+      },
+      {
+       "box": [
+        0.4211,
+        0.5905,
+        0.5108,
+        0.8892
+       ],
+       "name": "House Finch",
+       "sex": "female",
+       "conf": 0.997,
+       "reviewed": false,
+       "crop": "photos/3c04474c1c7894ed-1.webp",
+       "eva": [
+        "House Finch",
+        0.998
+       ],
+       "bioclip": [
+        "House Finch",
+        0.994
+       ],
+       "det": 0.947,
+       "sex_scores": [
+        0.09,
+        0.91,
+        0.37
+       ]
+      }
+     ]
+    },
+    {
+     "src": "photos/1eba77b735ba0f50.webp",
+     "scene": "gradient",
+     "birds": [
+      {
+       "box": [
+        0.2361,
+        0.6118,
+        0.3484,
+        0.7617
+       ],
+       "name": "House Finch",
+       "sex": "male",
+       "conf": 0.993,
+       "reviewed": false,
+       "crop": "photos/1eba77b735ba0f50-0.webp",
+       "eva": [
+        "House Finch",
+        0.998
+       ],
+       "bioclip": [
+        "House Finch",
+        0.906
+       ],
+       "det": 0.947,
+       "sex_scores": [
+        1.0,
+        0.0,
+        0.95
+       ]
+      },
+      {
+       "box": [
+        0.4553,
+        0.6168,
+        0.5369,
+        0.8738
+       ],
+       "name": "House Finch",
+       "sex": "unknown",
+       "conf": 0.996,
+       "reviewed": false,
+       "crop": "photos/1eba77b735ba0f50-1.webp",
+       "eva": [
+        "House Finch",
+        0.998
+       ],
+       "bioclip": [
+        "House Finch",
+        0.991
+       ],
+       "det": 0.947,
+       "sex_scores": [
+        0.88,
+        0.11,
+        0.11
+       ]
+      }
+     ]
+    },
+    {
+     "src": "photos/dbf0c5cd2a4b18c7.webp",
+     "scene": "woods",
+     "birds": [
+      {
+       "box": [
+        0.2784,
+        0.6233,
+        0.3591,
+        0.7642
+       ],
+       "name": "House Finch",
+       "sex": "male",
+       "conf": 0.993,
+       "reviewed": false,
+       "crop": "photos/dbf0c5cd2a4b18c7-0.webp",
+       "eva": [
+        "House Finch",
+        0.997
+       ],
+       "bioclip": [
+        "House Finch",
+        0.973
+       ],
+       "det": 0.932,
+       "sex_scores": [
+        0.96,
+        0.0,
+        1.0
+       ]
+      },
+      {
+       "box": [
+        0.2932,
+        0.5877,
+        0.3403,
+        0.6593
+       ],
+       "name": "finch sp.",
+       "sex": "unknown",
+       "conf": 0.948,
+       "reviewed": false,
+       "crop": "photos/dbf0c5cd2a4b18c7-1.webp",
+       "eva": [
+        "House Finch",
+        0.99
+       ],
+       "bioclip": [
+        "House Finch",
+        0.704
+       ],
+       "det": 0.526,
+       "sex_scores": [
+        0.19,
+        0.0,
+        1.0
+       ]
+      },
+      {
+       "box": [
+        0.4225,
+        0.5825,
+        0.5463,
+        0.882
+       ],
+       "name": "House Finch",
+       "sex": "female",
+       "conf": 0.996,
+       "reviewed": false,
+       "crop": "photos/dbf0c5cd2a4b18c7-2.webp",
+       "eva": [
+        "House Finch",
+        0.997
+       ],
+       "bioclip": [
+        "House Finch",
+        0.991
+       ],
+       "det": 0.959,
+       "sex_scores": [
+        0.0,
+        1.0,
+        0.1
+       ]
+      }
+     ]
+    },
+    {
+     "src": "photos/0bfbabd9c259a0dc.webp",
+     "scene": "meadow",
+     "birds": [
+      {
+       "box": [
+        0.3167,
+        0.625,
+        0.4022,
+        0.7594
+       ],
+       "name": "House Finch",
+       "sex": "male",
+       "conf": 0.996,
+       "reviewed": false,
+       "crop": "photos/0bfbabd9c259a0dc-0.webp",
+       "eva": [
+        "House Finch",
+        0.998
+       ],
+       "bioclip": [
+        "House Finch",
+        0.988
+       ],
+       "det": 0.921,
+       "sex_scores": [
+        1.0,
+        0.0,
+        0.99
+       ]
+      }
+     ]
+    },
+    {
+     "src": "photos/dd5036c03424e192.webp",
+     "scene": "woods",
+     "birds": [
+      {
+       "box": [
+        0.331,
+        0.5872,
+        0.4299,
+        0.7729
+       ],
+       "name": "House Finch",
+       "sex": "male",
+       "conf": 0.997,
+       "reviewed": false,
+       "crop": "photos/dd5036c03424e192-0.webp",
+       "eva": [
+        "House Finch",
+        0.997
+       ],
+       "bioclip": [
+        "House Finch",
+        0.993
+       ],
+       "det": 0.941,
+       "sex_scores": [
+        1.0,
+        0.0,
+        0.99
+       ]
+      }
+     ]
+    },
+    {
+     "src": "photos/bcc9f17efe1b1afb.webp",
+     "scene": "woods",
+     "birds": [
+      {
+       "box": [
+        0.3001,
+        0.6285,
+        0.4185,
+        0.7843
+       ],
+       "name": "House Finch",
+       "sex": "male",
+       "conf": 0.979,
+       "reviewed": false,
+       "crop": "photos/bcc9f17efe1b1afb-0.webp",
+       "eva": [
+        "House Finch",
+        0.981
+       ],
+       "bioclip": [
+        "House Finch",
+        0.975
+       ],
+       "det": 0.946,
+       "sex_scores": [
+        0.96,
+        0.0,
+        0.93
+       ]
+      }
+     ]
+    },
+    {
+     "src": "photos/1eb67bd0c9df79f4.webp",
+     "scene": "trees",
+     "birds": [
+      {
+       "box": [
+        0.548,
+        0.6178,
+        0.6441,
+        0.8027
+       ],
+       "name": "House Finch",
+       "sex": "female",
+       "conf": 0.992,
+       "reviewed": false,
+       "crop": "photos/1eb67bd0c9df79f4-0.webp",
+       "eva": [
+        "House Finch",
+        0.997
+       ],
+       "bioclip": [
+        "House Finch",
+        0.961
+       ],
+       "det": 0.945,
+       "sex_scores": [
+        0.0,
+        1.0,
+        0.0
+       ]
+      }
+     ]
+    },
+    {
+     "src": "photos/cac39c4baf4a93b6.webp",
+     "scene": "trees",
+     "birds": [
+      {
+       "box": [
+        0.6074,
+        0.6193,
+        0.7062,
+        0.796
+       ],
+       "name": "House Finch",
+       "sex": "female",
+       "conf": 0.991,
+       "reviewed": false,
+       "crop": "photos/cac39c4baf4a93b6-0.webp",
+       "eva": [
+        "House Finch",
+        0.995
+       ],
+       "bioclip": [
+        "House Finch",
+        0.969
+       ],
+       "det": 0.949,
+       "sex_scores": [
+        0.0,
+        1.0,
+        0.0
+       ]
+      }
+     ]
+    },
+    {
+     "src": "photos/6c484fd290246922.webp",
+     "scene": "meadow",
+     "birds": [
+      {
+       "box": [
+        0.2304,
+        0.6066,
+        0.323,
+        0.8914
+       ],
+       "name": "House Finch",
+       "sex": "male",
+       "conf": 0.998,
+       "reviewed": false,
+       "crop": "photos/6c484fd290246922-0.webp",
+       "eva": [
+        "House Finch",
+        0.999
+       ],
+       "bioclip": [
+        "House Finch",
+        0.99
+       ],
+       "det": 0.935,
+       "sex_scores": [
+        0.99,
+        0.0,
+        0.95
+       ]
+      },
+      {
+       "box": [
+        0.3181,
+        0.5882,
+        0.4842,
+        0.993
+       ],
+       "name": "House Finch",
+       "sex": "female",
+       "conf": 0.99,
+       "reviewed": false,
+       "crop": "photos/6c484fd290246922-1.webp",
+       "eva": [
+        "House Finch",
+        0.994
+       ],
+       "bioclip": [
+        "House Finch",
+        0.963
+       ],
+       "det": 0.949,
+       "sex_scores": [
+        0.0,
+        1.0,
+        0.05
+       ]
+      },
+      {
+       "box": [
+        0.5754,
+        0.6188,
+        0.7092,
+        0.8114
+       ],
+       "name": "House Finch",
+       "sex": "female",
+       "conf": 0.994,
+       "reviewed": false,
+       "crop": "photos/6c484fd290246922-3.webp",
+       "eva": [
+        "House Finch",
+        0.997
+       ],
+       "bioclip": [
+        "House Finch",
+        0.978
+       ],
+       "det": 0.927,
+       "sex_scores": [
+        0.0,
+        1.0,
+        0.0
+       ]
+      }
+     ]
+    }
+   ]
   }
  ],
  "species": {
+  "House Finch": {
+   "wikipedia": "https://en.wikipedia.org/wiki/House_finch",
+   "allaboutbirds": "https://www.allaboutbirds.org/guide/House_Finch",
+   "scientific": "Haemorhous mexicanus"
+  },
   "House Sparrow": {
    "wikipedia": "https://en.wikipedia.org/wiki/House_sparrow",
    "allaboutbirds": "https://www.allaboutbirds.org/guide/House_Sparrow",
    "scientific": "Passer domesticus"
+  },
+  "finch sp.": {
+   "wikipedia": "https://en.wikipedia.org/wiki/Finch",
+   "allaboutbirds": null,
+   "scientific": null
   },
   "sparrow sp.": {
    "wikipedia": "https://en.wikipedia.org/wiki/Sparrow",
