@@ -63,3 +63,13 @@ horizontal: false
   {% endif %}
 {% endif %}
 </div>
+
+## How to cite TEMPURA
+
+If you use [TEMPURA](/assets/livetem/) or its images in your work, please cite:
+
+> Vallejos-Burgos, F. (2026). _TEMPURA: live multislice HRTEM simulation in the web browser_ (Version 1.6.0) [Computer software]. Zenodo. [https://doi.org/10.5281/zenodo.24748140](https://doi.org/10.5281/zenodo.24748140)
+
+If you use its 78 porous carbon models, please also cite Vallejos-Burgos _et al._, _Carbon_ 215 (2023) 118431, [doi:10.1016/j.carbon.2023.118431](https://doi.org/10.1016/j.carbon.2023.118431).
+
+The [BibTeX entry](/publications/) is on the publications page. The DOI [10.5281/zenodo.24748139](https://doi.org/10.5281/zenodo.24748139) always points to the latest version.
