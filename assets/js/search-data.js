@@ -11,7 +11,7 @@ ninja.data = [{
     },
   },{id: "nav-publications",
           title: "publications",
-          description: "Journal articles, book chapters and patents, newest first. Also on Google Scholar and ORCID.",
+          description: "Journal articles, book chapters, patents and software, newest first. Also on Google Scholar and ORCID.",
           section: "Navigation",
           handler: () => {
             window.location.href = "/publications/";
