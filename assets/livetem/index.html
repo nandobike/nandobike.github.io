@@ -396,7 +396,7 @@ var JA = {
 "Rendering the publication image": "論文用画像を計算中", "{0}, {1} Å slices": "{0}、スライス厚 {1} Å", "Publication image failed: {0}": "論文用画像を作成できませんでした: {0}",
 // menu
 "Your structure": "読み込んだ構造", "file": "ファイル", "Reference crystals": "参照結晶", "Twisted and curved": "ねじれた炭素・曲がった炭素", "Virtual carbons": "仮想炭素",
-"Graphite (AB)": "黒鉛（AB 積層）", "Graphene, one sheet": "グラフェン（1 層）", "SWCNT (10,10)": "単層カーボンナノチューブ (10,10)", "MWCNT, 4 walls": "多層カーボンナノチューブ（4 層）",
+"Graphite (AB)": "黒鉛（AB 積層）", "Graphene, one sheet": "グラフェン（1 層）", "SWCNT (10,10)": "単層カーボンナノチューブ (10,10)", "SWCNT (18,0), zigzag": "単層カーボンナノチューブ (18,0)、ジグザグ型", "SWCNT (12,8), chiral": "単層カーボンナノチューブ (12,8)、カイラル型", "MWCNT, 4 walls": "多層カーボンナノチューブ（4 層）",
 "SWCNT bundle (10,10)": "単層カーボンナノチューブの束 (10,10)", "C60 crystal (fullerite)": "C60 結晶（フラーライト）", "Diamond, along [110]": "ダイヤモンド（[110] 方向）",
 "Twisted bilayer graphene, 4.41°": "ツイスト二層グラフェン 4.41°", "Twisted bilayer graphene, 9.43°": "ツイスト二層グラフェン 9.43°", "Turbostratic graphite": "乱層構造黒鉛",
 "Carbon onion, 6 shells": "カーボンオニオン（6 層）", "Nanocone, 1 pentagon (113°), 4 walls": "ナノコーン（五員環 1 個、113°、4 層）",
@@ -539,7 +539,7 @@ document.getElementById("lang").addEventListener("click", function (e) {
 {
 const $ = id => document.getElementById(id);
 const TR = window.__ltT;   // translation; not "T", which is thickness, temperature or a plot margin below
-const VERSION = "1.5.0";
+const VERSION = "1.6.0";
 window.__ltVersion = 'v'+VERSION;
 $('ver').textContent = VERSION;
 const KSHOW = 0.9, MTF = 0.8;
