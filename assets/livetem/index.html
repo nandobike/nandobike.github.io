@@ -99,6 +99,7 @@ select{font-size:16px;width:100%}
 .tip{display:inline-grid;place-items:center;width:18px;height:18px;min-height:0;padding:0;border-radius:50%;font:600 11px/1 var(--sans);color:var(--dim);background:transparent;border:1px solid var(--line);cursor:help;flex:none}
 .tip:hover,.tip[aria-expanded=true]{color:var(--ink);border-color:var(--dim)}
 h2 .tip{margin-left:6px;vertical-align:1px}
+#tipbox p{margin:0}#tipbox p+p{margin-top:.45em}#tipbox b{font-weight:650}
 #tipbox{position:fixed;z-index:10;max-width:min(340px,calc(100vw - 16px));padding:9px 12px;border-radius:8px;background:var(--panel2);color:var(--ink);border:1px solid var(--hover);box-shadow:0 6px 24px rgba(0,0,0,.25);font-size:13.5px;line-height:1.45;pointer-events:none}
 output.over{color:var(--hot)}
 .lim{--zone:color-mix(in srgb,var(--hot) 55%,var(--line))}
@@ -189,7 +190,7 @@ input[type=range]::-moz-range-thumb{width:13px;height:13px;border-radius:50%;bac
   <div>
     <h1>TEMPURA</h1>
     <p class="tag" data-raw lang="en"><b>TEM</b> <b>P</b>ictures, <b>U</b>pdated in <b>R</b>eal time, <b>A</b>nywhere</p>
-    <p class="sub">Tilt the specimen, turn the focus and watch the micrograph form. Each of the 78 virtual carbons, plus reference crystals, nanotubes, twisted bilayers, an onion, a nanocone and schwarzites, oxidized graphite decorated with gold, phthalocyanine molecules on graphene and a few other materials, is imaged by a multislice simulation that reruns on your graphics card as you work the controls.</p>
+    <p class="sub">Tilt the specimen, turn the focus and watch the micrograph form. Each of the 78 virtual carbons, plus reference crystals, nanotubes, twisted bilayers, an onion, a nanocone and schwarzites, oxidized graphite decorated with gold, phthalocyanine molecules on graphene and a few other materials, is imaged by a multislice simulation that reruns on your graphics card as you work the controls. You can also load a structure of your own.</p>
   </div>
   <div class="side">
     <div class="seg" id="lang" role="group" aria-label="Language"><button type="button" data-v="en" lang="en" aria-pressed="true" data-raw>English</button><button type="button" data-v="ja" lang="ja" aria-pressed="false" data-raw>日本語</button></div>
@@ -244,7 +245,7 @@ input[type=range]::-moz-range-thumb{width:13px;height:13px;border-radius:50%;bac
       <div class="mctl"><div class="seg" id="pkind" hidden><button data-v="line">Line</button><button data-v="rad">Radial average</button></div><button id="bSnap" aria-pressed="true">Snap to peaks</button><button id="bLog" aria-pressed="true" hidden>Log scale</button><label class="lw" id="lwrow"><span>Line width</span><input type="range" id="lw" min="0" max="2" step="0.1" value="0.5"><output id="lwv"></output></label><button id="bCSV">Save CSV</button><button id="bNoLine">Remove line</button></div></div>
     <div class="bar"><button id="bPub">Publication image</button><button class="tip" type="button" data-k="pub" aria-label="What is this?">?</button><span class="perf" style="margin-left:auto" id="perf"></span></div>
     <p class="note" id="qnote" hidden></p>
-    <div class="ctfbox"><div class="ctfhead"><h2>Contrast transfer<button class="tip" type="button" data-k="ctf" aria-label="What is this?">?</button></h2><span id="res"></span></div><div class="fig"><canvas id="ctf"></canvas></div></div>
+    <div class="ctfbox"><div class="ctfhead"><h2>Contrast transfer function<button class="tip" type="button" data-k="ctf" aria-label="What is this?">?</button></h2><span id="res"></span></div><div class="fig"><canvas id="ctf"></canvas></div></div>
   </section>
 
   <section class="panel console" aria-label="Microscope controls">
@@ -269,8 +270,11 @@ input[type=range]::-moz-range-thumb{width:13px;height:13px;border-radius:50%;bac
 </main>
 
 <footer class="wrap foot">
-  <p>The specimen is a film cut from the periodic structure, perpendicular to the chosen cell axis, and laterally continuous. The double-tilt holder turns it in the fixed vertical beam, so the beam's path through the film grows as 1/cos(tilt). Tilt α goes to ±90° and β to ±70°, past what a standard holder allows (beyond ±70° the film becomes a finite flake); at high tilt the slices are made thicker (shown under the screen) to keep the simulation live. The simulated window extends past the field on every side by a margin that follows the optics (2.4 nm at the starting conditions), so tilted films have no wrap-around seams in the field. At zero tilt, with the beam along c and one cell of thickness, the image matches the gallery's HRTEM view, which in turn correlates at r ≈ 0.93 with the paper's MacTempas images.</p>
-  <p data-html>Physics: Kirkland's scattering factors (Z = 1–103), phase grating and Fresnel propagation with a 2/3 band limit, and Debye–Waller damping of thermal vibrations, with B from a Debye model calibrated to B = 0.5 Å² at 20 °C (θ<sub>D</sub> ≈ 800 K). Focal spread is averaged over 7 Gauss–Hermite foci, and over the directions of the beam (divergence) to second order in the angle, in six coherent waves per focus, with what they leave out added back as a uniform term. Noise is Poisson at the set dose, seen through a detector with a 0.8 Å⁻¹ Gaussian MTF.</p>
+  <p>The specimen is a film cut from the periodic structure, perpendicular to the chosen cell axis, and laterally continuous. The double-tilt holder turns it in the fixed vertical beam, so the beam's path through the film grows as 1/cos(tilt).</p>
+  <p>Tilt α goes to ±90° and β to ±70°, past what a standard holder allows (beyond ±70° the film becomes a finite flake); at high tilt the slices are made thicker (shown under the screen) to keep the simulation live.</p>
+  <p>The simulated window extends past the field on every side by a margin that follows the optics (2.4 nm at the starting conditions), so tilted films have no wrap-around seams in the field.</p>
+  <p>At zero tilt, with the beam along c and one cell of thickness, the image matches the gallery's HRTEM view, which in turn correlates at r ≈ 0.93 with the paper's MacTempas images.</p>
+  <p data-html><b>Physics</b><br><b>Scattering</b>: Kirkland's scattering factors (Z = 1–103).<br><b>Imaging</b>: phase grating and Fresnel propagation with a 2/3 band limit.<br><b>Thermal vibrations</b>: Debye–Waller damping, with B from a Debye model calibrated to B = 0.5 Å² at 20 °C (θ<sub>D</sub> ≈ 800 K).<br><b>Focal spread</b>: averaged over 7 Gauss–Hermite foci.<br><b>Divergence</b>: averaged over the directions of the beam to second order in the angle, in six coherent waves per focus, with what they leave out added back as a uniform term.<br><b>Noise</b>: Poisson at the set dose, seen through a detector with a 0.8 Å⁻¹ Gaussian MTF.</p>
   <p class="legal"><span>© 2026 Fernando Vallejos-Burgos · made with the assistance of Claude Opus 5.5 · v<span id="ver"></span></span>
     <span>Code: BSD 3-Clause License · structures: CC BY 4.0 · <a href="LICENSE.txt">LICENSE.txt</a> · <a href="https://doi.org/10.5281/zenodo.24748139">doi:10.5281/zenodo.24748139</a> · <a href="https://vallejos.cl/">vallejos.cl</a></span></p>
 </footer>
@@ -284,7 +288,7 @@ input[type=range]::-moz-range-thumb{width:13px;height:13px;border-radius:50%;bac
 // that the start-up banner is translated even in browsers that cannot parse the app. Publication images stay in English.
 (function () {
 var JA = {
-"TEMPURA · live HRTEM simulation in the browser": "TEMPURA · ブラウザーで動く HRTEM 像のリアルタイムシミュレーション",
+"TEMPURA · live HRTEM simulation in the browser": "TEMPURA · ブラウザー上で動作するHRTEM像のリアルタイムシミュレーション",
 // start-up banner
 "The microscope could not start.": "顕微鏡を起動できませんでした。",
 "If the reason mentions fetch or loading, check the connection and reload the page. Otherwise, TEMPURA needs a browser from 2020 or later (Chrome or Edge 80, Firefox 74, Safari 13.1 or newer); without WebGPU it runs on the CPU, more slowly. If your browser is recent, please send the details below to the author.": "原因に fetch や loading とある場合は、通信状態を確認してページを再読み込みしてください。それ以外の場合、TEMPURA には 2020 年以降のブラウザー（Chrome / Edge 80、Firefox 74、Safari 13.1 以上）が必要です。WebGPU がなければ CPU で動作しますが、速度は落ちます。新しいブラウザーでもこの表示が出る場合は、下の詳細情報を作者までお送りください。",
@@ -296,7 +300,7 @@ var JA = {
 "Could not start: {0}": "起動できませんでした: {0}",
 "Simulation error: {0}": "シミュレーションエラー: {0}",
 // header and engine
-"Tilt the specimen, turn the focus and watch the micrograph form. Each of the 78 virtual carbons, plus reference crystals, nanotubes, twisted bilayers, an onion, a nanocone and schwarzites, oxidized graphite decorated with gold, phthalocyanine molecules on graphene and a few other materials, is imaged by a multislice simulation that reruns on your graphics card as you work the controls.": "試料を傾け、フォーカスを回すと、その場で顕微鏡像が変わります。78 種類の仮想炭素のほか、参照結晶、ナノチューブ、ツイスト二層グラフェン、カーボンオニオン、ナノコーン、シュワルツァイト、金で装飾した酸化黒鉛、グラフェン上のフタロシアニン分子、その他いくつかの物質を収録しています。像はマルチスライス法で計算し、操作のたびにお使いのグラフィックスカードで再計算します。",
+"Tilt the specimen, turn the focus and watch the micrograph form. Each of the 78 virtual carbons, plus reference crystals, nanotubes, twisted bilayers, an onion, a nanocone and schwarzites, oxidized graphite decorated with gold, phthalocyanine molecules on graphene and a few other materials, is imaged by a multislice simulation that reruns on your graphics card as you work the controls. You can also load a structure of your own.": "試料の傾斜・フォーカス調整に連動し、TEM像がリアルタイムに生成されます。各像はマルチスライス法による電子顕微鏡シミュレーションに基づいており、使用するグラフィックスカード上で高速に再計算されます。収録されている材料は、78種類の仮想炭素材料をはじめ、参照結晶、ナノチューブ、ツイスト二層グラフェン、カーボンオニオン、ナノコーン、シュワルツァイト、金ナノ粒子で修飾した酸化黒鉛、グラフェン上に吸着したフタロシアニン分子など多岐にわたります。また、ご自身の構造ファイル（xyz、PDB）を読み込んで利用することもできます。",
 "Starting the microscope…": "顕微鏡を起動しています…",
 "Language": "言語",
 "<span class=\"warn\">Calculations run very slowly on this computer or in this browser. Images come coarse first.</span> {0}": "<span class=\"warn\">このコンピューターまたはブラウザーでは計算が非常に遅くなっています。まず粗い像を表示します。</span> {0}",
@@ -342,49 +346,49 @@ var JA = {
 "The images follow the same physics either way; the GPU computes them faster and on a finer grid. A computer managed by a company may have the GPU blocked.": "どちらでも同じ物理モデルで計算しますが、GPU のほうが速く、より細かいグリッドで計算できます。会社が管理するコンピューターでは、GPU の使用が制限されている場合があります。",
 // specimen panel
 "Specimen stage": "試料ステージ", "Viewing screen": "観察スクリーン", "Microscope controls": "顕微鏡の操作パネル", "What is this?": "この項目の説明",
-"Drag to tilt": "ドラッグ: 傾斜", "Shift-drag to orbit": "Shift+ドラッグ: 視点",
-"Oblique view": "斜めから見る", "Camera's view": "カメラ側から見る",
+"Drag to tilt": "ドラッグ: 試料を傾斜", "Shift-drag to orbit": "Shift+ドラッグ: 視点を回転",
+"Oblique view": "斜めから見る", "Camera's view": "カメラ視点",
 "Specimen": "試料", "Previous structure": "前の構造", "Next structure": "次の構造", "Structure": "構造",
-"Load your structure…": "自分の構造を読み込む…",
-"🔒 Private: your file is read and simulated only on this computer, in this page. Nothing is uploaded or stored anywhere.": "🔒 非公開: ファイルの読み込みと計算は、このコンピューター上のこのページ内だけで行います。アップロードや保存は一切しません。",
-"Box (Å)": "セル (Å)", "Box Lx in Å": "セルの Lx (Å)", "Box Ly in Å": "セルの Ly (Å)", "Box Lz in Å": "セルの Lz (Å)",
+"Load your structure…": "構造ファイルの読み込み…",
+"🔒 Private: your file is read and simulated only on this computer, in this page. Nothing is uploaded or stored anywhere.": "🔒 データの保護: ファイルの読み込みとシミュレーションは、お使いのコンピューター上だけで行われます。アップロードや保存は一切行いません。",
+"Box (Å)": "セル(Å)", "Box Lx in Å": "セルの Lx (Å)", "Box Ly in Å": "セルの Ly (Å)", "Box Lz in Å": "セルの Lz (Å)",
 // measuring
-"On the screen": "スクリーンの表示", "Image": "像", "Dragging on the screen": "スクリーン上のドラッグ操作", "Move": "移動", "Line profile": "ラインプロファイル",
-"FFT of a square": "正方形の FFT", "FFT of the whole field": "視野全体の FFT", "FFT of a {0} nm square": "{0} nm 角の FFT", "Profile with markers A and B": "マーカー A と B のあるプロファイル",
-"Line": "線", "Radial average": "動径平均", "Snap to peaks": "ピークに吸着", "Log scale": "対数目盛", "Line width": "線の幅", "Save CSV": "CSV を保存", "Remove line": "線を消す",
+"On the screen": "スクリーンの表示", "Image": "像", "Dragging on the screen": "スクリーン上のドラッグ操作", "Move": "画像移動", "Line profile": "ラインプロファイル",
+"FFT of a square": "正方形のFFT", "FFT of the whole field": "視野全体のFFT", "FFT of a {0} nm square": "{0} nm 角の FFT", "Profile with markers A and B": "マーカー A と B のあるプロファイル",
+"Line": "線", "Radial average": "動径平均", "Snap to peaks": "ピークにスナップ", "Log scale": "対数目盛", "Line width": "線幅", "Save CSV": "CSVを保存", "Remove line": "線を消す",
 "Radial average of the FFT": "FFT の動径平均", "Line profile of the FFT": "FFT のラインプロファイル", "Line profile of the image": "像のラインプロファイル",
 "{0} fringes of {1} nm": "縞 {0} 本、間隔 {1} nm", "contrast {0}": "コントラスト {0}", "angle at the center {0}°": "中心から見た角度 {0}°",
 "Periodic box": "周期セル", "Isolated object": "孤立した物体",
-"Placement of the box": "セルの配置", "Automatic": "自動", "Box from 0": "0 から始まるセル", "Box around 0": "0 を中心とするセル",
+"Placement of the box": "セルの配置", "Automatic": "自動", "Box from 0": "0から始まるセル", "Box around 0": "0を中心とするセル",
 "box from 0": "0 から始まるセルとして配置", "box around 0": "0 を中心とするセルとして配置",
-"Layer spacing": "層間隔", "Graphite 3.35 Å · turbostratic 3.44 Å · graphite oxide about 6–9 Å": "黒鉛 3.35 Å · 乱層構造 3.44 Å · 酸化黒鉛 約 6–9 Å",
-"Layer rotation": "層の回転", "0° Bernal (AB) graphite · 30° fully turbostratic": "0°: ベルナル (AB) 積層の黒鉛 · 30°: 完全な乱層構造",
-"Squeezed below 3.2 Å: that takes pressures of several GPa.": "3.2 Å 未満まで圧縮しています。実際には数 GPa の圧力が必要です。",
-"Beam along cell axis": "電子線に平行なセル軸", "Specimen shape": "試料の形状", "Continuous film": "連続膜", "Flake": "薄片",
-"Past ±70° a continuous film would be microns thick along the beam, so the specimen is now a finite flake: the box on the stage.": "±70° を超えると連続膜は電子線方向に極端に厚くなるため、試料を有限の薄片（ステージ上の枠）に切り替えました。",
-"Tilt α": "傾斜 α", "Tilt β": "傾斜 β",
-"Beyond a standard double-tilt holder (α ±40°, β ±30°): possible here, not on most microscopes.": "標準的な二軸傾斜ホルダーの範囲（α ±40°、β ±30°）を超えています。ここでは可能ですが、ほとんどの顕微鏡ではできません。",
+"Layer spacing": "層間隔", "Graphite 3.35 Å · turbostratic 3.44 Å · graphite oxide about 6–9 Å": "黒鉛3.35 Å · 乱層構造3.44 Å · 酸化黒鉛 約6–9 Å",
+"Layer rotation": "層の回転", "0° Bernal (AB) graphite · 30° fully turbostratic": "0°: Bernal (AB)積層の黒鉛 · 30°:完全乱層構造",
+"Squeezed below 3.2 Å: that takes pressures of several GPa.": "3.2 Å未満まで圧縮するには、数GPaの圧力が必要です。",
+"Beam along cell axis": "電子線方向のセル軸", "Specimen shape": "試料の形状", "Continuous film": "連続膜", "Flake": "フレーク",
+"Past ±70° a continuous film would be microns thick along the beam, so the specimen is now a finite flake: the box on the stage.": "±70°を超えると連続膜では電子線方向の厚さが数µmに達するため、試料を有限サイズのフレーク（ステージ上の枠内）として扱っています。",
+"Tilt α": "傾斜α", "Tilt β": "傾斜β",
+"Beyond a standard double-tilt holder (α ±40°, β ±30°): possible here, not on most microscopes.": "像の作成は可能ですが、標準的な二軸傾斜ホルダーの範囲（α ±40°、β ±30°）を超えています。",
 "Thickness": "厚さ", "Temperature": "温度",
-"Hotter than a heating holder reaches (about 1300 °C). Real carbon would also start to anneal; here only the vibrations grow.": "加熱ホルダーの到達温度（約 1300 °C）を超えています。実際の炭素では構造変化も始まりますが、ここでは原子振動だけが大きくなります。",
+"Hotter than a heating holder reaches (about 1300 °C). Real carbon would also start to anneal; here only the vibrations grow.": "加熱ホルダーの到達温度（約1300 °C）を超えています。実際の炭素ではアニールも始まりますが、ここでは原子の振動だけが大きくなります。",
 "Reset stage": "ステージを初期位置に戻す",
 // screen
-"Computing the exit wave…": "出射波を計算しています…", "Computing…": "計算中…", "Live FFT": "ライブ FFT", "Phosphor screen": "蛍光板", "Starting…": "起動中…",
-"Publication image": "論文用画像", "Contrast transfer": "コントラスト伝達",
+"Computing the exit wave…": "出射波を計算しています…", "Computing…": "計算中…", "Live FFT": "ライブFFT", "Phosphor screen": "蛍光板", "Starting…": "起動中…",
+"Publication image": "論文掲載用画像", "Contrast transfer function": "コントラスト伝達関数（CTF）",
 // optics
-"Optics": "光学系", "High tension (kV)": "加速電圧 (kV)",
-"Above 300 kV: only a handful of high-voltage microscopes exist (1–1.25 MV); Osaka's reached 3 MV.": "300 kV 超: 超高圧電子顕微鏡（1–1.25 MV）は世界に数えるほどしかありません。大阪大学の装置は 3 MV に達しました。",
+"Optics": "光学系", "High tension (kV)": "加速電圧(kV)",
+"Above 300 kV: only a handful of high-voltage microscopes exist (1–1.25 MV); Osaka's reached 3 MV.": "300 kV超: 1〜1.25 MV級の超高圧電子顕微鏡はわずかしか存在しません。（大阪大学の超高圧電子顕微鏡：3 MV）",
 "Focus": "フォーカス", "Scherzer": "シェルツァー", "Gaussian": "ガウス",
-"Spherical aberration Cs": "球面収差 Cs", "Focus spread": "焦点の広がり", "Beam divergence": "照射角の広がり", "Objective aperture": "対物絞り", "Out": "なし",
-"Camera": "カメラ", "Dose": "電子線量", "Shot noise": "ショットノイズ", "Live frames": "ライブ表示", "Presets": "プリセット",
+"Spherical aberration Cs": "球面収差係数Cs", "Focus spread": "焦点の広がり", "Beam divergence": "照射角の広がり", "Objective aperture": "対物絞り", "Out": "なし",
+"Camera": "カメラ", "Dose": "電子線量", "Shot noise": "ショットノイズ", "Live frames": "ライブ更新", "Presets": "プリセット",
 // footer
-"The specimen is a film cut from the periodic structure, perpendicular to the chosen cell axis, and laterally continuous. The double-tilt holder turns it in the fixed vertical beam, so the beam's path through the film grows as 1/cos(tilt). Tilt α goes to ±90° and β to ±70°, past what a standard holder allows (beyond ±70° the film becomes a finite flake); at high tilt the slices are made thicker (shown under the screen) to keep the simulation live. The simulated window extends past the field on every side by a margin that follows the optics (2.4 nm at the starting conditions), so tilted films have no wrap-around seams in the field. At zero tilt, with the beam along c and one cell of thickness, the image matches the gallery's HRTEM view, which in turn correlates at r ≈ 0.93 with the paper's MacTempas images.": "試料は、周期構造を選んだセル軸に垂直に切り出した、面内に連続した膜です。電子線は鉛直方向に固定され、二軸傾斜ホルダーが試料を傾けるので、膜を通る電子線の経路は 1/cos(傾斜角) に比例して長くなります。傾斜は α が ±90°、β が ±70° までで、標準的なホルダーの範囲を超えます（±70° を超えると膜は有限の薄片になります）。高傾斜では、リアルタイム性を保つためスライスを厚くします（スクリーンの下に表示）。計算領域は視野より四方に広く、その余白は光学条件に応じて決まる（初期条件では 2.4 nm）ため、傾斜した膜でも視野内に周期境界の継ぎ目は現れません。傾斜 0°、電子線が c 軸に平行、厚さ 1 セルのとき、像はギャラリーの HRTEM 表示と一致し、その表示と論文の MacTempas 像との相関は r ≈ 0.93 です。",
-"Physics: Kirkland's scattering factors (Z = 1–103), phase grating and Fresnel propagation with a 2/3 band limit, and Debye–Waller damping of thermal vibrations, with B from a Debye model calibrated to B = 0.5 Å² at 20 °C (θ<sub>D</sub> ≈ 800 K). Focal spread is averaged over 7 Gauss–Hermite foci, and over the directions of the beam (divergence) to second order in the angle, in six coherent waves per focus, with what they leave out added back as a uniform term. Noise is Poisson at the set dose, seen through a detector with a 0.8 Å⁻¹ Gaussian MTF.": "物理モデル: Kirkland による炭素の散乱因子、位相格子とフレネル伝播（2/3 の帯域制限）、および熱振動によるデバイ・ワラー減衰。B はデバイモデルから求め、20 °C で B = 0.5 Å²（θ<sub>D</sub> ≈ 800 K）となるように較正しています。焦点の広がりは 7 点のガウス・エルミート求積で平均し、照射角の広がりは、角度の 2 次まで考慮した 6 個のコヒーレント波（焦点ごと）で平均し、残りの強度は一様な項として補います。ノイズは設定した線量でのポアソンノイズで、0.8 Å⁻¹ のガウス型 MTF をもつ検出器を通して観察します。",
-"made with the assistance of Claude Opus 5.5": "Claude Opus 5.5 の支援を受けて制作",
-"Code: BSD 3-Clause License": "コード: BSD 3-Clause ライセンス", "structures: CC BY 4.0 ·": "構造データ: CC BY 4.0 ·",
+"The specimen is a film cut from the periodic structure, perpendicular to the chosen cell axis, and laterally continuous. The double-tilt holder turns it in the fixed vertical beam, so the beam's path through the film grows as 1/cos(tilt).": "試料は、周期構造を、選んだセル軸に垂直に切り出した、面内に連続する膜です。電子線は鉛直方向に固定されており、二軸傾斜ホルダーで試料を傾けます。傾けるほど、電子線が膜の中を通る距離は1/cos(傾斜角)に比例して長くなります。", "Tilt α goes to ±90° and β to ±70°, past what a standard holder allows (beyond ±70° the film becomes a finite flake); at high tilt the slices are made thicker (shown under the screen) to keep the simulation live.": "傾斜の範囲はαが±90°、βが±70°までで、標準的なホルダーを超えています（±70°を超えると、膜は有限のフレークになります）。大きく傾けたときは、リアルタイム性を保つため、計算のスライスを厚くします（厚さはスクリーンの下に表示）。", "The simulated window extends past the field on every side by a margin that follows the optics (2.4 nm at the starting conditions), so tilted films have no wrap-around seams in the field.": "計算領域は、視野の四方に余白をとっています（余白は光学条件で決まり、初期条件では2.4 nm）。そのため、傾斜した膜でも、視野内に周期境界の継ぎ目は現れません。", "At zero tilt, with the beam along c and one cell of thickness, the image matches the gallery's HRTEM view, which in turn correlates at r ≈ 0.93 with the paper's MacTempas images.": "傾斜0°、電子線をc軸に平行、厚さ1セルにすると、像はギャラリーのHRTEM表示と一致します。この表示は、論文のMacTempasによる像と、相関係数r ≈ 0.93で一致します。",
+"<b>Physics</b><br><b>Scattering</b>: Kirkland's scattering factors (Z = 1–103).<br><b>Imaging</b>: phase grating and Fresnel propagation with a 2/3 band limit.<br><b>Thermal vibrations</b>: Debye–Waller damping, with B from a Debye model calibrated to B = 0.5 Å² at 20 °C (θ<sub>D</sub> ≈ 800 K).<br><b>Focal spread</b>: averaged over 7 Gauss–Hermite foci.<br><b>Divergence</b>: averaged over the directions of the beam to second order in the angle, in six coherent waves per focus, with what they leave out added back as a uniform term.<br><b>Noise</b>: Poisson at the set dose, seen through a detector with a 0.8 Å⁻¹ Gaussian MTF.": "<b>物理モデル</b><br><b>散乱</b>: Kirklandの散乱因子（Z = 1–103）を使います。<br><b>像の計算</b>: 位相格子とフレネル伝播（2/3の帯域制限）を用います。<br><b>熱振動</b>: デバイ・ワラー因子で減衰させます。Bはデバイモデルから求め、20 °CでB = 0.5 Å²（θ<sub>D</sub> ≈ 800 K）になるよう較正しています。<br><b>焦点の広がり</b>: 7点のガウス・エルミート求積で平均します。<br><b>照射角の広がり</b>: 電子線の方向について、角度の2次まで平均します（焦点ごとに6個のコヒーレント波）。取り込めなかった強度は、一様な項として補います。<br><b>ノイズ</b>: 設定した線量に応じたポアソンノイズです。検出器は、0.8 Å⁻¹のガウス型MTFを想定しています。",
+"made with the assistance of Claude Opus 5.5": "Claude Opus 5.5の支援により制作",
+"Code: BSD 3-Clause License": "コード: BSD 3-Clauseライセンス", "structures: CC BY 4.0 ·": "構造データ: CC BY 4.0 ·",
 // readouts
 "{0} nm (1 cell)": "{0} nm（1 セル）", "noise off": "ノイズなし", "noise-free": "ノイズなし", "your structure": "読み込んだ構造",
 "Gaussian focus": "ガウスフォーカス", "underfocus": "アンダーフォーカス", "overfocus": "オーバーフォーカス",
-"Atoms vibrate by {0} Å rms per direction": "原子の振動は各方向に rms {0} Å",
+"Atoms vibrate by {0} Å rms per direction": "各方向の原子の熱振動の大きさ（rms）は{0} Å",
 "{0} atoms": "{0} 原子", "isolated object in a {0} nm box": "{0} nm の箱の中の孤立した物体", "cell {0} nm": "セル {0} nm",
 "{0} slices of {1} Å": "{0} スライス（各 {1} Å）", "{0}, {1} slices": "{0}、{1} スライス", "{0} slices": "{0} スライス",
 "First zero {0}": "最初のゼロ点 {0}", "information limit {0}": "情報限界 {0}", "beyond 0.1 nm": "0.1 nm より微細", "set by divergence": "照射角の広がりで決まる",
@@ -396,16 +400,16 @@ var JA = {
 "Rendering the publication image": "論文用画像を計算中", "{0}, {1} Å slices": "{0}、スライス厚 {1} Å", "Publication image failed: {0}": "論文用画像を作成できませんでした: {0}",
 // menu
 "Your structure": "読み込んだ構造", "file": "ファイル", "Reference crystals": "参照結晶", "Twisted and curved": "ねじれた炭素・曲がった炭素", "Virtual carbons": "仮想炭素",
-"Graphite (AB)": "黒鉛（AB 積層）", "Graphene, one sheet": "グラフェン（1 層）", "SWCNT (10,10)": "単層カーボンナノチューブ (10,10)", "SWCNT (18,0), zigzag": "単層カーボンナノチューブ (18,0)、ジグザグ型", "SWCNT (12,8), chiral": "単層カーボンナノチューブ (12,8)、カイラル型", "MWCNT, 4 walls": "多層カーボンナノチューブ（4 層）",
-"SWCNT bundle (10,10)": "単層カーボンナノチューブの束 (10,10)", "C60 crystal (fullerite)": "C60 結晶（フラーライト）", "Diamond, along [110]": "ダイヤモンド（[110] 方向）",
-"Twisted bilayer graphene, 4.41°": "ツイスト二層グラフェン 4.41°", "Twisted bilayer graphene, 9.43°": "ツイスト二層グラフェン 9.43°", "Turbostratic graphite": "乱層構造黒鉛",
-"Carbon onion, 6 shells": "カーボンオニオン（6 層）", "Nanocone, 1 pentagon (113°), 4 walls": "ナノコーン（五員環 1 個、113°、4 層）",
-"Schwarzite 6.8² P (0.77 nm cell)": "シュワルツァイト 6.8² P（セル 0.77 nm）", "Schwarzite P, leapfrog (1.28 nm cell)": "シュワルツァイト P, leapfrog（セル 1.28 nm）", "Schwarzite P, leapfrog² (2.15 nm cell)": "シュワルツァイト P, leapfrog²（セル 2.15 nm）",
+"Graphite (AB)": "黒鉛（AB積層）", "Graphene, one sheet": "グラフェン（1層）", "SWCNT (10,10)": "単層カーボンナノチューブ(10,10)", "SWCNT (18,0), zigzag": "単層カーボンナノチューブ(18,0)、ジグザグ型", "SWCNT (12,8), chiral": "単層カーボンナノチューブ(12,8)、カイラル型", "MWCNT, 4 walls": "多層カーボンナノチューブ（4層）",
+"SWCNT bundle (10,10)": "単層カーボンナノチューブの束(10,10)", "C60 crystal (fullerite)": "C60結晶（フラーライト）", "Diamond, along [110]": "ダイヤモンド（[110]方向）",
+"Twisted bilayer graphene, 4.41°": "ツイスト二層グラフェン4.41°", "Twisted bilayer graphene, 9.43°": "ツイスト二層グラフェン9.43°", "Turbostratic graphite": "乱層構造黒鉛",
+"Carbon onion, 6 shells": "カーボンオニオン（6層）", "Nanocone, 1 pentagon (113°), 4 walls": "ナノコーン（五員環1個、113°、4層）",
+"Schwarzite 6.8² P (0.77 nm cell)": "シュワルツァイト6.8² P（セル0.77 nm）", "Schwarzite P, leapfrog (1.28 nm cell)": "シュワルツァイトP, leapfrog（セル1.28 nm）", "Schwarzite P, leapfrog² (2.15 nm cell)": "シュワルツァイトP, leapfrog²（セル2.15 nm）",
 // presets
-"Paper conditions": "論文の条件", "120 kV, Cs 0.5 mm, Scherzer, 20 °C": "120 kV、Cs 0.5 mm、シェルツァー、20 °C",
-"Phase contrast vanishes": "位相コントラストが消える", "Strong underfocus": "強いアンダーフォーカス", "Fresnel fringes, 200 nm": "フレネル縞、200 nm",
-"Corrected 80 kV": "収差補正 80 kV", "Cs 0.01 mm, low spread": "Cs 0.01 mm、小さい焦点の広がり", "Low dose": "低線量", "300 e/Å², live frames": "300 e/Å²、ライブ表示",
-"Lattice filter": "格子フィルター", "12 mrad aperture": "12 mrad の絞り", "Hot stage": "加熱ステージ", "Corrected 80 kV at 1300 °C": "収差補正 80 kV、1300 °C",
+"Paper conditions": "論文と同じ条件", "120 kV, Cs 0.5 mm, Scherzer, 20 °C": "120 kV、Cs 0.5 mm、シェルツァーフォーカス、20 °C",
+"Phase contrast vanishes": "位相コントラストが消失", "Strong underfocus": "強いアンダーフォーカス", "Fresnel fringes, 200 nm": "フレネル縞、200 nm",
+"Corrected 80 kV": "収差補正80 kV", "Cs 0.01 mm, low spread": "Cs 0.01 mm、焦点の広がりが小さい", "Low dose": "低線量", "300 e/Å², live frames": "300 e/Å²、ライブ更新",
+"Lattice filter": "格子フィルター", "12 mrad aperture": "12 mradの絞り", "Hot stage": "加熱ステージ", "Corrected 80 kV at 1300 °C": "収差補正80 kV、1300 °C",
 // your structure: messages
 "The cell is neither rectangular nor hexagonal (a = b at 120° or 60°, c perpendicular to both). Other cells are not supported for now.": "セルが直方体でも六方晶（a = b、なす角 120° または 60°、c はその両方に垂直）でもありません。現在、ほかのセルには対応していません。",
 "The hexagonal cell is converted to a rectangular one with twice the atoms.": "六方晶のセルを、原子数が 2 倍の直方体のセルに変換しました。",
@@ -425,12 +429,12 @@ var JA = {
 "Unknown element: {0}. The element column should hold symbols (C, Si, Au) or atomic numbers up to 103.": "不明な元素です: {0}。元素の欄には元素記号（C、Si、Au など）または 103 までの原子番号を書いてください。",
 "atoms/{0}.txt: {1} atoms, {2} expected": "atoms/{0}.txt: 原子数が {1} です（{2} のはずです）",
 "More than 255 elements.": "元素の種類が 255 を超えています。",
-"Lattice defects": "格子欠陥", "Graphene, three Stone–Thrower–Wales defects": "グラフェン（Stone–Thrower–Wales 欠陥 3 個）", "Graphite with an interstitial loop, edge-on": "格子間原子ループをもつ黒鉛（横から）", "Graphite with a vacancy loop, edge-on": "空孔ループをもつ黒鉛（横から）",
+"Lattice defects": "格子欠陥", "Graphene, three Stone–Thrower–Wales defects": "グラフェン（Stone–Thrower–Wales欠陥3個）", "Graphite with an interstitial loop, edge-on": "格子間原子ループをもつ黒鉛（端面方向から観察）", "Graphite with a vacancy loop, edge-on": "空孔ループをもつ黒鉛（端面方向から観察）",
 "Filled nanotubes": "内包ナノチューブ", "Zigzag sulfur chain in a nanotube": "ナノチューブ内のジグザグ硫黄鎖", "Linear sulfur chain in a nanotube": "ナノチューブ内の直線状硫黄鎖",
-"Phthalocyanines": "フタロシアニン", "CoPc monolayer on graphene": "グラフェン上の CoPc 単分子層", "CoPc islands on bilayer graphene": "二層グラフェン上の CoPc アイランド", "α-CuPc crystallite, along its stacking axis": "α-CuPc 微結晶（積層軸方向）",
-"Oxidized graphite": "酸化された黒鉛", "Graphite with an etch pit, one layer deep": "深さ 1 層のエッチピットをもつ黒鉛", "The same pit, its edge decorated with gold": "同じピット（縁を金で装飾）", "Hexagonal pit, decorated with gold": "六角形のピット（金で装飾）",
-"Other materials": "その他の物質", "Hexagonal boron nitride, one sheet": "六方晶窒化ホウ素（1 層）", "Molybdenum disulfide, one layer": "二硫化モリブデン（1 層）", "Strontium titanate, along [001]": "チタン酸ストロンチウム（[001] 方向）", "Gold, along [001]": "金（[001] 方向）",
-"Only carbon's vibration follows the temperature. Other elements keep the B set here (0.5 Å² unless you change it). Absorption by thermal diffuse scattering is not calculated, which matters most for heavy elements.": "温度に応じて変わるのは炭素の熱振動だけです。ほかの元素は、ここで設定した B（変更しなければ 0.5 Å²）を使います。熱散漫散乱による吸収は計算しません。重い元素ほど影響が大きくなります。",
+"Phthalocyanines": "フタロシアニン", "CoPc monolayer on graphene": "グラフェン上のCoPc単分子層", "CoPc islands on bilayer graphene": "二層グラフェン上のCoPc島状構造", "α-CuPc crystallite, along its stacking axis": "α-CuPc微結晶（積層軸方向）",
+"Oxidized graphite": "酸化された黒鉛", "Graphite with an etch pit, one layer deep": "深さ1層のエッチピットをもつ黒鉛", "The same pit, its edge decorated with gold": "同じピット（縁を金で装飾）", "Hexagonal pit, decorated with gold": "六角形のピット（金で装飾）",
+"Other materials": "その他の物質", "Hexagonal boron nitride, one sheet": "六方晶窒化ホウ素（1層）", "Molybdenum disulfide, one layer": "二硫化モリブデン（1層）", "Strontium titanate, along [001]": "チタン酸ストロンチウム（[001]方向）", "Gold, along [001]": "金（[001]方向）",
+"Only carbon's vibration follows the temperature. Other elements keep the B set here (0.5 Å² unless you change it). Absorption by thermal diffuse scattering is not calculated, which matters most for heavy elements.": "温度に応じて変化するのは炭素の原子振動だけです。他の元素には、ここで設定したB（変更しない限り0.5 Å²）が使われます。熱散漫散乱による吸収は計算していないため、重い元素ほど影響が大きくなります。",
 "B (Å²)": "B (Å²)",
 "Heavy atoms need slices of {0} Å and pixels of {1} Å; this image used {2} Å and {3} Å, so it is approximate.": "重い原子には厚さ {0} Å のスライスと {1} Å のピクセルが必要ですが、この像は {2} Å と {3} Å で計算したため近似的です。",
 "{0} % of the electrons scattered past the limit of the grid, so the image is approximate. A thinner specimen helps.": "電子の {0} % が計算グリッドの限界を超えて散乱したため、この像は近似的です。試料を薄くすると改善します。",
@@ -451,31 +455,31 @@ var JA = {
 "box xyz": "セル付き xyz", "extended xyz": "拡張 xyz",
 "The file is {0} MB; the limit is {1} MB.": "ファイルは {0} MB です。上限は {1} MB です。", "Could not read the file.": "ファイルを読み取れません。",
 // "?" tips, by their data-k
-"tip:up": "コンピューターにある原子構造ファイルを読み込みます。ページ上にファイルをドロップすることもできます。データは非公開です。読み込みも計算もこのコンピューター上のこのページ内で行い、サーバーへの送信も保存もしません（再読み込みすると消えます）。対応形式: 2 行目に周期セル Lx Ly Lz (Å) を書いた xyz、Lattice=\"…\" を含む拡張 xyz、CRYST1 のセルを含む PDB。原子番号 103 までのすべての元素を計算します。不明な元素記号があると読み込みません。セルの情報がない構造は真空中の孤立した物体とみなし、自由に回転できる薄片として結像します。実際に周期的な構造なら、セルを入力して「周期セル」を選んでください。小さいセルは 4 nm 以上になるまで繰り返します。配置の「自動」では、セルの中央（座標が多くのファイルや他のコードのように 0 から L まで、または −L/2 から L/2 まで）を視野の中央に置き、まわりに 6 Å 以上の空きがある物体は中央に寄せます。「0 から始まるセル」と「0 を中心とするセル」では、ファイルの座標のまま配置します。電子線は座標の小さい側から入射します。メニューの多孔質炭素は 0 を中心に置いているので、同じファイルを 0 から始まるセルとして読み込むと、半セルずれた像になります。対応するのは直方体と六方晶（a = b、なす角 120° または 60°）のセルで、六方晶のセルは原子数が 2 倍の直方体に変換します。",
-"tip:spec": "参照結晶（黒鉛やナノチューブなど。横から見た状態で開きます。層やチューブの軸方向から見るには電子線を c に切り替えます）、ねじれた炭素と曲がった炭素（モアレがセル内で繰り返す整合角のツイスト二層グラフェン、層の回転をスライダーで変えられる乱層構造黒鉛、6 層のオニオン、4 層のナノコーン、Schwarz P 曲面上の負曲率炭素であるシュワルツァイト）、酸化された黒鉛（Hennig や Yang らの金装飾法にならったモデル。深さ 1 層のピットで、O2 による円形と原子状酸素による六角形があり、縁に金のあるものとないものがあります。金粒子の大きさは仮定です）、Thrower が研究した格子欠陥（グラフェンの Stone–Thrower–Wales 欠陥、黒鉛の格子間原子ループと空孔ループの断面。LCBOP ポテンシャルで緩和）、Fujimori らにならった二層ナノチューブ内の硫黄鎖、フタロシアニン（グラフェン上の CoPc。単位格子は Hämäläinen がグラフェン/Ir(111) 上で、Scheffler が黒鉛上で STM により測定したもの。積層軸方向から見た α-CuPc の微結晶。線量を上げると金属原子が最初に見えます）、その他の物質（窒化ホウ素、二硫化モリブデン、チタン酸ストロンチウム、金）、そして不規則炭素の周期モデルである 78 種類の仮想炭素（密度を表示）から選べます。‹ › ボタン、またはリスト上の矢印キーで順に切り替えられます。",
-"tip:face": "傾斜 0° のとき、周期セルのどの辺を電子線に平行にするかを選びます。膜はその軸に垂直に切り出します。",
-"tip:ta": "ホルダー軸 (x) のまわりの試料の回転で、±90° まで傾けられます。標準的な二軸傾斜ホルダーは約 ±40°、トモグラフィー用ホルダーは ±70° 以上です。スライダーのオレンジ色の部分は標準的なホルダーの範囲外です。膜を通る電子線の経路は 1/cos(傾斜角) に比例して長くなります。±70° を超えると試料は有限の薄片になり、90° では端面に沿って見ることになります。",
-"tip:shape": "連続膜: 実際の薄膜のように面内に限りなく続き、電子線の経路は 1/cos(傾斜角) に比例して長くなります。薄片: 視野と同じ大きさの有限の試料片（ステージ上の枠）で、真横になるまで回せます。α が ±70° を超えると自動的に薄片に切り替わります。",
-"tip:tw": "乱層構造黒鉛の層をどれだけ回転させるかを決めます。各層は ±θ の範囲内で層ごとに決まった乱数の角度だけ、それぞれ別の点のまわりに回転します。0° はベルナル (AB) 積層の黒鉛、30° ではあらゆる方位をとります。電子線を c に平行にすると、モアレが変化し、FFT のスポットがリングに広がる様子が見られます。横から見る（電子線が a に平行）と、0.34 nm の縞は残り、面内の格子は薄れます。回転した層はセルの端で周期的につながらないため像の端で切っており、角度が大きいと継ぎ目が見えることがあります。",
-"tip:ls": "黒鉛の層間隔です。天然黒鉛は 3.35 Å、乱層構造炭素は約 3.44 Å、層間化合物や酸化黒鉛は 6–9 Å に達します。0.34 nm の縞と FFT のリングが動く様子を観察してください。3.2 Å 未満（オレンジ色）にするには GPa 級の圧力が必要です。",
-"tip:pub": "現在の表示を高解像度（WebGPU では 2048²、CPU では 1024²、スライス厚 1 Å。WebGPU で重い元素を含む場合は 0.5 または 0.25 Å）で計算し、約 1400 px 以上、300 dpi の PNG として保存します。スケールバー、結像条件、著作権表示が付き、ファイルのメタデータにも記録します。画像内の文字は英語です。GPU では数秒、CPU では最大 1 分ほどかかります。",
-"tip:tb": "二つ目の、直交する軸 (y) のまわりの回転です。二軸傾斜ホルダーではおよそ ±30° までで、スライダーのオレンジ色の部分はシミュレーションでのみ可能な範囲です。",
-"tip:th": "膜の法線方向の厚さです。厚い膜ほど多くの原子が投影で重なり、各層の像は見えにくくなります。初期値は周期セル 1 つ分です。",
-"tip:tk": "試料の温度です。温度が上がると炭素原子の振動が大きくなり（デバイモデル。ほかの元素は下で設定した B のままです）、デバイ・ワラー因子によって像の最も細かい構造が弱まります。振動の振幅はごく小さい（0.1 Å 程度）ため、効果は微細な構造でしか見えません。電子線を c に平行にした黒鉛、またはダイヤモンドで「収差補正 80 kV」プリセットを試してください。変わるのは振動だけで、アニールや黒鉛化は起こりません（それには力場を用いた分子動力学計算が必要です）。クライオホルダーは約 −180 °C、加熱ホルダーは約 1300 °C まで到達します（オレンジ色はそれ以上）。",
-"tip:opt": "対物レンズと照射系です。この二つで、どの空間周波数が像に伝わるかが決まります。スクリーン下のコントラスト伝達のグラフに表示されます。",
-"tip:kv": "加速電圧です。電圧が高いほど電子の波長が短く分解能は高くなりますが、軽元素である炭素のコントラストは弱くなります。実際には約 80 kV を超えると電子が炭素原子をはじき出しますが、ここでは計算していません。1000 kV と 3000 kV（オレンジ色）は、世界に数台しかない超高圧電子顕微鏡の電圧です。",
-"tip:df": "対物レンズのデフォーカスです。つまみを上下にドラッグするか、つまみを選択して矢印キーで操作します。シェルツァーフォーカスでは、最も広い周波数帯で位相コントラストがそろいます。ガウスフォーカスでは、薄い試料はほとんど見えなくなります。",
-"tip:cs": "対物レンズの球面収差です。光軸から離れた電子線ほど強く収束します。シェルツァーフォーカスと点分解能を決めます。収差補正電子顕微鏡では約 0.01 mm まで小さくなります。",
-"tip:sp": "色収差と電子線のエネルギー幅による焦点の広がり（時間的コヒーレンス）です。細かい構造を弱め、情報限界を決めます。",
-"tip:dv": "照射電子線の角度の広がり（空間的コヒーレンス）です。コントラスト伝達が激しく振動するところ、主に大きなデフォーカスで、細かい構造を弱めます。",
-"tip:ap": "後焦点面に置く絞りで、ある角度より大きく散乱された電子を遮ります。小さい絞りほど、低域通過フィルターのように細かい構造とノイズを取り除きます（コントラスト伝達のグラフの網掛け部分）。",
-"tip:cam": "検出器の設定です。線量は像をつくる電子の数を決め、ショットノイズは電子数を乱数で発生させ、ライブ表示は完成した像にカメラの映像のように新しいノイズを与え続けます。像そのものの計算が終わったかどうかは、スクリーン下に表示されます。",
-"tip:ds": "記録する 1 フレームあたりの 1 Å² に入射する電子の数です。電子線に弱い試料の観察のように、線量が低いほど像のノイズが増えます。",
-"tip:scr": "像の拡大と移動（拡大時にドラッグ）ができます。ライブ FFT は像（ノイズなし）または描いた正方形のパワースペクトルを示し、0.34 nm（黒鉛 002）と 0.21 nm（黒鉛 100/10）にリングを表示します。「蛍光板」は丸い観察用蛍光板のような表示です。",
-"tip:meas": "「像」と「FFT」で、スクリーンに大きく表示するものを入れ替えます（小さい図をクリックしても切り替わります）。「移動」: 拡大時にドラッグして動かします。「ラインプロファイル」: 線をドラッグして引くと、像または FFT の線上の強度を示します。端や線自体をドラッグして調整でき、Shift を押すと 15° 刻みになります。「正方形の FFT」: 像の上に正方形を描くと、記録したフレームのその部分だけの FFT をノイズを含めて表示します（平均を引き、ハン窓をかけ、8 nm 以上になるまで 0 で埋めます）。内側をドラッグすると移動します。正方形が小さいほどスポットは広がり、q の差が約 2/辺 より小さい二つの間隔は区別できません。視野全体の FFT は、ノイズのない像のものです。",
-"tip:prof": "線の幅にわたって平均したプロファイルです。像では入射強度で割った強度で、真空が 1 です。FFT ではパワースペクトル密度（Å²。ショットノイズだけなら 1/線量で、カメラの応答により減衰します）を、線上の位置に対して、動径平均では q に対して示します。マーカー A と B をドラッグするか、A または B のキーを押してから矢印キーで動かします。「ピークに吸着」（初期状態でオン）では、値の範囲の 1 割以上際立つ最も近い極大または極小（FFT では極大のみ）に、0.03 nm の平滑化をして探した位置でマーカーが合います。オフにすると自由に置けます。両方がピーク上にあるとき、A と B の間の縞の数と平均間隔を示します。コントラストは A と B の間の (最大 − 最小)/(最大 + 最小) で、描かれた曲線から求めるため、ノイズがあると大きくなります。線の幅を広げて平均するか、ショットノイズを切ってください。FFT では q は中心からの距離、1/q は間隔です。精度は FFT の画素（1/窓の幅）で決まり、鋭いスポット一つなら画素の約 1/10 です。縞は必ずしも原子層の位置ではなく、位置も白黒もフォーカスと厚さによって変わります。縞から読んだナノチューブの直径も見かけの値です。",
-"tip:ctf": "現在の光学条件で、各空間周波数が像のコントラストにどれだけ伝わるかを示します。緑: 伝達関数。破線: 焦点の広がりと照射角の広がりによる減衰包絡線。オレンジ色の線: 黒鉛の層間隔 0.34 nm。網掛け: 絞りで遮られる範囲。",
-"tip:pre": "複数の設定をまとめて変える出発点です。加速電圧を設定するプリセットでは、フォーカスもシェルツァーに合わせます。"
+"tip:up": "原子構造ファイルを読み込みます（ページ上へのドロップも可）。ファイルは非公開です。読み込みも計算も使用中のPC内で行い、サーバーへの送信も保存もしません（再読み込みすると消えます）。\n**対応形式**: xyz（2行目に周期セルLx Ly Lz (Å)を記載）、拡張xyz（Lattice=\"…\" を含む）、PDB（CRYST1のセルを含む）。原子番号103までの全元素を計算できます。未知の元素記号があると読み込めません。\n**セル**: セル情報のない構造は、真空中の孤立した物体として扱い、自由に回転できるフレークとして結像します。周期構造なら、セルを入力して「周期セル」を選んでください。小さいセルは4 nm以上になるまで繰り返します。対応するセルは直方体と六方晶（a = b、なす角120°または60°）で、六方晶は原子数が2倍の直方体に変換されます。\n**配置**: 「自動」では、セルの中央（座標が0〜Lまたは−L/2〜L/2）を視野の中央に置きます。周囲に6 Å以上の空きがある物体は、中央に寄せます。「0から始まるセル」「0を中心とするセル」では、ファイルの座標のまま配置します。電子線は座標の小さい側から入射します。メニューの多孔質炭素は0を中心に置いているため、同じファイルを「0から始まるセル」で読み込むと、半セルずれた像になります。",
+"tip:spec": "**参照結晶**: 黒鉛、ナノチューブなど。横から見た向きで開きます。層やチューブの軸方向から見るには、電子線をcに切り替えてください。\n**ねじれた炭素・曲がった炭素**: ツイスト二層グラフェン（モアレがセル内で繰り返す整合角）、乱層構造黒鉛（層のねじれ量をスライダーで変えられます）、6層のオニオン、4層のナノコーン、シュワルツァイト（Schwarz P曲面上の負曲率炭素）。\n**酸化黒鉛**: 酸化でできる、深さ1層分のくぼみ（ピット）のモデルです。HennigらやYangらが金を付けて観察した研究にならっています。O2で酸化すると円形、原子状酸素で酸化すると六角形になります。縁に金粒子を付けたものと、付けていないものがあります。金粒子の大きさは仮定値です。\n**格子欠陥（Throwerにならう）**: グラフェンのStone–Thrower–Wales欠陥、黒鉛の格子間原子ループと空孔ループの断面（LCBOPポテンシャルで構造緩和）。\n**硫黄鎖**: 二層ナノチューブ内の硫黄鎖（Fujimoriらの研究）。\n**フタロシアニン**: グラフェン上のCoPcと、積層軸方向から見たα-CuPcの微結晶。CoPcの単位格子はSTMの測定値で、グラフェン/Ir(111)上はHämäläinen、黒鉛上はSchefflerによります。線量を上げると、まず金属原子が見えてきます。\n**その他**: 窒化ホウ素、二硫化モリブデン、チタン酸ストロンチウム、金。\n**仮想炭素**: 不規則炭素の周期ボックス78種類（それぞれ密度を併記）。\n‹ › ボタン、またはリスト上の矢印キーで、順番に切り替えられます。",
+"tip:face": "傾斜させる前に、電子線方向に向ける周期セルの辺を選びます。試料の膜は、その軸に垂直に切り出されます。",
+"tip:ta": "ホルダー軸(x)まわりの試料の傾斜で、±90°まで傾けられます。標準的な二軸傾斜ホルダーは約±40°、トモグラフィー用ホルダーは±70°以上です。スライダーのオレンジ色の部分は、標準的なホルダーでは届かない範囲です。膜を通る電子線の経路は、1/cos(傾斜角)に比例して長くなります。±70°を超えると試料は有限のフレークになり、90°では端面を横から見る向きになります。",
+"tip:shape": "**連続膜**: 面内に無限に広がる、実際の薄膜のような試料です。傾けると、電子線が膜の中を通る距離が1/cos(傾斜角)に比例して長くなります。\n**フレーク**: 視野と同じ大きさの、有限サイズの試料片です（ステージ上の枠）。真横になるまで傾けられます。\nαの傾斜が±70°を超えると、自動的にフレークに切り替わります。",
+"tip:tw": "乱層構造黒鉛で、層の回転を設定します（最大θ）。各層は、±θの範囲内でランダムに決まった角度（固定）だけ、層ごとにランダムな点を中心に回転します。θ = 0°はBernal (AB)積層の黒鉛、30°ではあらゆる向きをとり得ます。\n**電子線をcに平行にした場合**: モアレが変化し、FFTのスポットがリング状に広がります。\n**横から見た場合（電子線をaに平行）**: 0.34 nmの縞は残り、面内の格子は見えなくなっていきます。\n回転した層はセルの端で周期的につながらないため、像の端で切れています。大きく傾斜すると、この継ぎ目が見えることがあります。",
+"tip:ls": "黒鉛の層間隔です。天然黒鉛は3.35 Å、乱層構造炭素は約3.44 Å、層間化合物や酸化黒鉛では6–9 Åに達します。0.34 nmの縞やFFTのリングが移動する様子を観察できます。3.2 Å（オレンジ色）より小さくするには、GPa級の圧力が必要です。",
+"tip:pub": "現在の表示を高解像度で描画し（WebGPUでは2048²、CPUでは1024²、スライス厚1 Å。WebGPUで重元素を含む場合は0.5 Åまたは0.25 Å）、約1400 px以上・300 dpiのPNGとしてダウンロードします。画像にはスケールバー、結像条件、著作権表示が入り、これらはファイルのメタデータにも保存されます。画像内の文字は英語です。GPUでは数秒、CPUでは最大1分ほどかかります。",
+"tip:tb": "もう一つの直交する軸(y)まわりの回転です。二軸傾斜ホルダーでは、この軸はおよそ±30°までです。スライダーのオレンジ色の部分はそれを超える範囲で、シミュレーションでのみ可能です。",
+"tip:th": "膜の法線方向の厚さです。膜が厚いほど、投影方向に重なる原子が増えるため、各層の像はぼやけます。初期値は周期セル1つ分です。",
+"tip:tk": "試料温度です。温度が上がると炭素原子の振動が大きくなり（デバイモデル）、デバイ・ワラー因子によって微細な構造が不鮮明になります。炭素以外の元素には、下で設定したBが使われます。\n振動は0.1 Å程度と小さいため、影響が見えるのは微細な構造だけです。電子線をcに平行にした黒鉛かダイヤモンドを、「収差補正80 kV」プリセットで試してみてください。\n変わるのは原子の振動だけで、アニールや黒鉛化といった構造変化は起こりません（それには力場を用いた分子動力学計算が必要です）。\nクライオホルダーは約−180 °C、加熱ホルダーは約1300 °Cまで到達します（オレンジ色：それを超える範囲）。",
+"tip:opt": "対物レンズと照射系です。この二つで、どの空間周波数が像に伝わるかが決まります。スクリーン下のコントラスト伝達関数（CTF）のグラフに表示されます。",
+"tip:kv": "加速電圧です。電圧が高いほど電子の波長が短くなり分解能は向上しますが、軽い炭素原子のコントラストは弱くなります。実際には、約80 kVを超えると電子が炭素原子をはじき出しますが、これはシミュレーションに含まれていません。1000 kVと3000 kV（オレンジ色）は、超高圧電子顕微鏡での使用となります。",
+"tip:df": "対物レンズのデフォーカスです。つまみを上下にドラッグするか、つまみを選択した状態で矢印キーを使って調整します。シェルツァーフォーカスでは、位相コントラストが均一になる周波数帯が最も広くなります。ガウスフォーカスでは、薄い試料はほとんど見えなくなります。",
+"tip:cs": "対物レンズの球面収差係数です。光軸から離れた電子線ほど強く収束します。シェルツァーフォーカスと点分解能を決める要素で、収差補正電子顕微鏡では約0.01 mmまで小さくなります。",
+"tip:sp": "色収差と電子線のエネルギー幅（時間的コヒーレンス）による焦点の広がりです。細かい構造を弱め、情報限界を決めます。",
+"tip:dv": "照射電子線の角度の広がり（空間的コヒーレンス）です。コントラスト伝達関数（CTF）が激しく振動するところ、主に大きなデフォーカスで、細かい構造を弱めます。",
+"tip:ap": "後焦点面に置く絞りで、ある角度より大きく散乱された電子を遮ります。小さい絞りほど、低域通過フィルターのように細かい構造とノイズを取り除きます（コントラスト伝達関数（CTF）のグラフの網掛け部分）。",
+"tip:cam": "検出器の設定です。線量は像をつくる電子の数を決め、ショットノイズは電子数を乱数で発生させ、ライブ更新は完成した像にカメラの映像のように新しいノイズを与え続けます。像そのものの計算が終わったかどうかは、スクリーン下に表示されます。",
+"tip:ds": "記録する各フレームにおける、1 Å²あたりの入射電子数です。線量が低いほど像のノイズが増えます。電子線に弱い試料の観察に相当します。",
+"tip:scr": "像の拡大と画像移動（拡大時にドラッグ）ができます。ライブFFTは像（ノイズなし）または描いた正方形のパワースペクトルを示し、0.34 nm（黒鉛002）と0.21 nm（黒鉛100/10）にリングを表示します。「蛍光板」は丸い観察用蛍光板のような表示です。",
+"tip:meas": "「像」と「FFT」で、スクリーンに大きく表示するものを入れ替えます（小さい図をクリックしても切り替わります）。「画像移動」: 拡大時にドラッグして動かします。「ラインプロファイル」: 線をドラッグして引くと、像またはFFTの線上の強度を示します。端や線自体をドラッグして調整でき、Shiftを押すと15°刻みになります。「正方形のFFT」: 像の上に正方形を描くと、記録したフレームのその部分だけのFFTを、ノイズを含めて表示します（平均を引き、Hann窓をかけ、8 nm以上になるまで0で埋めます）。内側をドラッグすると正方形が移動します。正方形が小さいほどスポットは広がり、qの差が「2 ÷ 正方形の一辺の長さ」より小さい二つの間隔（格子間隔）は区別できません。視野全体のFFTは、ノイズのない像のものです。",
+"tip:prof": "線の下のプロファイルを、線の幅方向に平均したものです。\n**像**: 入射強度で割った強度で、真空が1です。\n**FFT**: パワースペクトル密度（Å²）です。ショットノイズだけなら1/線量で、カメラの応答により減衰します。横軸は、通常は線上の位置、動径平均ではqです。\n**マーカーA・B**: ドラッグして動かします。AまたはBのキーを押してから、矢印キーで動かすこともできます。\n**ピークにスナップ（初期状態はオン）**: マーカーが、最も近い極大または極小（FFTでは極大のみ）に吸い付きます。対象は、値の範囲の1割以上際立つピークで、0.03 nmの平滑化をかけて探します。オフにすると、自由に置けます。AとBの両方がピーク上にあるときは、間の縞の数と平均間隔が表示されます。\n**コントラスト**: AとBの間で(最大−最小)/(最大 + 最小)を計算します。描かれた曲線から求めるため、ノイズがあると大きめに出ます。その場合は、線の幅を広げて平均するか、ショットノイズをオフにしてください。\n**FFTの読み方**: qは中心からの距離、1/qは間隔です。精度はFFTの画素（1/窓の幅）で決まり、鋭いスポット1つなら画素の約1/10です。\n**注意**: フリンジは、必ずしも原子層の位置を表しません。フリンジの位置と明暗は、フォーカスと厚さによって変わります。フリンジから読み取ったナノチューブの直径は、見かけの値です。",
+"tip:ctf": "現在の光学条件で、各空間周波数がどの程度像のコントラストに伝わるかを示します。\n**緑**: 伝達関数。\n**破線**: 焦点の広がりと照射角の広がりによる減衰包絡線。\n**オレンジ色の線**: 黒鉛の層間隔0.34 nm。\n**網掛け**: 絞りで遮られる範囲。",
+"tip:pre": "代表的な条件を、まとめて設定できます。電圧を設定するプリセットは、フォーカスもシェルツァーフォーカスに戻します。"
 };
 var lang = "en", pats = [], k, missing = {};
 try { if (/[?&]lang=ja\b/.test(location.search) || localStorage.getItem("lt-lang") === "ja") lang = "ja"; } catch (e) {}
@@ -539,7 +543,7 @@ document.getElementById("lang").addEventListener("click", function (e) {
 {
 const $ = id => document.getElementById(id);
 const TR = window.__ltT;   // translation; not "T", which is thickness, temperature or a plot margin below
-const VERSION = "1.6.0";
+const VERSION = "1.6.1";
 window.__ltVersion = 'v'+VERSION;
 $('ver').textContent = VERSION;
 const KSHOW = 0.9, MTF = 0.8;
@@ -2011,17 +2015,17 @@ async function savePub(img,m0,S){
 $('bPub').onclick=pubRender;
 // ---------- "?" tips ----------
 const TIPS={
-  up:'Load an atomic structure from your computer, or drop the file anywhere on the page. It stays private: the file is read and simulated by this page on your own computer, and nothing is sent to a server or stored (reloading the page forgets it). Formats: xyz with the periodic box Lx Ly Lz (Å) on line 2, extended xyz with Lattice="…", and PDB with a CRYST1 cell. All elements up to Z = 103 are simulated; an unknown symbol is refused. Without a box the structure is an isolated object in vacuum, imaged as a flake that turns freely; type a box and choose Periodic box if it is really periodic. Small cells are repeated to at least 4 nm. Placement: Automatic puts the middle of the box (coordinates 0 to L, as in most files and other codes, or −L/2 to L/2) at the middle of the field, and centers an object with at least 6 Å of empty space around it; Box from 0 and Box around 0 follow the file as it is. The beam meets the lowest coordinates first. The porous carbons of the menu are placed around 0, so a porous file imaged from 0 shows the same carbon shifted by half a box. Cells must be rectangular or hexagonal (a = b at 120° or 60°); a hexagonal one is converted to a rectangular one with twice the atoms.',
-  spec:'Reference crystals (graphite, nanotubes; they open side-on, switch the beam to c to look down the layers or tubes), twisted and curved carbons (twisted bilayer graphene at commensurate angles, so the moiré repeats in the box; turbostratic graphite, with a slider for how far its layers turn; a six-shell onion; a four-wall nanocone; schwarzites, negatively curved carbons on the Schwarz P surface), oxidized graphite (a model after the gold-decoration microscopy of Hennig and of Yang: a pit one layer deep, round as made by O2 or hexagonal as made by atomic oxygen, bare or with gold on its edge; the particle sizes are assumed), lattice defects after Thrower (Stone–Thrower–Wales defects in graphene; cross-sections of an interstitial and a vacancy loop in graphite, relaxed with the LCBOP potential), sulfur chains in double-walled nanotubes after Fujimori, phthalocyanines (CoPc on graphene, with the cells measured by STM on graphene/Ir(111) by Hämäläinen and on graphite by Scheffler; a crystallite of α-CuPc seen along its stacking axis; the metal atoms show first as the dose rises), a few other materials (boron nitride, molybdenum disulfide, strontium titanate, gold) and the 78 virtual carbons, periodic boxes of disordered carbon, each listed with its density. Use ‹ › or the arrow keys in the list to step through them.',
+  up:'Load an atomic structure from your computer, or drop the file anywhere on the page. It stays private: the file is read and simulated by this page on your own computer, and nothing is sent to a server or stored (reloading the page forgets it).\n**Formats**: xyz with the periodic box Lx Ly Lz (Å) on line 2, extended xyz with Lattice="…", and PDB with a CRYST1 cell. All elements up to Z = 103 are simulated; an unknown symbol is refused.\n**Box**: without a box the structure is an isolated object in vacuum, imaged as a flake that turns freely; type a box and choose Periodic box if it is really periodic. Small cells are repeated to at least 4 nm. Cells must be rectangular or hexagonal (a = b at 120° or 60°); a hexagonal one is converted to a rectangular one with twice the atoms.\n**Placement**: Automatic puts the middle of the box (coordinates 0 to L, as in most files and other codes, or −L/2 to L/2) at the middle of the field, and centers an object with at least 6 Å of empty space around it; Box from 0 and Box around 0 follow the file as it is. The beam meets the lowest coordinates first. The porous carbons of the menu are placed around 0, so a porous file imaged from 0 shows the same carbon shifted by half a box.',
+  spec:'**Reference crystals**: graphite, nanotubes; they open side-on, switch the beam to c to look down the layers or tubes.\n**Twisted and curved carbons**: twisted bilayer graphene at commensurate angles, so the moiré repeats in the box; turbostratic graphite, with a slider for how far its layers turn; a six-shell onion; a four-wall nanocone; schwarzites, negatively curved carbons on the Schwarz P surface.\n**Oxidized graphite**: a model after the gold-decoration microscopy of Hennig and of Yang: a pit one layer deep, round as made by O2 or hexagonal as made by atomic oxygen, bare or with gold on its edge; the particle sizes are assumed.\n**Lattice defects after Thrower**: Stone–Thrower–Wales defects in graphene; cross-sections of an interstitial and a vacancy loop in graphite, relaxed with the LCBOP potential.\n**Sulfur chains**: in double-walled nanotubes, after Fujimori.\n**Phthalocyanines**: CoPc on graphene, with the cells measured by STM on graphene/Ir(111) by Hämäläinen and on graphite by Scheffler; a crystallite of α-CuPc seen along its stacking axis; the metal atoms show first as the dose rises.\n**Other materials**: boron nitride, molybdenum disulfide, strontium titanate, gold.\n**Virtual carbons**: the 78 periodic boxes of disordered carbon, each listed with its density.\nUse ‹ › or the arrow keys in the list to step through them.',
   face:'Which edge of the periodic cell points along the beam before any tilt. The film is cut perpendicular to it.',
   ta:'Rotation of the specimen about the holder axis (x), up to ±90°. A standard double-tilt holder reaches about ±40°, tomography holders ±70° or more; the orange part of the track is beyond a standard holder. The beam path through a film grows as 1/cos(tilt); past ±70° the specimen becomes a finite flake, so at 90° you look along its edge.',
-  shape:'Continuous film: laterally endless, like a real thin film; the beam path grows as 1/cos(tilt). Flake: a finite piece the size of the field (the box on the stage), which you can turn fully edge-on. Tilting α past ±70° switches to the flake on its own.',
-  tw:'How far the layers of turbostratic graphite are turned. Each layer gets its own fixed random share of ±θ, about its own random point: 0° is Bernal (AB) graphite, 30° allows any orientation. With the beam along c, watch the moiré change and the FFT spots spread into rings; side-on (beam along a) the 0.34 nm fringes stay while the in-plane lattice fades. A turned layer does not repeat across the box, so it is cut at the image edge, where large tilts can show the seam.',
+  shape:'**Continuous film**: laterally endless, like a real thin film; the beam path grows as 1/cos(tilt).\n**Flake**: a finite piece the size of the field (the box on the stage), which you can turn fully edge-on.\nTilting α past ±70° switches to the flake on its own.',
+  tw:'How far the layers of turbostratic graphite are turned. Each layer gets its own fixed random share of ±θ, about its own random point: 0° is Bernal (AB) graphite, 30° allows any orientation.\n**With the beam along c**: watch the moiré change and the FFT spots spread into rings.\n**Side-on (beam along a)**: the 0.34 nm fringes stay while the in-plane lattice fades.\nA turned layer does not repeat across the box, so it is cut at the image edge, where large tilts can show the seam.',
   ls:'Spacing between graphite layers. Natural graphite has 3.35 Å; turbostratic carbons about 3.44 Å; intercalated graphite and graphite oxide reach 6–9 Å. Watch the 0.34 nm fringes and the FFT ring move. Below 3.2 Å (orange) takes GPa pressures.',
   pub:'Renders the current view at high resolution (2048² with WebGPU, 1024² on the CPU, 1 Å slices, 0.5 or 0.25 Å for heavy elements on WebGPU) and downloads a PNG of about 1400 px or more at 300 dpi with a scale bar, the imaging conditions and the copyright line, which are also stored in the file metadata. Takes a few seconds on a GPU, up to a minute on the CPU.',
   tb:'Rotation about the second, perpendicular axis (y). Double-tilt holders give about ±30° here; the orange part of the track is beyond that, possible only in the simulation.',
   th:'Film thickness along its normal. Thicker films stack more atoms in projection, so the image of each layer washes out. It starts at one periodic cell.',
-  tk:'Specimen temperature. Carbon atoms vibrate more as it rises (Debye model; the other elements keep the B you set below), which damps the finest image detail through the Debye–Waller factor. The vibrations are tenths of an ångström, so the effect only shows with fine detail: try graphite or diamond with the beam along c and the Corrected 80 kV preset. Only the vibrations change: the structure does not anneal or graphitize, which would need molecular dynamics with a force field. Cryo holders reach about −180 °C, heating holders about 1300 °C (orange beyond).',
+  tk:'Specimen temperature. Carbon atoms vibrate more as it rises (Debye model; the other elements keep the B you set below), which damps the finest image detail through the Debye–Waller factor.\nThe vibrations are tenths of an ångström, so the effect only shows with fine detail: try graphite or diamond with the beam along c and the Corrected 80 kV preset.\nOnly the vibrations change: the structure does not anneal or graphitize, which would need molecular dynamics with a force field.\nCryo holders reach about −180 °C, heating holders about 1300 °C (orange beyond).',
   opt:'The objective lens and illumination: together they decide which spatial frequencies reach the image, shown in the contrast-transfer plot under the screen.',
   kv:'Accelerating voltage. Higher voltage means a shorter electron wavelength and finer resolution, but weaker contrast from light carbon atoms. Above about 80 kV, real electrons also knock carbon atoms out (not simulated). 1000 and 3000 kV (orange) exist only in a handful of high-voltage microscopes.',
   df:'Objective lens defocus: drag the knob up or down, or use the arrow keys when it is focused. Scherzer focus gives the widest band of uniform phase contrast; at Gaussian focus a thin specimen almost disappears.',
@@ -2033,12 +2037,14 @@ const TIPS={
   ds:'Electrons per Å² in each recorded frame. Lower dose means a noisier image, as in beam-sensitive work.',
   scr:'Zoom and pan the micrograph (drag when zoomed). Live FFT shows the power spectrum of the image (without noise), or of a square that you draw, with rings at 0.34 nm (graphite 002) and 0.21 nm (graphite 100/10). Phosphor screen gives the round viewing-screen look.',
   meas:'Image and FFT swap places on the screen (or click the inset). Move: drag the picture when it is zoomed. Line profile: drag a line and read the intensity along it, in the image or in the FFT; drag an end or the line itself to adjust it, with Shift for steps of 15°. FFT of a square: drag a square on the image and the FFT shows only that part of the recorded frame, with its noise (mean removed, Hann window, padded with zeros to at least 8 nm); drag inside it to move it. A small square gives broad spots: two spacings closer than about 2/side in q cannot be told apart. The FFT of the whole field is the one of the noise-free image.',
-  prof:'The profile under the line, averaged across its width. Image: intensity divided by the incident intensity, so vacuum is 1. FFT: power spectral density in Å² (shot noise alone gives 1/dose, damped by the camera), against the position along the line or, for the radial average, against q. Drag the markers A and B, or press A or B and use the arrow keys. Snap to peaks (on at first) puts each marker on the nearest maximum or minimum (in the FFT, maximum) that stands out by a tenth of the range, found after smoothing by 0.03 nm; turn it off to place them freely. With both on peaks, the fringes between A and B are counted and their mean spacing is given. Contrast is (max − min)/(max + min) between A and B on the curve as drawn, so noise raises it: average over a wider line or turn the shot noise off. In the FFT, q is the distance from the center and 1/q the spacing; the FFT pixel (1/window) limits its precision, for a single sharp spot to about a tenth of a pixel. A fringe is not always a layer of atoms: its position and sign change with focus and thickness, so the diameter of a nanotube read from its fringes is an apparent one.',
-  ctf:'How strongly each spatial frequency is passed to image contrast with the current optics. Green: transfer function; dashed: damping envelopes from focus spread and divergence; orange line: the 0.34 nm graphite layer spacing; shaded: blocked by the aperture.',
+  prof:'The profile under the line, averaged across its width.\n**Image**: intensity divided by the incident intensity, so vacuum is 1.\n**FFT**: power spectral density in Å² (shot noise alone gives 1/dose, damped by the camera), against the position along the line or, for the radial average, against q.\n**Markers A and B**: drag them, or press A or B and use the arrow keys.\n**Snap to peaks (on at first)**: puts each marker on the nearest maximum or minimum (in the FFT, maximum) that stands out by a tenth of the range, found after smoothing by 0.03 nm; turn it off to place them freely. With both on peaks, the fringes between A and B are counted and their mean spacing is given.\n**Contrast**: (max − min)/(max + min) between A and B on the curve as drawn, so noise raises it: average over a wider line or turn the shot noise off.\n**Reading the FFT**: q is the distance from the center and 1/q the spacing; the FFT pixel (1/window) limits its precision, for a single sharp spot to about a tenth of a pixel.\n**Caution**: a fringe is not always a layer of atoms: its position and sign change with focus and thickness, so the diameter of a nanotube read from its fringes is an apparent one.',
+  ctf:'How strongly each spatial frequency is passed to image contrast with the current optics.\n**Green**: transfer function.\n**Dashed**: damping envelopes from focus spread and divergence.\n**Orange line**: the 0.34 nm graphite layer spacing.\n**Shaded**: blocked by the aperture.',
   pre:'Starting points that set several controls at once. Presets that set the voltage also reset the focus to Scherzer.',
 };
+// a tip's text: one paragraph per line, **bold**; built as nodes, never as HTML
+const tipFill=(el,s)=>{el.textContent='';for(const line of String(s).split(/\n+/)){const p=document.createElement('p');String(line).split('**').forEach((t,i)=>{if(!t)return;if(i%2){const b=document.createElement('b');b.textContent=t;p.append(b)}else p.append(t)});el.append(p)}};
 {const box=$('tipbox');let on=null;
-  const show=b=>{on=b;box.textContent=window.__ltTip(b.dataset.k,TIPS[b.dataset.k]||'');box.hidden=false;b.setAttribute('aria-expanded','true');
+  const show=b=>{on=b;tipFill(box,window.__ltTip(b.dataset.k,TIPS[b.dataset.k]||''));box.hidden=false;b.setAttribute('aria-expanded','true');
     const r=b.getBoundingClientRect(),w=box.offsetWidth,h=box.offsetHeight;let x=Math.min(innerWidth-w-8,Math.max(8,r.left+r.width/2-w/2)),y=r.bottom+8;
     if(y+h>innerHeight-8)y=Math.max(8,r.top-h-8);box.style.left=x+'px';box.style.top=y+'px'};
   const hide=()=>{if(on)on.setAttribute('aria-expanded','false');on=null;box.hidden=true};
