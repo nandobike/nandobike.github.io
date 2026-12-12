@@ -543,7 +543,7 @@ document.getElementById("lang").addEventListener("click", function (e) {
 {
 const $ = id => document.getElementById(id);
 const TR = window.__ltT;   // translation; not "T", which is thickness, temperature or a plot margin below
-const VERSION = "1.6.1";
+const VERSION = "1.6.2";
 window.__ltVersion = 'v'+VERSION;
 $('ver').textContent = VERSION;
 const KSHOW = 0.9, MTF = 0.8;
@@ -2044,7 +2044,10 @@ const TIPS={
 // a tip's text: one paragraph per line, **bold**; built as nodes, never as HTML
 const tipFill=(el,s)=>{el.textContent='';for(const line of String(s).split(/\n+/)){const p=document.createElement('p');String(line).split('**').forEach((t,i)=>{if(!t)return;if(i%2){const b=document.createElement('b');b.textContent=t;p.append(b)}else p.append(t)});el.append(p)}};
 {const box=$('tipbox');let on=null;
-  const show=b=>{on=b;tipFill(box,window.__ltTip(b.dataset.k,TIPS[b.dataset.k]||''));box.hidden=false;b.setAttribute('aria-expanded','true');
+  const show=b=>{on=b;tipFill(box,window.__ltTip(b.dataset.k,TIPS[b.dataset.k]||''));const s=box.style;s.left=s.top='0';s.maxWidth=s.fontSize='';box.hidden=false;b.setAttribute('aria-expanded','true');
+    // a text taller than the window (a short laptop window, a small phone): a wider box up to 680 px, then a smaller font down to 11 px
+    for(let n=0,room=innerHeight-16,h=box.offsetHeight;h>room&&n<8;n++,h=box.offsetHeight){const w=box.offsetWidth,wm=Math.min(680,innerWidth-16);
+      if(w<wm-1)s.maxWidth=Math.min(wm,Math.ceil(w*h/room*1.1))+'px';else{const f=parseFloat(getComputedStyle(box).fontSize);if(f<=11)break;s.fontSize=Math.max(11,f*Math.sqrt(room/h)*.97)+'px'}}
     const r=b.getBoundingClientRect(),w=box.offsetWidth,h=box.offsetHeight;let x=Math.min(innerWidth-w-8,Math.max(8,r.left+r.width/2-w/2)),y=r.bottom+8;
     if(y+h>innerHeight-8)y=Math.max(8,r.top-h-8);box.style.left=x+'px';box.style.top=y+'px'};
   const hide=()=>{if(on)on.setAttribute('aria-expanded','false');on=null;box.hidden=true};
