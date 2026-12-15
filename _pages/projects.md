@@ -68,7 +68,7 @@ horizontal: false
 
 If you use [TEMPURA](/assets/livetem/) or its images in your work, please cite:
 
-> Vallejos-Burgos, F. (2026). _TEMPURA: live multislice HRTEM simulation in the web browser_ (Version 1.7.0) [Computer software]. Zenodo. [https://doi.org/10.5281/zenodo.25100499](https://doi.org/10.5281/zenodo.25100499)
+> Vallejos-Burgos, F. (2026). _TEMPURA: live multislice HRTEM simulation in the web browser_ (Version 1.8.0) [Computer software]. Zenodo. [https://doi.org/10.5281/zenodo.25229961](https://doi.org/10.5281/zenodo.25229961)
 
 If you use its 78 porous carbon models, please also cite Vallejos-Burgos _et al._, _Carbon_ 215 (2023) 118431, [doi:10.1016/j.carbon.2023.118431](https://doi.org/10.1016/j.carbon.2023.118431).
 
