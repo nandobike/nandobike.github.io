@@ -85,7 +85,7 @@ h2{font-size:15px;font-weight:600;margin:16px 0 8px;letter-spacing:0}
 .stage canvas{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%}
 .hint{position:absolute;left:10px;bottom:8px;font-size:13px;color:#a0aaa4;pointer-events:none}
 .seg{display:flex;flex-wrap:wrap;gap:4px}
-.view{margin-top:8px}
+.view{margin-top:8px;align-items:center}
 button,select{font:inherit;font-size:14px;color:var(--ink);background:var(--panel2);border:1px solid var(--line);border-radius:7px;padding:6px 11px;min-height:36px;cursor:pointer}
 button:hover,select:hover{border-color:var(--hover)}
 button:focus-visible,select:focus-visible,input:focus-visible,svg:focus-visible{outline:2px solid var(--phos);outline-offset:2px}
@@ -117,7 +117,9 @@ output.over{color:var(--hot)}
 .chip{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);padding:6px 14px;border-radius:99px;background:rgba(5,6,5,.72);color:#ffb35c;font:500 14px/1.3 var(--mono);pointer-events:none;display:flex;align-items:center;gap:8px}
 .chip::before{content:"";width:9px;height:9px;border-radius:50%;background:#ffb35c;animation:pulse .9s ease-in-out infinite}
 @media (prefers-reduced-motion:reduce){.stat.busy i,.chip::before{animation:none}}
-.row>.seg,.row>input{grid-column:1/-1}
+.row>.seg,.row>input,.row>.sl{grid-column:1/-1}
+.sl{display:flex;align-items:center;gap:3px}.sl input{flex:1;min-width:0}.lw .sl{flex:1}
+.stp{flex:none;min-height:30px;padding:0 9px;font-size:17px;line-height:1;color:var(--dim)}.stp:hover{color:var(--ink)}
 .row>.seg{margin-top:4px}
 output,.mono{font:500 14px/1.4 var(--mono);color:var(--ink);white-space:nowrap}
 input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:30px;background:transparent;margin:0;cursor:pointer}
@@ -202,12 +204,14 @@ input[type=range]::-moz-range-thumb{width:13px;height:13px;border-radius:50%;bac
 <main class="wrap deck">
   <section class="panel spec" aria-label="Specimen stage">
     <div class="stage" id="stage"><canvas id="bg"></canvas><canvas id="gl"></canvas><canvas id="ov"></canvas><div class="hint">Drag to tilt · Shift-drag to orbit</div></div>
-    <div class="seg view"><button id="vObl" aria-pressed="true">Oblique view</button><button id="vDet" aria-pressed="false">Camera's view</button></div>
+    <div class="seg view"><button id="vObl" aria-pressed="true">Oblique view</button><button id="vDet" aria-pressed="false">Camera's view</button><button class="tip" type="button" data-k="view" aria-label="What is this?">?</button></div>
+    <div class="seg view"><button id="vBeam">Beam along this view</button><button id="rst">Reset stage</button></div>
+    <p class="note" id="beamnote" hidden>β stops at ±70°: the beam runs along the nearest direction it can reach.</p>
     <h2>Specimen<button class="tip" type="button" data-k="spec" aria-label="What is this?">?</button></h2>
     <div class="pick"><button id="prev" aria-label="Previous structure">‹</button><select id="struct" aria-label="Structure"></select><button id="next" aria-label="Next structure">›</button></div>
     <p class="facts" id="facts"></p>
     <p class="elkey" id="elkey" hidden></p>
-    <div class="up"><label class="upbtn"><input type="file" id="upfile" accept=".xyz,.extxyz,.pdb,.ent,.txt"><span>Load your structure…</span></label><button class="tip" type="button" data-k="up" aria-label="What is this?">?</button></div>
+    <div class="up"><label class="upbtn"><input type="file" id="upfile"><span>Load your structure…</span></label><button class="tip" type="button" data-k="up" aria-label="What is this?">?</button></div>
     <p class="private" id="upprivate">🔒 Private: your file is read and simulated only on this computer, in this page. Nothing is uploaded or stored anywhere.</p>
     <div class="uppanel" id="uppanel" hidden>
       <p class="tinfo" id="upinfo"></p>
@@ -216,24 +220,23 @@ input[type=range]::-moz-range-thumb{width:13px;height:13px;border-radius:50%;bac
       <div class="seg" id="upmode"><button data-v="periodic">Periodic box</button><button data-v="iso">Isolated object</button></div>
       <div class="seg" id="uporg" role="group" aria-label="Placement of the box"><button data-v="auto">Automatic</button><button data-v="corner">Box from 0</button><button data-v="center">Box around 0</button></div>
     </div>
-    <div class="row" id="lsrow" hidden><span class="lab"><label for="ls">Layer spacing</label><button class="tip" type="button" data-k="ls" aria-label="What is this?">?</button></span><output id="lsv"></output><input type="range" class="lim" id="ls" min="2.8" max="8" step="0.01" value="3.35" style="--lo:7.69%;--hi:100%"></div>
+    <div class="row" id="lsrow" hidden><span class="lab"><label for="ls">Layer spacing</label><button class="tip" type="button" data-k="ls" aria-label="What is this?">?</button></span><output id="lsv"></output><span class="sl"><button class="stp" type="button" data-d="-1" aria-label="Step down">‹</button><input type="range" class="lim" id="ls" min="2.8" max="8" step="0.01" value="3.35" style="--lo:7.69%;--hi:100%"><button class="stp" type="button" data-d="1" aria-label="Step up">›</button></span></div>
     <p class="tinfo" id="lsi" hidden>Graphite 3.35 Å · turbostratic 3.44 Å · graphite oxide about 6–9 Å</p>
-    <div class="row" id="twrow" hidden><span class="lab"><label for="tw">Layer rotation</label><button class="tip" type="button" data-k="tw" aria-label="What is this?">?</button></span><output id="twv"></output><input type="range" id="tw" min="0" max="30" step="0.1" value="30"></div>
+    <div class="row" id="twrow" hidden><span class="lab"><label for="tw">Layer rotation</label><button class="tip" type="button" data-k="tw" aria-label="What is this?">?</button></span><output id="twv"></output><span class="sl"><button class="stp" type="button" data-d="-1" aria-label="Step down">‹</button><input type="range" id="tw" min="0" max="30" step="0.1" value="30"><button class="stp" type="button" data-d="1" aria-label="Step up">›</button></span></div>
     <p class="tinfo" id="twi" hidden>0° Bernal (AB) graphite · 30° fully turbostratic</p>
     <p class="note" id="lsnote" hidden>Squeezed below 3.2 Å: that takes pressures of several GPa.</p>
     <div class="row"><span class="lab"><label>Beam along cell axis</label><button class="tip" type="button" data-k="face" aria-label="What is this?">?</button></span><div class="seg" id="face"><button data-v="a">a</button><button data-v="b">b</button><button data-v="c">c</button></div></div>
     <div class="row"><span class="lab"><label>Specimen shape</label><button class="tip" type="button" data-k="shape" aria-label="What is this?">?</button></span><div class="seg" id="shape"><button data-v="film">Continuous film</button><button data-v="flake">Flake</button></div></div>
     <p class="note" id="flakenote" hidden>Past ±70° a continuous film would be microns thick along the beam, so the specimen is now a finite flake: the box on the stage.</p>
-    <div class="row"><span class="lab"><label for="ta">Tilt α</label><button class="tip" type="button" data-k="ta" aria-label="What is this?">?</button></span><output id="tav"></output><input type="range" class="lim" id="ta" min="-90" max="90" step="0.5" value="0" style="--lo:27.78%;--hi:72.22%"></div>
-    <div class="row"><span class="lab"><label for="tb">Tilt β</label><button class="tip" type="button" data-k="tb" aria-label="What is this?">?</button></span><output id="tbv"></output><input type="range" class="lim" id="tb" min="-70" max="70" step="0.5" value="0" style="--lo:28.57%;--hi:71.43%"></div>
+    <div class="row"><span class="lab"><label for="ta">Tilt α</label><button class="tip" type="button" data-k="ta" aria-label="What is this?">?</button></span><output id="tav"></output><span class="sl"><button class="stp" type="button" data-d="-1" aria-label="Step down">‹</button><input type="range" class="lim" id="ta" min="-90" max="90" step="0.5" value="0" style="--lo:27.78%;--hi:72.22%"><button class="stp" type="button" data-d="1" aria-label="Step up">›</button></span></div>
+    <div class="row"><span class="lab"><label for="tb">Tilt β</label><button class="tip" type="button" data-k="tb" aria-label="What is this?">?</button></span><output id="tbv"></output><span class="sl"><button class="stp" type="button" data-d="-1" aria-label="Step down">‹</button><input type="range" class="lim" id="tb" min="-70" max="70" step="0.5" value="0" style="--lo:28.57%;--hi:71.43%"><button class="stp" type="button" data-d="1" aria-label="Step up">›</button></span></div>
     <p class="note" id="tiltnote" hidden>Beyond a standard double-tilt holder (α ±40°, β ±30°): possible here, not on most microscopes.</p>
-    <div class="row"><span class="lab"><label for="th">Thickness</label><button class="tip" type="button" data-k="th" aria-label="What is this?">?</button></span><output id="thv"></output><input type="range" id="th" min="2" max="10" step="0.1" value="5"></div>
-    <div class="row"><span class="lab"><label for="tk">Temperature</label><button class="tip" type="button" data-k="tk" aria-label="What is this?">?</button></span><output id="tkv"></output><input type="range" class="lim" id="tk" min="4" max="3000" step="1" value="293" style="--lo:0%;--hi:52.40%"></div>
+    <div class="row"><span class="lab"><label for="th">Thickness</label><button class="tip" type="button" data-k="th" aria-label="What is this?">?</button></span><output id="thv"></output><span class="sl"><button class="stp" type="button" data-d="-1" aria-label="Step down">‹</button><input type="range" id="th" min="2" max="10" step="0.1" value="5"><button class="stp" type="button" data-d="1" aria-label="Step up">›</button></span></div>
+    <div class="row"><span class="lab"><label for="tk">Temperature</label><button class="tip" type="button" data-k="tk" aria-label="What is this?">?</button></span><output id="tkv"></output><span class="sl"><button class="stp" type="button" data-d="-1" aria-label="Step down">‹</button><input type="range" class="lim" id="tk" min="4" max="3000" step="1" value="293" style="--lo:0%;--hi:52.40%"><button class="stp" type="button" data-d="1" aria-label="Step up">›</button></span></div>
     <p class="tinfo" id="tki"></p>
     <p class="note" id="tknote" hidden>Hotter than a heating holder reaches (about 1300 °C). Real carbon would also start to anneal; here only the vibrations grow.</p>
     <div class="bels" id="bels" hidden></div>
     <p class="tinfo" id="belnote" hidden>Only carbon's vibration follows the temperature. Other elements keep the B set here (0.5 Å² unless you change it). Absorption by thermal diffuse scattering is not calculated, which matters most for heavy elements.</p>
-    <button class="full" id="rst">Reset stage</button>
   </section>
 
   <section class="scope" aria-label="Viewing screen">
@@ -242,7 +245,7 @@ input[type=range]::-moz-range-thumb{width:13px;height:13px;border-radius:50%;bac
     <div class="bar"><div class="seg" id="scrview" role="group" aria-label="On the screen"><button data-v="img">Image</button><button data-v="fft">FFT</button></div><div class="seg" id="tool" role="group" aria-label="Dragging on the screen"><button data-v="pan">Move</button><button data-v="line">Line profile</button><button data-v="sq">FFT of a square</button></div><button id="bWhole" hidden>FFT of the whole field</button><button class="tip" type="button" data-k="meas" aria-label="What is this?">?</button></div>
     <div class="ctfbox" id="measbox" hidden><div class="ctfhead"><h2><span id="mtitle" data-raw></span><button class="tip" type="button" data-k="prof" aria-label="What is this?">?</button></h2><span id="mread" role="status" data-raw></span></div>
       <div class="fig prof"><canvas id="prof" tabindex="0" role="group" aria-label="Profile with markers A and B"></canvas></div>
-      <div class="mctl"><div class="seg" id="pkind" hidden><button data-v="line">Line</button><button data-v="rad">Radial average</button></div><button id="bSnap" aria-pressed="true">Snap to peaks</button><button id="bLog" aria-pressed="true" hidden>Log scale</button><label class="lw" id="lwrow"><span>Line width</span><input type="range" id="lw" min="0" max="2" step="0.1" value="0.5"><output id="lwv"></output></label><button id="bCSV">Save CSV</button><button id="bNoLine">Remove line</button></div></div>
+      <div class="mctl"><div class="seg" id="pkind" hidden><button data-v="line">Line</button><button data-v="rad">Radial average</button></div><button id="bSnap" aria-pressed="true">Snap to peaks</button><button id="bLog" aria-pressed="true" hidden>Log scale</button><label class="lw" id="lwrow"><span>Line width</span><span class="sl"><button class="stp" type="button" data-d="-1" aria-label="Step down">‹</button><input type="range" id="lw" min="0" max="2" step="0.1" value="0.5"><button class="stp" type="button" data-d="1" aria-label="Step up">›</button></span><output id="lwv"></output></label><button id="bCSV">Save CSV</button><button id="bNoLine">Remove line</button></div></div>
     <div class="bar"><button id="bPub">Publication image</button><button class="tip" type="button" data-k="pub" aria-label="What is this?">?</button><span class="perf" style="margin-left:auto" id="perf"></span></div>
     <p class="note" id="qnote" hidden></p>
     <div class="ctfbox"><div class="ctfhead"><h2>Contrast transfer function<button class="tip" type="button" data-k="ctf" aria-label="What is this?">?</button></h2><span id="res"></span></div><div class="fig"><canvas id="ctf"></canvas></div></div>
@@ -257,12 +260,12 @@ input[type=range]::-moz-range-thumb{width:13px;height:13px;border-radius:50%;bac
       <div><div class="small lab">Focus<button class="tip" type="button" data-k="df" aria-label="What is this?">?</button></div><div class="big" id="dfv"></div><div class="small" id="dfs"></div>
         <div class="seg"><button id="sch">Scherzer</button><button id="gau">Gaussian</button></div></div>
     </div>
-    <div class="row"><span class="lab"><label for="cs">Spherical aberration Cs</label><button class="tip" type="button" data-k="cs" aria-label="What is this?">?</button></span><output id="csv"></output><input type="range" id="cs" min="0" max="2" step="0.01" value="0.5"></div>
-    <div class="row"><span class="lab"><label for="sp">Focus spread</label><button class="tip" type="button" data-k="sp" aria-label="What is this?">?</button></span><output id="spv"></output><input type="range" id="sp" min="0" max="8" step="0.1" value="2.8"></div>
-    <div class="row"><span class="lab"><label for="dv">Beam divergence</label><button class="tip" type="button" data-k="dv" aria-label="What is this?">?</button></span><output id="dvv"></output><input type="range" id="dv" min="0" max="3" step="0.05" value="1"></div>
+    <div class="row"><span class="lab"><label for="cs">Spherical aberration Cs</label><button class="tip" type="button" data-k="cs" aria-label="What is this?">?</button></span><output id="csv"></output><span class="sl"><button class="stp" type="button" data-d="-1" aria-label="Step down">‹</button><input type="range" id="cs" min="0" max="2" step="0.01" value="0.5"><button class="stp" type="button" data-d="1" aria-label="Step up">›</button></span></div>
+    <div class="row"><span class="lab"><label for="sp">Focus spread</label><button class="tip" type="button" data-k="sp" aria-label="What is this?">?</button></span><output id="spv"></output><span class="sl"><button class="stp" type="button" data-d="-1" aria-label="Step down">‹</button><input type="range" id="sp" min="0" max="8" step="0.1" value="2.8"><button class="stp" type="button" data-d="1" aria-label="Step up">›</button></span></div>
+    <div class="row"><span class="lab"><label for="dv">Beam divergence</label><button class="tip" type="button" data-k="dv" aria-label="What is this?">?</button></span><output id="dvv"></output><span class="sl"><button class="stp" type="button" data-d="-1" aria-label="Step down">‹</button><input type="range" id="dv" min="0" max="3" step="0.05" value="1"><button class="stp" type="button" data-d="1" aria-label="Step up">›</button></span></div>
     <div class="row"><span class="lab"><label>Objective aperture</label><button class="tip" type="button" data-k="ap" aria-label="What is this?">?</button></span><div class="seg" id="ap"><button data-v="0">Out</button><button data-v="20">20 mrad</button><button data-v="12">12 mrad</button><button data-v="6">6 mrad</button></div></div>
     <h2>Camera<button class="tip" type="button" data-k="cam" aria-label="What is this?">?</button></h2>
-    <div class="row"><span class="lab"><label for="ds">Dose</label><button class="tip" type="button" data-k="ds" aria-label="What is this?">?</button></span><output id="dsv"></output><input type="range" id="ds" min="1.5" max="5" step="0.05" value="4"></div>
+    <div class="row"><span class="lab"><label for="ds">Dose</label><button class="tip" type="button" data-k="ds" aria-label="What is this?">?</button></span><output id="dsv"></output><span class="sl"><button class="stp" type="button" data-d="-1" aria-label="Step down">‹</button><input type="range" id="ds" min="1.5" max="5" step="0.05" value="4"><button class="stp" type="button" data-d="1" aria-label="Step up">›</button></span></div>
     <div class="seg"><button id="bNoise" aria-pressed="true">Shot noise</button><button id="bLive" aria-pressed="true">Live frames</button></div>
     <h2>Presets<button class="tip" type="button" data-k="pre" aria-label="What is this?">?</button></h2>
     <div class="presets" id="presets"></div>
@@ -274,7 +277,7 @@ input[type=range]::-moz-range-thumb{width:13px;height:13px;border-radius:50%;bac
   <p>Tilt α goes to ±90° and β to ±70°, past what a standard holder allows (beyond ±70° the film becomes a finite flake); at high tilt the slices are made thicker (shown under the screen) to keep the simulation live.</p>
   <p>The simulated window extends past the field on every side by a margin that follows the optics (2.4 nm at the starting conditions), so tilted films have no wrap-around seams in the field.</p>
   <p>At zero tilt, with the beam along c and one cell of thickness, the image matches the gallery's HRTEM view, which in turn correlates at r ≈ 0.93 with the paper's MacTempas images.</p>
-  <p data-html><b>Physics</b><br><b>Scattering</b>: Kirkland's scattering factors (Z = 1–103).<br><b>Imaging</b>: phase grating and Fresnel propagation with a 2/3 band limit.<br><b>Thermal vibrations</b>: Debye–Waller damping, with B from a Debye model calibrated to B = 0.5 Å² at 20 °C (θ<sub>D</sub> ≈ 800 K).<br><b>Focal spread</b>: averaged over 7 Gauss–Hermite foci.<br><b>Divergence</b>: averaged over the directions of the beam to second order in the angle, in six coherent waves per focus, with what they leave out added back as a uniform term.<br><b>Noise</b>: Poisson at the set dose, seen through a detector with a 0.8 Å⁻¹ Gaussian MTF.</p>
+  <p data-html><b>Physics</b><br><b>Scattering</b>: Kirkland's scattering factors (Z = 1–103).<br><b>Imaging</b>: phase grating and Fresnel propagation with a 2/3 band limit.<br><b>Thermal vibrations</b>: Debye–Waller damping, with B from a Debye model calibrated to B = 0.5 Å² at 20 °C (θ<sub>D</sub> ≈ 820 K).<br><b>Focal spread</b>: averaged over 7 Gauss–Hermite foci.<br><b>Divergence</b>: averaged over the directions of the beam to second order in the angle, in six coherent waves per focus, with what they leave out added back as a uniform term.<br><b>Noise</b>: Poisson at the set dose, seen through a detector with a 0.8 Å⁻¹ Gaussian MTF.</p>
   <p class="legal"><span>© 2026 Fernando Vallejos-Burgos · made with the assistance of Claude Opus 5.5 · v<span id="ver"></span></span>
     <span>Code: BSD 3-Clause License · structures: CC BY 4.0 · <a href="LICENSE.txt">LICENSE.txt</a> · <a href="https://doi.org/10.5281/zenodo.24748139">doi:10.5281/zenodo.24748139</a> · <a href="https://vallejos.cl/">vallejos.cl</a></span></p>
 </footer>
@@ -370,7 +373,7 @@ var JA = {
 "Beyond a standard double-tilt holder (α ±40°, β ±30°): possible here, not on most microscopes.": "像の作成は可能ですが、標準的な二軸傾斜ホルダーの範囲（α ±40°、β ±30°）を超えています。",
 "Thickness": "厚さ", "Temperature": "温度",
 "Hotter than a heating holder reaches (about 1300 °C). Real carbon would also start to anneal; here only the vibrations grow.": "加熱ホルダーの到達温度（約1300 °C）を超えています。実際の炭素ではアニールも始まりますが、ここでは原子の振動だけが大きくなります。",
-"Reset stage": "ステージを初期位置に戻す",
+"Reset stage": "ステージを初期位置に戻す", "Beam along this view": "この視線方向から電子線を入射", "β stops at ±70°: the beam runs along the nearest direction it can reach.": "βは±70°までです。電子線は、届く範囲で最も近い方向から入射します。", "Step down": "1目盛り下げる", "Step up": "1目盛り上げる",
 // screen
 "Computing the exit wave…": "出射波を計算しています…", "Computing…": "計算中…", "Live FFT": "ライブFFT", "Phosphor screen": "蛍光板", "Starting…": "起動中…",
 "Publication image": "論文掲載用画像", "Contrast transfer function": "コントラスト伝達関数（CTF）",
@@ -382,7 +385,7 @@ var JA = {
 "Camera": "カメラ", "Dose": "電子線量", "Shot noise": "ショットノイズ", "Live frames": "ライブ更新", "Presets": "プリセット",
 // footer
 "The specimen is a film cut from the periodic structure, perpendicular to the chosen cell axis, and laterally continuous. The double-tilt holder turns it in the fixed vertical beam, so the beam's path through the film grows as 1/cos(tilt).": "試料は、周期構造を、選んだセル軸に垂直に切り出した、面内に連続する膜です。電子線は鉛直方向に固定されており、二軸傾斜ホルダーで試料を傾けます。傾けるほど、電子線が膜の中を通る距離は1/cos(傾斜角)に比例して長くなります。", "Tilt α goes to ±90° and β to ±70°, past what a standard holder allows (beyond ±70° the film becomes a finite flake); at high tilt the slices are made thicker (shown under the screen) to keep the simulation live.": "傾斜の範囲はαが±90°、βが±70°までで、標準的なホルダーを超えています（±70°を超えると、膜は有限のフレークになります）。大きく傾けたときは、リアルタイム性を保つため、計算のスライスを厚くします（厚さはスクリーンの下に表示）。", "The simulated window extends past the field on every side by a margin that follows the optics (2.4 nm at the starting conditions), so tilted films have no wrap-around seams in the field.": "計算領域は、視野の四方に余白をとっています（余白は光学条件で決まり、初期条件では2.4 nm）。そのため、傾斜した膜でも、視野内に周期境界の継ぎ目は現れません。", "At zero tilt, with the beam along c and one cell of thickness, the image matches the gallery's HRTEM view, which in turn correlates at r ≈ 0.93 with the paper's MacTempas images.": "傾斜0°、電子線をc軸に平行、厚さ1セルにすると、像はギャラリーのHRTEM表示と一致します。この表示は、論文のMacTempasによる像と、相関係数r ≈ 0.93で一致します。",
-"<b>Physics</b><br><b>Scattering</b>: Kirkland's scattering factors (Z = 1–103).<br><b>Imaging</b>: phase grating and Fresnel propagation with a 2/3 band limit.<br><b>Thermal vibrations</b>: Debye–Waller damping, with B from a Debye model calibrated to B = 0.5 Å² at 20 °C (θ<sub>D</sub> ≈ 800 K).<br><b>Focal spread</b>: averaged over 7 Gauss–Hermite foci.<br><b>Divergence</b>: averaged over the directions of the beam to second order in the angle, in six coherent waves per focus, with what they leave out added back as a uniform term.<br><b>Noise</b>: Poisson at the set dose, seen through a detector with a 0.8 Å⁻¹ Gaussian MTF.": "<b>物理モデル</b><br><b>散乱</b>: Kirklandの散乱因子（Z = 1–103）を使います。<br><b>像の計算</b>: 位相格子とフレネル伝播（2/3の帯域制限）を用います。<br><b>熱振動</b>: デバイ・ワラー因子で減衰させます。Bはデバイモデルから求め、20 °CでB = 0.5 Å²（θ<sub>D</sub> ≈ 800 K）になるよう較正しています。<br><b>焦点の広がり</b>: 7点のガウス・エルミート求積で平均します。<br><b>照射角の広がり</b>: 電子線の方向について、角度の2次まで平均します（焦点ごとに6個のコヒーレント波）。取り込めなかった強度は、一様な項として補います。<br><b>ノイズ</b>: 設定した線量に応じたポアソンノイズです。検出器は、0.8 Å⁻¹のガウス型MTFを想定しています。",
+"<b>Physics</b><br><b>Scattering</b>: Kirkland's scattering factors (Z = 1–103).<br><b>Imaging</b>: phase grating and Fresnel propagation with a 2/3 band limit.<br><b>Thermal vibrations</b>: Debye–Waller damping, with B from a Debye model calibrated to B = 0.5 Å² at 20 °C (θ<sub>D</sub> ≈ 820 K).<br><b>Focal spread</b>: averaged over 7 Gauss–Hermite foci.<br><b>Divergence</b>: averaged over the directions of the beam to second order in the angle, in six coherent waves per focus, with what they leave out added back as a uniform term.<br><b>Noise</b>: Poisson at the set dose, seen through a detector with a 0.8 Å⁻¹ Gaussian MTF.": "<b>物理モデル</b><br><b>散乱</b>: Kirklandの散乱因子（Z = 1–103）を使います。<br><b>像の計算</b>: 位相格子とフレネル伝播（2/3の帯域制限）を用います。<br><b>熱振動</b>: デバイ・ワラー因子で減衰させます。Bはデバイモデルから求め、20 °CでB = 0.5 Å²（θ<sub>D</sub> ≈ 820 K）になるよう較正しています。<br><b>焦点の広がり</b>: 7点のガウス・エルミート求積で平均します。<br><b>照射角の広がり</b>: 電子線の方向について、角度の2次まで平均します（焦点ごとに6個のコヒーレント波）。取り込めなかった強度は、一様な項として補います。<br><b>ノイズ</b>: 設定した線量に応じたポアソンノイズです。検出器は、0.8 Å⁻¹のガウス型MTFを想定しています。",
 "made with the assistance of Claude Opus 5.5": "Claude Opus 5.5の支援により制作",
 "Code: BSD 3-Clause License": "コード: BSD 3-Clauseライセンス", "structures: CC BY 4.0 ·": "構造データ: CC BY 4.0 ·",
 // readouts
@@ -411,7 +414,6 @@ var JA = {
 "Corrected 80 kV": "収差補正80 kV", "Cs 0.01 mm, low spread": "Cs 0.01 mm、焦点の広がりが小さい", "Low dose": "低線量", "300 e/Å², live frames": "300 e/Å²、ライブ更新",
 "Lattice filter": "格子フィルター", "12 mrad aperture": "12 mradの絞り", "Hot stage": "加熱ステージ", "Corrected 80 kV at 1300 °C": "収差補正80 kV、1300 °C",
 // your structure: messages
-"The cell is neither rectangular nor hexagonal (a = b at 120° or 60°, c perpendicular to both). Other cells are not supported for now.": "セルが直方体でも六方晶（a = b、なす角 120° または 60°、c はその両方に垂直）でもありません。現在、ほかのセルには対応していません。",
 "The hexagonal cell is converted to a rectangular one with twice the atoms.": "六方晶のセルを、原子数が 2 倍の直方体のセルに変換しました。",
 "The cell has a zero or negative edge.": "セルの辺の長さが 0 または負です。",
 "Not an xyz file: line 1 should be the number of atoms.": "xyz ファイルではありません。1 行目は原子数でなければなりません。",
@@ -422,7 +424,6 @@ var JA = {
 "Line {0}: could not read the CRYST1 cell.": "{0} 行目: CRYST1 のセルを読み取れません。",
 "Only the first frame of the file is used.": "ファイルの最初のフレームだけを使います。",
 "Only the first model of the file is used.": "ファイルの最初のモデルだけを使います。",
-"The PDB cell (α {0}°, β {1}°, γ {2}°) is neither rectangular nor hexagonal. Other cells are not supported for now.": "PDB のセル（α {0}°、β {1}°、γ {2}°）は直方体でも六方晶でもありません。現在、ほかのセルには対応していません。",
 "No ATOM or HETATM records in the PDB file.": "PDB ファイルに ATOM または HETATM の行がありません。",
 "Atom type {0} is read as carbon (a file with a single numeric atom type).": "原子種 {0} を炭素として読み込みます（数値の原子種が 1 種類だけのファイル）。",
 "The atom types are numbers, read as atomic numbers.": "原子種が数値なので、原子番号として読み込みます。",
@@ -452,18 +453,60 @@ var JA = {
 "{0} pairs of atoms are closer than 0.6 Å: check the box (periodic copies may overlap).": "{0} 組の原子間距離が 0.6 Å 未満です。セルを確認してください（周期像が重なっている可能性があります）。",
 "{0} pairs of atoms are closer than 0.6 Å.": "{0} 組の原子間距離が 0.6 Å 未満です。", "Over 1000": "1000 以上",
 "isolated object in vacuum": "真空中の孤立した物体", "periodic box {0} nm": "周期セル {0} nm", "{0} carbon atoms": "炭素 {0} 原子", "no periodic box in the file": "ファイルに周期セルの情報なし",
+"This cell has no rectangular supercell within 20 nm and 300,000 atoms, even with its angles changed by up to 0.6°. Use another setting of the cell, or cut a rectangular piece.": "角度を最大 0.6° 変えても、20 nm 以内・300,000 原子以内に、このセルの直方体スーパーセルが見つかりません。別の設定のセルを使うか、直方体の部分を切り出してください。",
+"The supercell of this cell came out wrong (an error of the page). Please report the file.": "このセルのスーパーセルを正しく作れませんでした（ページの不具合です）。ファイルとともにご報告ください。",
+"The cell lengths and angles do not make a cell.": "セルの長さと角度からセルを作れません。",
+"Could not read the symmetry operator \"{0}\".": "対称操作 \"{0}\" を読み取れません。",
+"No atom sites in the CIF (_atom_site_fract_x, y, z).": "CIF に原子位置（_atom_site_fract_x, y, z）がありません。",
+"Could not read {0} in the CIF.": "CIF の{0}を読み取れません。",
+"the cell lengths": "セルの長さ",
+"the cell angles": "セルの角度",
+"the atom coordinates": "原子座標",
+"the occupancies": "占有率",
+"The CIF has fractional coordinates but no cell (_cell_length_a, b, c).": "CIF に分率座標がありますが、セル（_cell_length_a, b, c）がありません。",
+"The CIF names the space group ({0}) but does not list its symmetry operators. Save it with them (_space_group_symop_operation_xyz), as most programs and databases do, or expanded to P1.": "CIF に空間群（{0}）の名前はありますが、対称操作の一覧がありません。多くのプログラムやデータベースと同じく対称操作（_space_group_symop_operation_xyz）を含めて保存するか、P1 に展開して保存してください。",
+"The CIF names no elements (_atom_site_type_symbol or _atom_site_label).": "CIF に元素（_atom_site_type_symbol または _atom_site_label）がありません。",
+"Not a POSCAR file: line 2 should be the scale factor and lines 3 to 5 the cell vectors.": "POSCAR ファイルではありません。2 行目は倍率、3〜5 行目はセルベクトルのはずです。",
+"Not a POSCAR file: the line of atom counts is missing.": "POSCAR ファイルではありません。原子数の行がありません。",
+"The POSCAR has no line of element symbols (VASP 4 format). Add one above the line of atom counts.": "POSCAR に元素記号の行がありません（VASP 4 形式）。原子数の行の上に追加してください。",
+"The POSCAR lists {0} element symbols but {1} atom counts.": "POSCAR の元素記号は {0} 個ですが、原子数は {1} 個です。",
+"The POSCAR says {0} atoms, but has only {1} positions.": "POSCAR には原子が {0} 個とありますが、座標は {1} 個しかありません。",
+"Not a LAMMPS data file: no \"atoms\" line in its header.": "LAMMPS の data ファイルではありません。ヘッダーに \"atoms\" の行がありません。",
+"The LAMMPS data file has no Atoms section.": "LAMMPS の data ファイルに Atoms セクションがありません。",
+"The LAMMPS data file has no box (xlo xhi, ylo yhi and zlo zhi lines).": "LAMMPS の data ファイルにセル（xlo xhi、ylo yhi、zlo zhi の行）がありません。",
+"The header says {0} atoms, but the Atoms section has {1} lines.": "ヘッダーには原子が {0} 個とありますが、Atoms セクションは {1} 行です。",
+"The atom style \"{0}\" is not read; the page reads atomic, charge, molecular, bond, angle, full and sphere.": "atom style \"{0}\" は読み込めません。読み込めるのは atomic、charge、molecular、bond、angle、full、sphere です。",
+"The Atoms section has {0} columns and names no atom style; add it as a comment (\"Atoms # full\").": "Atoms セクションは {0} 列で、atom style の指定がありません。コメントとして追加してください（\"Atoms # full\"）。",
+"Line {0} of the Atoms section: could not read the coordinates.": "Atoms セクションの {0} 行目: 座標を読み取れません。",
+"The atom types have no elements: add a Masses section (or Atom Type Labels) to the data file.": "原子タイプに元素が対応していません。data ファイルに Masses セクション（または Atom Type Labels）を追加してください。",
+"The cell is neither rectangular nor hexagonal: {0} cells make a rectangular supercell of {1} Å.": "セルが直方体でも六方晶でもないため、{0} 個のセルから {1} Å の直方体スーパーセルを作りました。",
+"The cell is turned to a rectangular one of the same lattice.": "セルを、同じ格子の直方体セルに取り替えました。",
+"Its angles are set to 90°, a change of up to {0}°.": "その角度を 90° にしました（変化は最大 {0}°）。",
+"Only the first structure of the file (data_{0}) is used.": "ファイルの最初の構造（data_{0}）だけを使います。",
+"The CIF gives no symmetry: the atoms are used as listed (P1).": "CIF に対称性の記載がないため、原子を記載どおりに使います（P1）。",
+"{0} sites have an occupancy below 1: each of their atoms is kept at random with that probability, independently in every copy of the cell.": "{0} か所の占有率が 1 未満です。これらのサイトの原子は、セルの複製ごとに独立に、その確率でランダムに残します。",
+"The cell is repeated {0} to {1} nm and its partly occupied sites are filled at random in each copy: {2} of {3} atoms are kept.": "セルを {0} 回繰り返して {1} nm にし、部分占有のサイトは複製ごとにランダムに埋めました。{3} 個の原子のうち {2} 個を残しています。",
+"The partly occupied sites are filled at random: {0} of {1} atoms are kept.": "部分占有のサイトはランダムに埋めました。{1} 個の原子のうち {0} 個を残しています。",
+"No atoms are left: every site has an occupancy of zero.": "原子が残りません。すべてのサイトの占有率が 0 です。",
+"{0} symmetry operators applied: {1} sites give {2} atoms.": "{0} 個の対称操作を適用し、{1} サイトから {2} 個の原子を得ました。",
+"The element symbols are taken from the first line (VASP 4 format).": "元素記号は 1 行目から読み取りました（VASP 4 形式）。",
+"The Atoms section names no atom style; it is read as {0}.": "Atoms セクションに atom style の指定がないため、{0} として読み込みました。",
+"Atom types read from their masses: {0}.": "原子タイプを質量から決めました: {0}。",
+"Atom type {0} is read as carbon (a file with a single atom type and no masses).": "原子タイプ {0} を炭素として読み込みました（原子タイプが 1 種類で、質量のないファイル）。",
+"LAMMPS data": "LAMMPS data ファイル",
 "box xyz": "セル付き xyz", "extended xyz": "拡張 xyz",
 "The file is {0} MB; the limit is {1} MB.": "ファイルは {0} MB です。上限は {1} MB です。", "Could not read the file.": "ファイルを読み取れません。",
 // "?" tips, by their data-k
-"tip:up": "原子構造ファイルを読み込みます（ページ上へのドロップも可）。ファイルは非公開です。読み込みも計算も使用中のPC内で行い、サーバーへの送信も保存もしません（再読み込みすると消えます）。\n**対応形式**: xyz（2行目に周期セルLx Ly Lz (Å)を記載）、拡張xyz（Lattice=\"…\" を含む）、PDB（CRYST1のセルを含む）。原子番号103までの全元素を計算できます。未知の元素記号があると読み込めません。\n**セル**: セル情報のない構造は、真空中の孤立した物体として扱い、自由に回転できるフレークとして結像します。周期構造なら、セルを入力して「周期セル」を選んでください。小さいセルは4 nm以上になるまで繰り返します。対応するセルは直方体と六方晶（a = b、なす角120°または60°）で、六方晶は原子数が2倍の直方体に変換されます。\n**配置**: 「自動」では、セルの中央（座標が0〜Lまたは−L/2〜L/2）を視野の中央に置きます。周囲に6 Å以上の空きがある物体は、中央に寄せます。「0から始まるセル」「0を中心とするセル」では、ファイルの座標のまま配置します。電子線は座標の小さい側から入射します。メニューの多孔質炭素は0を中心に置いているため、同じファイルを「0から始まるセル」で読み込むと、半セルずれた像になります。",
+"tip:up": "原子構造ファイルを読み込みます（ページ上へのドロップも可）。ファイルは非公開です。読み込みも計算も使用中のPC内で行い、サーバーへの送信も保存もしません（再読み込みすると消えます）。\n**対応形式**: xyz（2行目に周期セルLx Ly Lz (Å)を記載）、拡張xyz（Lattice=\"…\" を含む）、PDB（CRYST1のセルを含む）、CIF（対称操作を適用します）、VASPのPOSCARまたはCONTCAR、LAMMPSのdataファイル（長さの単位はÅ。元素はType Labelsまたは質量から決めます）。原子番号103までの全元素を計算できます。未知の元素記号があると読み込めません。\n**セル**: セル情報のない構造は、真空中の孤立した物体として扱い、自由に回転できるフレークとして結像します。周期構造なら、セルを入力して「周期セル」を選んでください。小さいセルは4 nm以上になるまで繰り返します。どのセルでも使えます。直方体でないセルは、同じ結晶の最小の直方体スーパーセルに置き換えます（六方晶は原子数が2倍のセル）。正確な直方体スーパーセルがない場合は、角度が90°から0.6°以内のものを90°にして使い、その変化量を表示します。CIFで占有率が1未満のサイトは、ランダムに埋めます（同じファイルなら常に同じ結果）。そのときセルは8 nm以上になるまで繰り返し、複製ごとに独立に埋めます。\n**配置**: 「自動」では、セルの中央（座標が0〜Lまたは−L/2〜L/2）を視野の中央に置きます。周囲に6 Å以上の空きがある物体は、中央に寄せます。「0から始まるセル」「0を中心とするセル」では、ファイルの座標のまま配置します。電子線は座標の小さい側から入射します。メニューの多孔質炭素は0を中心に置いているため、同じファイルを「0から始まるセル」で読み込むと、半セルずれた像になります。",
 "tip:spec": "**参照結晶**: 黒鉛、ナノチューブなど。横から見た向きで開きます。層やチューブの軸方向から見るには、電子線をcに切り替えてください。\n**ねじれた炭素・曲がった炭素**: ツイスト二層グラフェン（モアレがセル内で繰り返す整合角）、乱層構造黒鉛（層のねじれ量をスライダーで変えられます）、6層のオニオン、4層のナノコーン、シュワルツァイト（Schwarz P曲面上の負曲率炭素）。\n**酸化黒鉛**: 酸化でできる、深さ1層分のくぼみ（ピット）のモデルです。HennigらやYangらが金を付けて観察した研究にならっています。O2で酸化すると円形、原子状酸素で酸化すると六角形になります。縁に金粒子を付けたものと、付けていないものがあります。金粒子の大きさは仮定値です。\n**格子欠陥（Throwerにならう）**: グラフェンのStone–Thrower–Wales欠陥、黒鉛の格子間原子ループと空孔ループの断面（LCBOPポテンシャルで構造緩和）。\n**硫黄鎖**: 二層ナノチューブ内の硫黄鎖（Fujimoriらの研究）。\n**フタロシアニン**: グラフェン上のCoPcと、積層軸方向から見たα-CuPcの微結晶。CoPcの単位格子はSTMの測定値で、グラフェン/Ir(111)上はHämäläinen、黒鉛上はSchefflerによります。線量を上げると、まず金属原子が見えてきます。\n**その他**: 窒化ホウ素、二硫化モリブデン、チタン酸ストロンチウム、金。\n**仮想炭素**: 不規則炭素の周期ボックス78種類（それぞれ密度を併記）。\n‹ › ボタン、またはリスト上の矢印キーで、順番に切り替えられます。",
 "tip:face": "傾斜させる前に、電子線方向に向ける周期セルの辺を選びます。試料の膜は、その軸に垂直に切り出されます。",
-"tip:ta": "ホルダー軸(x)まわりの試料の傾斜で、±90°まで傾けられます。標準的な二軸傾斜ホルダーは約±40°、トモグラフィー用ホルダーは±70°以上です。スライダーのオレンジ色の部分は、標準的なホルダーでは届かない範囲です。膜を通る電子線の経路は、1/cos(傾斜角)に比例して長くなります。±70°を超えると試料は有限のフレークになり、90°では端面を横から見る向きになります。",
+"tip:view": "**斜めから見る**: ステージを横から見た図で、電子線は上から入射します。ドラッグで試料を傾けます。Shift+ドラッグ（または右ドラッグ）では、視点が試料のまわりを上下左右どの方向にも回り、真上や真下も通ります。視点を回しても像は変わりません。\n**カメラ視点**: カメラから電子線をさかのぼって見た試料で、スクリーンの像と同じ向きです。\n**この視線方向から電子線を入射**: 斜めから見た図の視線に沿って電子線が通るように試料を傾け（αとβ）、その像をスクリーンに表示します。決まるのは方向だけで、電子線まわりの像の回転は決まりません。βは±70°までです。\n**ステージを初期位置に戻す**: 傾斜なし、厚さ1セル、最初の斜めからの視点に戻します。\nステージの左上のαとβは傾斜軸、右下のa、b、cはセルの軸で、セルの軸は試料と一緒に回ります。",
+"tip:ta": "ホルダーのα軸まわりの試料の傾斜で、±90°まで傾けられます。α軸は顕微鏡に固定されていて、スクリーンの像では左右方向に走り、ステージの左上に描かれています。セルの軸ではありません（a、b、cは右下に描かれています）。標準的な二軸傾斜ホルダーは約±40°、トモグラフィー用ホルダーは±70°以上です。スライダーのオレンジ色の部分は、標準的なホルダーでは届かない範囲です。膜を通る電子線の経路は、1/cos(傾斜角)に比例して長くなります。±70°を超えると試料は有限のフレークになり、90°では端面を横から見る向きになります。",
 "tip:shape": "**連続膜**: 面内に無限に広がる、実際の薄膜のような試料です。傾けると、電子線が膜の中を通る距離が1/cos(傾斜角)に比例して長くなります。\n**フレーク**: 視野と同じ大きさの、有限サイズの試料片です（ステージ上の枠）。真横になるまで傾けられます。\nαの傾斜が±70°を超えると、自動的にフレークに切り替わります。",
 "tip:tw": "乱層構造黒鉛で、層の回転を設定します（最大θ）。各層は、±θの範囲内でランダムに決まった角度（固定）だけ、層ごとにランダムな点を中心に回転します。θ = 0°はBernal (AB)積層の黒鉛、30°ではあらゆる向きをとり得ます。\n**電子線をcに平行にした場合**: モアレが変化し、FFTのスポットがリング状に広がります。\n**横から見た場合（電子線をaに平行）**: 0.34 nmの縞は残り、面内の格子は見えなくなっていきます。\n回転した層はセルの端で周期的につながらないため、像の端で切れています。大きく傾斜すると、この継ぎ目が見えることがあります。",
 "tip:ls": "黒鉛の層間隔です。天然黒鉛は3.35 Å、乱層構造炭素は約3.44 Å、層間化合物や酸化黒鉛では6–9 Åに達します。0.34 nmの縞やFFTのリングが移動する様子を観察できます。3.2 Å（オレンジ色）より小さくするには、GPa級の圧力が必要です。",
 "tip:pub": "現在の表示を高解像度で描画し（WebGPUでは2048²、CPUでは1024²、スライス厚1 Å。WebGPUで重元素を含む場合は0.5 Åまたは0.25 Å）、約1400 px以上・300 dpiのPNGとしてダウンロードします。画像にはスケールバー、結像条件、著作権表示が入り、これらはファイルのメタデータにも保存されます。画像内の文字は英語です。GPUでは数秒、CPUでは最大1分ほどかかります。",
-"tip:tb": "もう一つの直交する軸(y)まわりの回転です。二軸傾斜ホルダーでは、この軸はおよそ±30°までです。スライダーのオレンジ色の部分はそれを超える範囲で、シミュレーションでのみ可能です。",
+"tip:tb": "αに直交する、ホルダーのβ軸まわりの回転です。二軸傾斜ホルダーのクレードルと同じく、β軸はαの傾斜と一緒に回ります。α = 0では、像の上下方向に走ります。セルの軸bではありません。二軸傾斜ホルダーでは、この軸はおよそ±30°までです。スライダーのオレンジ色の部分はそれを超える範囲で、シミュレーションでのみ可能です。",
 "tip:th": "膜の法線方向の厚さです。膜が厚いほど、投影方向に重なる原子が増えるため、各層の像はぼやけます。初期値は周期セル1つ分です。",
 "tip:tk": "試料温度です。温度が上がると炭素原子の振動が大きくなり（デバイモデル）、デバイ・ワラー因子によって微細な構造が不鮮明になります。炭素以外の元素には、下で設定したBが使われます。\n振動は0.1 Å程度と小さいため、影響が見えるのは微細な構造だけです。電子線をcに平行にした黒鉛かダイヤモンドを、「収差補正80 kV」プリセットで試してみてください。\n変わるのは原子の振動だけで、アニールや黒鉛化といった構造変化は起こりません（それには力場を用いた分子動力学計算が必要です）。\nクライオホルダーは約−180 °C、加熱ホルダーは約1300 °Cまで到達します（オレンジ色：それを超える範囲）。",
 "tip:opt": "対物レンズと照射系です。この二つで、どの空間周波数が像に伝わるかが決まります。スクリーン下のコントラスト伝達関数（CTF）のグラフに表示されます。",
@@ -543,7 +586,7 @@ document.getElementById("lang").addEventListener("click", function (e) {
 {
 const $ = id => document.getElementById(id);
 const TR = window.__ltT;   // translation; not "T", which is thickness, temperature or a plot margin below
-const VERSION = "1.6.2";
+const VERSION = "1.7.0";
 window.__ltVersion = 'v'+VERSION;
 $('ver').textContent = VERSION;
 const KSHOW = 0.9, MTF = 0.8;
@@ -1266,7 +1309,7 @@ function qualityNote(){const p=$('qnote'),f=frameData;if(!f||!cur||tilting)retur
   if(!heavy()&&dz>2.2)out.push(`The beam path is ${(2*beamHalf()/10).toFixed(0)} nm long, so this image used slices of ${dz.toFixed(1)} Å instead of at most 2 Å and is approximate. A thinner specimen or less tilt helps.`);
   if(zMax()>70&&2*beamHalf()>50)out.push('Thick specimen of very heavy atoms: even at the finest setting, expect errors of several per cent of the mean intensity.');
   p.hidden=!out.length;p.textContent=out.map(TR).join(' ')}
-function tiltChanged(){
+function tiltChanged(){$('beamnote').hidden=true;
   if(cur&&!st.flake&&Math.abs(st.a)>FILM_A){st.flake=true;st.autoFlake=true;buildCloud()}
   else if(cur&&((Math.abs(st.a)>cloudTilt[0]-0.01&&cloudTilt[0]<FILM_A)||(Math.abs(st.b)>cloudTilt[1]-0.01&&cloudTilt[1]<BMAX)))buildCloud();tilting=true;clearTimeout(tiltTimer);tiltTimer=setTimeout(()=>{tilting=false;request()},260);dirty3D=true;sync();request()}
 
@@ -1389,7 +1432,7 @@ const xf=(M,p)=>[0,1,2,3].map(i=>M[i]*p[0]+M[4+i]*p[1]+M[8+i]*p[2]+M[12+i]);
 function camera(w,h){
   const g=geom(),size=Math.max(g.S,st.T),d=size*(st.det?2.9:3.5);
   const e=st.det?[0,-d,0]:[d*Math.cos(st.pitch)*Math.sin(st.yaw),d*Math.sin(st.pitch),d*Math.cos(st.pitch)*Math.cos(st.yaw)];
-  const V=lookAt(e,[0,0,0],st.det?[0,0,1]:[0,1,0]),P=persp(0.52,w/h,d*0.2,d*4),PV=k=>{const v=xf(V,k),c=xf(P,v);return[(c[0]/c[3]*.5+.5)*w,(1-(c[1]/c[3]*.5+.5))*h]};
+  const V=lookAt(e,[0,0,0],st.det?[0,0,1]:[-Math.sin(st.pitch)*Math.sin(st.yaw),Math.cos(st.pitch),-Math.sin(st.pitch)*Math.cos(st.yaw)]),P=persp(0.52,w/h,d*0.2,d*4),PV=k=>{const v=xf(V,k),c=xf(P,v);return[(c[0]/c[3]*.5+.5)*w,(1-(c[1]/c[3]*.5+.5))*h]};
   return {V,P,PV,g};
 }
 const wv=l=>[l[0],-l[2],l[1]];
@@ -1421,6 +1464,10 @@ function draw3D(){
   const RF=m3(R,FACE[st.face]);
   [0,1,2].forEach(k=>{const e=[RF[k],RF[3+k],RF[6+k]].map(v=>v*g.S*.14),p=PV(wv(e)),dx=p[0]-org[0],dy=p[1]-org[1],L=Math.hypot(dx,dy)||1,sc=Math.min(1,24*dpr/L);
     o.strokeStyle=o.fillStyle=cols[k];o.beginPath();o.moveTo(...ax0);o.lineTo(ax0[0]+dx*sc,ax0[1]+dy*sc);o.stroke();o.fillText('abc'[k],ax0[0]+dx*sc*1.45,ax0[1]+dy*sc*1.45+4*dpr)});
+  // The tilt axes, top left: α fixed in the microscope, β turning with α as on a double-tilt holder's cradle (not the cell axes a, b, c).
+  const ta=st.a*Math.PI/180,hx=[38*dpr,52*dpr];o.save();o.strokeStyle=o.fillStyle='#e9ece7';o.shadowColor='#000';o.shadowBlur=4*dpr;
+  [[1,0,0],[0,Math.cos(ta),Math.sin(ta)]].forEach((u,k)=>{const p=PV(wv(u.map(v=>v*g.S*.14))),dx=p[0]-org[0],dy=p[1]-org[1],L=Math.hypot(dx,dy)||1,sc=Math.min(1,24*dpr/L);
+    o.beginPath();o.moveTo(hx[0]-dx*sc,hx[1]-dy*sc);o.lineTo(hx[0]+dx*sc,hx[1]+dy*sc);o.stroke();o.fillText('αβ'[k],hx[0]+dx*sc*1.5,hx[1]+dy*sc*1.5+4*dpr)});o.restore();
 }
 function convex(P){P=P.slice().sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]);
   const lo=[],up=[];for(const p of P){while(lo.length>1&&cr(lo[lo.length-2],lo[lo.length-1],p)<=0)lo.pop();lo.push(p)}
@@ -1497,7 +1544,7 @@ $('tk').addEventListener('input',e=>{st.K=+e.target.value;sync();request()});
 $('tw').addEventListener('input',e=>{st.tw=+e.target.value;setTurbo();buildCloud();tiltChanged()});
 $('ls').addEventListener('input',e=>{const old=geom().Lb;st.ls=+e.target.value;applyLayer();if(Math.abs(st.T-old)<0.05)st.T=Math.min(TMAX*10,geom().Lb);buildCloud();tiltChanged()});
 bindSeg('shape',v=>{st.flake=v==='flake';st.autoFlake=false;if(!st.flake&&Math.abs(st.a)>FILM_A)st.a=Math.sign(st.a)*FILM_A;buildCloud();tiltChanged()});
-$('rst').onclick=()=>{st.a=0;st.b=0;st.T=geom().Lb;buildCloud();dirty3D=true;sync();request()};
+$('rst').onclick=()=>{st.a=0;st.b=0;st.T=geom().Lb;st.det=false;st.yaw=-0.62;st.pitch=0.42;press2();$('beamnote').hidden=true;buildCloud();dirty3D=true;sync();request()};
 bindSeg('kv',v=>{const wasS=Math.abs(st.df-scherzer())<0.3;st.kv=+v;if(wasS)st.df=+scherzer().toFixed(1);sync();request();dirty3D=true});
 bindSeg('ap',v=>{st.ap=+v;sync();request()});
 bindSeg('zoom',v=>{st.zoom=+v;if(st.zoom===1)st.pan=[0,0];sync();drawScreen()});
@@ -1505,6 +1552,12 @@ $('cs').addEventListener('input',opt(e=>st.cs=+e.target.value));
 $('sp').addEventListener('input',opt(e=>st.spread=+e.target.value));
 $('dv').addEventListener('input',opt(e=>st.div=+e.target.value));
 $('ds').addEventListener('input',opt(e=>{st.dose=10**+e.target.value;st.noise=true}));
+// ‹ › beside each slider: one step a click, ten with Shift, repeating while held; an exact step, which clicking the thumb does not give (Hayashi).
+document.querySelectorAll('button.stp').forEach(b=>{const r=b.parentNode.querySelector('input');let t=0;const stop=()=>{clearTimeout(t);clearInterval(t)};
+  const go=sh=>{const s=+r.step,lo=+r.min,v=+r.value,n=Math.min(+r.max,Math.max(lo,lo+Math.round((v-lo)/s+(+b.dataset.d)*(sh?10:1))*s));if(Math.abs(n-v)<s/2)return;r.value=n;r.dispatchEvent(new Event('input',{bubbles:true}))};
+  b.addEventListener('pointerdown',e=>{if(e.button)return;const sh=e.shiftKey;stop();go(sh);t=setTimeout(()=>{t=setInterval(()=>go(sh),70)},400)});
+  ['pointerup','pointerleave','pointercancel'].forEach(k=>b.addEventListener(k,stop));
+  b.addEventListener('click',e=>{if(!e.detail)go(e.shiftKey)})});   // Enter or Space
 $('bNoise').onclick=opt(()=>st.noise=!st.noise);
 $('bLive').onclick=opt(()=>st.live=!st.live);
 $('bFFT').onclick=()=>{st.fft=!st.fft;sync();drawScreen()};
@@ -1731,11 +1784,18 @@ $('bCSV').onclick=()=>{if(!prof)return;const a=document.createElement('a');a.hre
   sg.addEventListener('pointerdown',e=>{d={x:e.clientX,y:e.clientY,orbit:e.shiftKey||e.button===2};sg.setPointerCapture(e.pointerId)});
   sg.addEventListener('contextmenu',e=>e.preventDefault());
   sg.addEventListener('pointermove',e=>{if(!d)return;const dx=e.clientX-d.x,dy=e.clientY-d.y;d.x=e.clientX;d.y=e.clientY;
-    if(d.orbit){if(st.det){st.det=false;press2()}st.yaw-=dx*0.008;st.pitch=Math.max(-1.45,Math.min(1.45,st.pitch+dy*0.008));dirty3D=true;return}
+    if(d.orbit){if(st.det){st.det=false;press2()}const w=x=>Math.atan2(Math.sin(x),Math.cos(x));st.yaw=w(st.yaw-dx*0.008*Math.sign(Math.cos(st.pitch)||1));st.pitch=w(st.pitch+dy*0.008);dirty3D=true;return}   // free in every direction (Hayashi)
     const cl=(v,m)=>Math.max(-m,Math.min(m,Math.round(v*10)/10));st.a=cl(st.a+dy*0.3,AMAX);st.b=cl(st.b+dx*0.3,BMAX);tiltChanged()});
   const up=()=>d=null;sg.addEventListener('pointerup',up);sg.addEventListener('pointercancel',up);
 }
-const press2=()=>{$('vObl').setAttribute('aria-pressed',!st.det);$('vDet').setAttribute('aria-pressed',st.det)};
+const press2=()=>{$('vObl').setAttribute('aria-pressed',!st.det);$('vDet').setAttribute('aria-pressed',st.det);$('vBeam').disabled=st.det};
+// Beam along this view: α and β that turn the specimen so that the beam (+z, lab) runs along the line of sight of the oblique view. The film frame's
+// beam direction is f = Rᵀz = (−sin β cos α, sin α, cos β cos α); a line of sight with f_z < 0 is taken from the other side. β is limited to ±BMAX.
+function beamAlongView(){const p=st.pitch,y=st.yaw,v=[-Math.cos(p)*Math.sin(y),-Math.cos(p)*Math.cos(y),Math.sin(p)],R=rot();   // −eye in the lab frame (x, z, −y of the world)
+  let f=[0,1,2].map(j=>R[j]*v[0]+R[3+j]*v[1]+R[6+j]*v[2]);if(f[2]<0)f=f.map(t=>-t);
+  const D=180/Math.PI,b=Math.atan2(-f[0],f[2])*D,r=t=>Math.round(t*10)/10;st.a=r(Math.asin(Math.max(-1,Math.min(1,f[1])))*D);st.b=r(Math.max(-BMAX,Math.min(BMAX,b)));
+  tiltChanged();$('beamnote').hidden=Math.abs(b)<=BMAX+0.05}
+$('vBeam').onclick=beamAlongView;
 $('vObl').onclick=()=>{st.det=false;press2();dirty3D=true};$('vDet').onclick=()=>{st.det=true;press2();dirty3D=true};
 
 const PRESETS=[
@@ -1797,30 +1857,208 @@ async function boot(){
 // Read in the page: the file never leaves the computer. Formats: box xyz (line 2 = Lx Ly Lz in Å, as in structures/),
 // extended xyz (Lattice="…", pbc="…", Properties=…), PDB (CRYST1 cell, first model). All elements up to Z = 103 (LT-10); an
 // unknown symbol is an error. A file without a periodic box is an isolated object in a vacuum box,
-// imaged as a flake (no periodic copies). Small cells are repeated to at least UP.MIN_CELL; rectangular and hexagonal cells.
-const UP={MIN_CELL:40,MAX_L:200,MAX_T:500,GAP:6,MAX_ATOMS:300000,MARGIN:5,ISO_MIN:30,MAX_BYTES:200e6};
+// imaged as a flake (no periodic copies). Small cells are repeated to at least UP.MIN_CELL. Also CIF (symmetry operators applied), VASP POSCAR
+// and LAMMPS data files. Any cell: rectangular and hexagonal ones directly, others through a rectangular supercell (orthoCell).
+const UP={MIN_CELL:40,OCC_CELL:80,OCC_SEED:1,MAX_L:200,MAX_T:500,GAP:6,MAX_ATOMS:300000,MARGIN:5,ISO_MIN:30,MAX_BYTES:200e6};
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
 const NUM=/^[-+]?(\d+\.?\d*|\.\d+)([eE][-+]?\d+)?$/;
 // The periodic cell: {L}, the edges of an orthogonal box along x, y, z; or, for a hexagonal cell (a = b at 120° or 60°, c perpendicular; LT-18),
 // {L, rot, shift}: the rectangular cell a × a√3 × c with twice the atoms, rot (rows) turning the file's axes so that a is along x and c along z,
-// and shift = b, which carries the first copy of the atoms to the second.
+// and shift = b, which carries the first copy of the atoms to the second; or, for any other cell, {vec: [a, b, c]}, made rectangular by cellAtoms.
 function cellBox(a,b,c){const len=v=>Math.hypot(v[0],v[1],v[2]),off=[a[1],a[2],b[0],b[2],c[0],c[1]],big=Math.max(len(a),len(b),len(c));
   if(off.every(v=>Math.abs(v)<=1e-4*big)){const L=[a[0],b[1],c[2]];if(!L.every(v=>v>0))throw new Error('The cell has a zero or negative edge.');return {L}}
   const A=len(a),B=len(b),C=len(c);if(!(A>0&&B>0&&C>0))throw new Error('The cell has a zero or negative edge.');
   const cg=dot(a,b)/(A*B),perp=(u,v,w)=>Math.abs(dot(u,v))<=1e-3*w;
   if(perp(a,b,A*B)&&perp(a,c,A*C)&&perp(b,c,B*C)){const x=a.map(v=>v/A),y=b.map(v=>v/B);return {L:[A,B,C],rot:[x,y,cross(x,y)]}}   // turned (LT-21); a left-handed cell is never mirrored
-  if(Math.abs(dot(a,c))>1e-3*A*C||Math.abs(dot(b,c))>1e-3*B*C||Math.abs(A-B)>1e-3*A||Math.abs(Math.abs(cg)-0.5)>1e-3)
-    throw new Error('The cell is neither rectangular nor hexagonal (a = b at 120° or 60°, c perpendicular to both). Other cells are not supported for now.');
+  if(Math.abs(dot(a,c))>1e-3*A*C||Math.abs(dot(b,c))>1e-3*B*C||Math.abs(A-B)>1e-3*A||Math.abs(Math.abs(cg)-0.5)>1e-3)return {vec:[a,b,c]};   // any other cell: a rectangular supercell, found by cellAtoms
   const x=a.map(v=>v/A),z=c.map(v=>v/C),y=cross(z,x);
   return {L:[A,A*Math.sqrt(3),C],rot:[x,y,z],shift:[Math.sign(cg)*A/2,Math.sign(dot(b,y))*A*Math.sqrt(3)/2,0]}}
 // Atoms of a hexagonal cell in its rectangular one: turned, then copied by b (the caller wraps them into the box).
-function hexAtoms(r){if(!r.cell||!r.cell.rot)return r;
+function cellAtoms(r){if(r.cell&&r.cell.vec)return superAtoms(r);if(!r.cell||!r.cell.rot)return r;
   const n=r.toks.length,{rot,shift}=r.cell;
   if(!shift){const P=new Float64Array(3*n);for(let i=0;i<n;i++)for(let k=0;k<3;k++)P[3*i+k]=rot[k][0]*r.P[3*i]+rot[k][1]*r.P[3*i+1]+rot[k][2]*r.P[3*i+2];
     return Object.assign(r,{P,warn:r.warn.concat("The cell is turned in the file's axes; the atoms are turned with it, so that its edges lie along x, y and z.")})}
   const P=new Float64Array(6*n);
   for(let i=0;i<n;i++)for(let k=0;k<3;k++){const v=rot[k][0]*r.P[3*i]+rot[k][1]*r.P[3*i+1]+rot[k][2]*r.P[3*i+2];P[3*i+k]=v;P[3*(n+i)+k]=v+shift[k]}
-  return Object.assign(r,{P,toks:Array.from(r.toks).concat(Array.from(r.toks)),n0:n,warn:r.warn.concat('The hexagonal cell is converted to a rectangular one with twice the atoms.')})}
+  const occ=r.occ&&new Float32Array(2*n);if(occ){occ.set(r.occ);occ.set(r.occ,n)}
+  return Object.assign(r,{P,toks:Array.from(r.toks).concat(Array.from(r.toks)),occ,n0:n,warn:r.warn.concat('The hexagonal cell is converted to a rectangular one with twice the atoms.')})}
+// Any other cell (monoclinic, triclinic, rhombohedral, hexagonal in another setting): the multislice needs a rectangular periodic box, so this looks for the
+// smallest supercell whose edges, integer combinations of a, b, c (up to ±ORTHO.N of each), are perpendicular. First exactly (|cos| ≤ ORTHO.EXACT, the
+// rounding of a file); if there is none within the size limits, nearly (|cos| ≤ ORTHO.NEAR, 0.57°), and the angles are then set to 90°, which strains
+// the lattice slightly (the page says by how much). abTEM's orthogonalize_cell likewise repeats a cell and strains the rest. The edges along z and x are the ones closest to c and a.
+const ORTHO={N:8,EXACT:2e-4,NEAR:0.01};
+function orthoCell(C,n){const V0=Math.abs(det3(C)),maxV=V0*Math.floor(UP.MAX_ATOMS/n),vs=[],N=ORTHO.N;
+  for(let i=-N;i<=N;i++)for(let j=-N;j<=N;j++)for(let k=-N;k<=N;k++){if(!(i>0||i===0&&(j>0||j===0&&k>0)))continue;
+    const v=[0,1,2].map(d=>i*C[0][d]+j*C[1][d]+k*C[2][d]),l=Math.hypot(v[0],v[1],v[2]);if(l<=UP.MAX_L)vs.push({m:[i,j,k],v,l})}
+  vs.sort((x,y)=>x.l-y.l);const cs=(x,y)=>Math.abs(dot(x.v,y.v))/(x.l*y.l);
+  for(const tol of [ORTHO.EXACT,ORTHO.NEAR]){let best=null,bv=maxV*(1+1e-9);const f=1-3*tol*tol;
+    for(let p=0;p<vs.length;p++){const x=vs[p];if(x.l*x.l*x.l*f>bv)break;
+      const per=[];for(let q=p+1;q<vs.length;q++){const y=vs[q];if(x.l*y.l*y.l*f>bv)break;if(cs(x,y)<=tol)per.push(y)}
+      for(let q=0;q<per.length;q++){const y=per[q];if(x.l*y.l*y.l*f>bv)break;
+        for(let r=q+1;r<per.length;r++){const z=per[r];if(x.l*y.l*z.l*f>bv)break;if(cs(y,z)>tol)continue;
+          const d=Math.abs(det3([x.m,y.m,z.m]));if(!d)continue;const V=d*V0,dev=Math.max(cs(x,y),cs(x,z),cs(y,z));
+          if(V<bv*(1-1e-9)||best&&V<=bv*(1+1e-9)&&dev<best.dev){best={e:[x,y,z],d,dev};bv=V}}}}
+    if(best)return best}
+  return null}
+const det3=m=>m[0][0]*(m[1][1]*m[2][2]-m[1][2]*m[2][1])-m[0][1]*(m[1][0]*m[2][2]-m[1][2]*m[2][0])+m[0][2]*(m[1][0]*m[2][1]-m[1][1]*m[2][0]);
+function inv3(m){const d=det3(m),c=(i,j)=>{const r=[0,1,2].filter(v=>v!==i),s=[0,1,2].filter(v=>v!==j);return ((i+j)%2?-1:1)*(m[r[0]][s[0]]*m[r[1]][s[1]]-m[r[0]][s[1]]*m[r[1]][s[0]])};
+  return [0,1,2].map(i=>[0,1,2].map(j=>c(j,i)/d))}
+const mul3=(a,b)=>a.map(r=>[0,1,2].map(j=>r[0]*b[0][j]+r[1]*b[1][j]+r[2]*b[2][j]));
+// The atoms of the supercell: the file's own first (n0), then the other cells of the supercell; mapped by r·S⁻¹·diag(L), which turns the supercell S
+// (rows) onto the box (and sets its angles to 90° when they were only nearly so). The caller wraps them into the box.
+function superAtoms(r){const C=r.cell.vec,n=r.toks.length,o=orthoCell(C,n);
+  if(!o)throw new Error('This cell has no rectangular supercell within 20 nm and 300,000 atoms, even with its angles changed by up to 0.6°. Use another setting of the cell, or cut a rectangular piece.');
+  const cosc=(u,v)=>Math.abs(dot(u.v,v))/(u.l*Math.hypot(v[0],v[1],v[2]));let e=o.e.slice();
+  const iz=[0,1,2].reduce((b,i)=>cosc(e[i],C[2])>cosc(e[b],C[2])?i:b,0),z=e.splice(iz,1)[0],ix=cosc(e[0],C[0])>=cosc(e[1],C[0])?0:1,x=e[ix],y=e[1-ix];
+  const sg=(u,s)=>s<0?{m:u.m.map(v=>-v),v:u.v.map(v=>-v),l:u.l}:u;let X=sg(x,dot(x.v,C[0])),Z=sg(z,dot(z.v,C[2])),Y=y;
+  if(det3([X.m,Y.m,Z.m])<0)Y=sg(Y,-1);
+  const M=[X.m,Y.m,Z.m],L=[X.l,Y.l,Z.l],map=mul3(inv3([X.v,Y.v,Z.v]),[[L[0],0,0],[0,L[1],0],[0,0,L[2]]]),Mi=inv3(M),lo=[0,0,0],hi=[0,0,0];
+  for(let s=1;s<8;s++)for(let d=0;d<3;d++){let v=0;for(let k=0;k<3;k++)if(s>>k&1)v+=M[k][d];lo[d]=Math.min(lo[d],v);hi[d]=Math.max(hi[d],v)}
+  const T=[[0,0,0]];
+  for(let i=lo[0];i<=hi[0];i++)for(let j=lo[1];j<=hi[1];j++)for(let k=lo[2];k<=hi[2];k++){if(!i&&!j&&!k)continue;
+    const f=[0,1,2].map(d=>i*Mi[0][d]+j*Mi[1][d]+k*Mi[2][d]);if(f.every(v=>v>-1e-6&&v<1-1e-6))T.push([i,j,k])}
+  if(T.length!==o.d)throw new Error('The supercell of this cell came out wrong (an error of the page). Please report the file.');
+  const P=new Float64Array(3*n*o.d);let q=0;
+  for(const t of T){const s=[0,1,2].map(d=>t[0]*C[0][d]+t[1]*C[1][d]+t[2]*C[2][d]);
+    for(let i=0;i<n;i++){const v=[0,1,2].map(d=>r.P[3*i+d]+s[d]);for(let d=0;d<3;d++)P[q++]=v[0]*map[0][d]+v[1]*map[1][d]+v[2]*map[2][d]}}
+  const toks=[];for(let c=0;c<o.d;c++)for(let i=0;i<n;i++)toks.push(r.toks[i]);
+  const deg=Math.asin(Math.min(1,o.dev))*180/Math.PI,warn=r.warn.concat(o.d>1?`The cell is neither rectangular nor hexagonal: ${o.d} cells make a rectangular supercell of ${L.map(v=>v.toFixed(2)).join(' × ')} Å.`:'The cell is turned to a rectangular one of the same lattice.');
+  if(deg>=0.005)warn.push(`Its angles are set to 90°, a change of up to ${deg.toFixed(2)}°.`);
+  const occ=r.occ&&new Float32Array(n*o.d);if(occ)for(let c=0;c<o.d;c++)occ.set(r.occ,c*n);
+  return Object.assign(r,{P,toks,occ,n0:n,box:L,cell:{L},warn})}
+// ---------- other formats ----------
+const cap=t=>t?t[0].toUpperCase()+t.slice(1).toLowerCase():t;
+// Cell vectors from a, b, c, α, β, γ (degrees) in the usual setting: a along x, b in the xy plane.
+function cellVecs(a,b,c,al,be,ga){const r=Math.PI/180,ca=Math.cos(al*r),cb=Math.cos(be*r),cg=Math.cos(ga*r),sg=Math.sin(ga*r),cy=(ca-cb*cg)/sg;
+  const cz2=1-cb*cb-cy*cy;if(!(cz2>0)||![a,b,c].every(v=>v>0))throw new Error('The cell lengths and angles do not make a cell.');
+  const z=(v,t)=>Math.abs(v)<1e-12*t?0:v;
+  return [[a,0,0],[z(b*cg,b),z(b*sg,b),0],[z(c*cb,c),z(c*cy,c),c*Math.sqrt(cz2)]]}
+// CIF: the first data block with atom sites; cell from _cell_length_* and _cell_angle_*; fractional (or Cartesian) coordinates; the symmetry
+// operators applied to every site, the copies of a site on a special position merged (closer than 0.2 Å). Old (_symmetry_) and new (_space_group_)
+// names, and the dotted names of CIF 2, are read.
+function cifTokens(lines){const out=[];
+  for(let i=0;i<lines.length;i++){const s=lines[i];
+    if(s[0]===';'){const t=[s.slice(1)];while(++i<lines.length&&lines[i][0]!==';')t.push(lines[i]);out.push({v:t.join('\n').trim(),q:true});continue}
+    for(let j=0;j<s.length;){const ch=s[j];if(/\s/.test(ch)){j++;continue}if(ch==='#')break;
+      if(ch==="'"||ch==='"'){let k=j+1;while(k<s.length&&!(s[k]===ch&&(k+1===s.length||/\s/.test(s[k+1]))))k++;out.push({v:s.slice(j+1,k),q:true});j=k+1;continue}
+      let k=j;while(k<s.length&&!/\s/.test(s[k]))k++;out.push({v:s.slice(j,k),q:false});j=k}}
+  return out}
+function symop(s){const R=[[0,0,0],[0,0,0],[0,0,0]],t=[0,0,0],p=s.toLowerCase().replace(/\s+/g,'').split(','),bad=()=>new Error(`Could not read the symmetry operator "${s}".`);
+  const fr=c=>{const m=/^(\d+\.?\d*|\.\d+)(?:\/(\d+\.?\d*))?$/.exec(c);if(!m)throw bad();return m[2]?+m[1]/+m[2]:+m[1]};
+  if(p.length!==3)throw bad();
+  p.forEach((c,row)=>{if(!c)throw bad();const re=/([+-]?)([^+-]+)/g;let m,at=0;
+    while((m=re.exec(c))){if(m.index!==at)throw bad();at=re.lastIndex;const sg=m[1]==='-'?-1:1,term=m[2],ax=/[xyz]/.exec(term);
+      if(ax){const k='xyz'.indexOf(ax[0]),cf=term.replace(ax[0],'').replace('*','');R[row][k]+=sg*(cf===''?1:cf[0]==='/'?1/fr(cf.slice(1)):fr(cf))}else t[row]+=sg*fr(term)}
+    if(at!==c.length)throw bad()});
+  return {R,t}}
+function parseCIF(lines){const tk=cifTokens(lines),blocks=[],warn=[];let cur=null;
+  const norm=t=>t.toLowerCase().replace(/\./g,'_'),word=(t,w)=>!t.q&&t.v.toLowerCase().indexOf(w)===0;
+  for(let i=0;i<tk.length;){const t=tk[i];
+    if(word(t,'data_')){cur={name:t.v.slice(5),tags:{},cols:{}};blocks.push(cur);i++;continue}
+    if(!cur){cur={name:'',tags:{},cols:{}};blocks.push(cur)}
+    if(word(t,'loop_')){i++;const tags=[];while(i<tk.length&&!tk[i].q&&tk[i].v[0]==='_')tags.push(norm(tk[i++].v));
+      const vals=[];while(i<tk.length&&!(!tk[i].q&&(tk[i].v[0]==='_'||/^(loop_|data_|save_|global_|stop_)/i.test(tk[i].v))))vals.push(tk[i++].v);
+      const nr=Math.floor(vals.length/Math.max(1,tags.length));tags.forEach((g,k)=>{cur.cols[g]=[];for(let r=0;r<nr;r++)cur.cols[g].push(vals[r*tags.length+k])});continue}
+    if(!t.q&&t.v[0]==='_'){const g=norm(t.v),v=tk[i+1];if(v&&(v.q||v.v[0]!=='_')){cur.tags[g]=v.v;i+=2}else i++;continue}
+    i++}
+  const has=b=>b.cols._atom_site_fract_x||b.cols._atom_site_cartn_x,bl=blocks.filter(has);
+  if(!bl.length)throw new Error('No atom sites in the CIF (_atom_site_fract_x, y, z).');
+  const b=bl[0];if(bl.length>1)warn.push(`Only the first structure of the file (data_${b.name}) is used.`);
+  const one=g=>b.tags[g]!==undefined?b.tags[g]:b.cols[g]&&b.cols[g].length===1?b.cols[g][0]:undefined;
+  const num=(v,what)=>{const x=v===undefined?NaN:+String(v).replace(/\(\d+\)$/,'');if(!isFinite(x))throw new Error(`Could not read ${what} in the CIF.`);return x};
+  const ln=['a','b','c'].map(k=>one('_cell_length_'+k)),an=['alpha','beta','gamma'].map(k=>one('_cell_angle_'+k));
+  let C=null;if(ln.every(v=>v!==undefined&&v!=='?'))C=cellVecs(...ln.map(v=>num(v,'the cell lengths')),...an.map(v=>v===undefined||v==='?'?90:num(v,'the cell angles')));
+  const frac=!!b.cols._atom_site_fract_x;if(frac&&!C)throw new Error('The CIF has fractional coordinates but no cell (_cell_length_a, b, c).');
+  let ops=b.cols._space_group_symop_operation_xyz||b.cols._symmetry_equiv_pos_as_xyz;
+  const sgName=one('_space_group_name_h-m_alt')||one('_symmetry_space_group_name_h-m'),sgNum=one('_space_group_it_number')||one('_symmetry_int_tables_number');
+  if(!ops&&b.tags._space_group_symop_operation_xyz)ops=[b.tags._space_group_symop_operation_xyz];
+  if(!ops&&b.tags._symmetry_equiv_pos_as_xyz)ops=[b.tags._symmetry_equiv_pos_as_xyz];
+  if(!ops){const p1=(!sgName||sgName==='?'||sgName.replace(/[\s_]/g,'').toUpperCase()==='P1')&&(!sgNum||sgNum==='?'||+sgNum===1);
+    if(!p1)throw new Error(`The CIF names the space group (${sgName&&sgName!=='?'?sgName:'No. '+sgNum}) but does not list its symmetry operators. Save it with them (_space_group_symop_operation_xyz), as most programs and databases do, or expanded to P1.`);
+    if(!sgName&&!sgNum)warn.push('The CIF gives no symmetry: the atoms are used as listed (P1).');ops=['x,y,z']}
+  const O=ops.map(symop),c=b.cols,sym=c._atom_site_type_symbol||c._atom_site_label;
+  if(!sym)throw new Error('The CIF names no elements (_atom_site_type_symbol or _atom_site_label).');
+  const X=frac?['x','y','z'].map(k=>c['_atom_site_fract_'+k]):['x','y','z'].map(k=>c['_atom_site_cartn_'+k]);
+  if(X.some(v=>!v))throw new Error('No atom sites in the CIF (_atom_site_fract_x, y, z).');
+  const occ=c._atom_site_occupancy,Ci=C&&inv3(C),toks=[],P=[],oc=[];let part=0;
+  for(let i=0;i<sym.length;i++){let f=X.map(v=>num(v[i],'the atom coordinates'));
+    const w=occ&&occ[i]!=='?'&&occ[i]!=='.'?Math.max(0,Math.min(1,num(occ[i],'the occupancies'))):1;if(w<0.999)part++;
+    if(!C){toks.push(sym[i]);P.push(...f);oc.push(w);continue}
+    if(!frac)f=[0,1,2].map(d=>f[0]*Ci[0][d]+f[1]*Ci[1][d]+f[2]*Ci[2][d]);
+    const got=[];
+    for(const o of O){const g=o.R.map((r,k)=>{let v=r[0]*f[0]+r[1]*f[1]+r[2]*f[2]+o.t[k];v-=Math.floor(v);return v>1-1e-9?0:v});
+      if(got.some(h=>{const d=g.map((v,k)=>{const u=v-h[k];return u-Math.round(u)});let s=0;for(let k=0;k<3;k++){const w=d[0]*C[0][k]+d[1]*C[1][k]+d[2]*C[2][k];s+=w*w}return s<0.04}))continue;
+      got.push(g);toks.push(sym[i]);oc.push(w);P.push(...[0,1,2].map(k=>g[0]*C[0][k]+g[1]*C[1][k]+g[2]*C[2][k]))}}
+  if(part)warn.push(`${part} sites have an occupancy below 1: each of their atoms is kept at random with that probability, independently in every copy of the cell.`);
+  if(O.length>1)warn.push(`${O.length} symmetry operators applied: ${sym.length} sites give ${toks.length} atoms.`);
+  const cell=C&&cellBox(...C);
+  return cellAtoms({fmt:'CIF',box:cell?cell.L:null,cell,toks,P:Float64Array.from(P),occ:part?Float32Array.from(oc):null,warn})}
+// VASP POSCAR/CONTCAR (VASP 5 and later: a line of element symbols above the counts; VASP 4: symbols on the first line). Scale factor (negative:
+// the volume), selective dynamics, Direct or Cartesian coordinates.
+function parsePOSCAR(lines){const warn=[],nums=(l,k,what)=>{const v=(lines[l]||'').trim().split(/\s+/).slice(0,k).map(Number);if(v.length<k||!v.every(isFinite))throw new Error(what);return v};
+  const sc=(lines[1]||'').trim().split(/\s+/).map(Number),bad='Not a POSCAR file: line 2 should be the scale factor and lines 3 to 5 the cell vectors.';
+  if(!(sc.length===1||sc.length===3)||!sc.every(isFinite)||sc.some(v=>v===0))throw new Error(bad);
+  let C=[2,3,4].map(l=>nums(l,3,bad));
+  const f=sc.length===3?sc:sc[0]<0?Array(3).fill(Math.cbrt(-sc[0]/Math.abs(det3(C)))):Array(3).fill(sc[0]);
+  C=C.map(v=>v.map((x,k)=>x*f[k]));
+  let j=5,t=(lines[5]||'').trim().split(/\s+/),syms=null;
+  if(!t.every(x=>/^\d+$/.test(x))){syms=t.map(x=>x.replace(/[_/].*$/,''));j=6}
+  const cnt=(lines[j]||'').trim().split(/\s+/);if(!cnt.every(x=>/^\d+$/.test(x)))throw new Error('Not a POSCAR file: the line of atom counts is missing.');
+  const counts=cnt.map(Number);
+  if(!syms){const c=(lines[0]||'').trim().split(/\s+/);
+    if(c.length>=counts.length&&c.slice(0,counts.length).every(x=>ZOF[cap(x)])){syms=c.slice(0,counts.length);warn.push('The element symbols are taken from the first line (VASP 4 format).')}
+    else throw new Error('The POSCAR has no line of element symbols (VASP 4 format). Add one above the line of atom counts.')}
+  if(syms.length!==counts.length)throw new Error(`The POSCAR lists ${syms.length} element symbols but ${counts.length} atom counts.`);
+  j++;if(/^\s*s/i.test(lines[j]||''))j++;const cart=/^\s*[ck]/i.test(lines[j]||'');j++;
+  const n=counts.reduce((a,b)=>a+b,0),toks=[],P=new Float64Array(3*n);
+  counts.forEach((m,e)=>{for(let i=0;i<m;i++)toks.push(syms[e])});
+  for(let i=0;i<n;i++){const v=(lines[j+i]||'').trim().split(/\s+/).slice(0,3).map(Number);
+    if(v.length<3||!v.every(isFinite))throw new Error(`The POSCAR says ${n} atoms, but has only ${i} positions.`);
+    for(let d=0;d<3;d++)P[3*i+d]=cart?v[d]*f[d]:v[0]*C[0][d]+v[1]*C[1][d]+v[2]*C[2][d]}
+  const cell=cellBox(...C);
+  return cellAtoms({fmt:'POSCAR',box:cell.L,cell,toks,P,warn})}
+// LAMMPS data file (lengths in Å: units real or metal). Box from xlo xhi, ylo yhi, zlo zhi and xy xz yz (or avec, bvec, cvec); the Atoms section in the
+// styles atomic, charge, molecular, bond, angle, full or sphere (named in its comment, or guessed from the columns); elements from Atom Type Labels,
+// from a comment in Masses ("1 12.011 # C") or from the masses. Image flags are not needed: the atoms are wrapped into the box.
+function parseLAMMPS(lines){const warn=[],H={},S={};let j=1;
+  for(;j<lines.length;j++){const s=lines[j].replace(/#.*/,'').trim();if(!s)continue;if(/^[A-Za-z]/.test(s))break;let m;
+    if((m=/^(\d+)\s+atoms$/.exec(s)))H.n=+m[1];else if((m=/^(\d+)\s+atom\s+types$/.exec(s)))H.nt=+m[1];
+    else if((m=/^(\S+)\s+(\S+)\s+([xyz])lo\s+[xyz]hi$/.exec(s)))H[m[3]]=+m[2]-+m[1];
+    else if((m=/^(\S+)\s+(\S+)\s+(\S+)\s+xy\s+xz\s+yz$/.exec(s)))H.tilt=[+m[1],+m[2],+m[3]];
+    else if((m=/^(\S+)\s+(\S+)\s+(\S+)\s+([abc])vec$/.exec(s)))H[m[4]+'v']=[+m[1],+m[2],+m[3]]}
+  for(;j<lines.length;){const s=lines[j].trim();if(!s){j++;continue}
+    const name=s.replace(/#.*/,'').trim(),com=(/#\s*(.*)$/.exec(s)||[])[1]||'',rows=[];j++;
+    while(j<lines.length&&!/^[A-Za-z]/.test(lines[j].trim())){if(lines[j].trim())rows.push(lines[j]);j++}
+    S[name]={com,rows}}
+  if(!(H.n>0))throw new Error('Not a LAMMPS data file: no "atoms" line in its header.');
+  if(!S.Atoms)throw new Error('The LAMMPS data file has no Atoms section.');
+  let C;if(H.av&&H.bv&&H.cv)C=[H.av,H.bv,H.cv];
+  else{if(![H.x,H.y,H.z].every(v=>v>0))throw new Error('The LAMMPS data file has no box (xlo xhi, ylo yhi and zlo zhi lines).');
+    const t=H.tilt||[0,0,0];C=[[H.x,0,0],[t[0],H.y,0],[t[1],t[2],H.z]]}
+  const rows=S.Atoms.rows.map(l=>l.replace(/#.*/,'').trim().split(/\s+/));
+  if(rows.length<H.n)throw new Error(`The header says ${H.n} atoms, but the Atoms section has ${rows.length} lines.`);rows.length=H.n;
+  const COLS={atomic:[1,2],charge:[1,3],full:[2,4],molecular:[2,3],bond:[2,3],angle:[2,3],sphere:[1,4]};
+  let style=S.Atoms.com.split(/\s+/)[0],col=COLS[style];
+  if(style&&!col)throw new Error(`The atom style "${style}" is not read; the page reads atomic, charge, molecular, bond, angle, full and sphere.`);
+  if(!col){const nc=rows[0].length,int=v=>/^-?\d+$/.test(v);
+    style=nc===5||nc===8?'atomic':nc===7||nc===10?'full':(nc===6||nc===9)?(rows.every(r=>int(r[1])&&int(r[2])&&+r[2]>=1&&+r[2]<=(H.nt||Infinity))?'molecular':'charge'):null;
+    if(!style)throw new Error(`The Atoms section has ${nc} columns and names no atom style; add it as a comment ("Atoms # full").`);
+    col=COLS[style];warn.push(`The Atoms section names no atom style; it is read as ${style}.`)}
+  const el={},lab=S['Atom Type Labels'],ms=S.Masses,byMass=[];
+  if(lab)for(const l of lab.rows){const t=l.replace(/#.*/,'').trim().split(/\s+/);if(t.length>=2)el[t[0]]=t[1]}
+  if(ms)for(const l of ms.rows){const t=l.replace(/#.*/,'').trim().split(/\s+/),c=((/#\s*(\S+)/.exec(l)||[])[1]||'').replace(/[^A-Za-z].*$/,'');if(el[t[0]])continue;
+    if(ZOF[cap(c)]){el[t[0]]=cap(c);continue}
+    const m=+t[1];let z=0;for(let k=1;k<MASS.length;k++)if(Math.abs(MASS[k]-m)<Math.abs(MASS[z]-m)||!z)z=k;
+    if(isFinite(m)&&Math.abs(MASS[z]-m)<=0.5){el[t[0]]=SYM[z];byMass.push(`${t[0]} ${SYM[z]}`)}}
+  if(byMass.length)warn.push(`Atom types read from their masses: ${byMass.join(', ')}.`);
+  const toks=[],P=new Float64Array(3*H.n),types=new Set();
+  rows.forEach((r,i)=>{const ty=r[col[0]],v=r.slice(col[1],col[1]+3).map(Number);
+    if(v.length<3||!v.every(isFinite))throw new Error(`Line ${i+1} of the Atoms section: could not read the coordinates.`);
+    types.add(ty);toks.push(el[ty]||(/^\d+$/.test(ty)?null:ty));P.set(v,3*i)});
+  if(toks.some(t=>t===null)){if(types.size===1){toks.fill('C');warn.push(`Atom type ${[...types][0]} is read as carbon (a file with a single atom type and no masses).`)}
+    else throw new Error('The atom types have no elements: add a Masses section (or Atom Type Labels) to the data file.')}
+  const cell=cellBox(...C);
+  return cellAtoms({fmt:'LAMMPS data',box:cell.L,cell,toks,P,warn})}
 function parseXYZ(lines){
   let i=0;while(i<lines.length&&!lines[i].trim())i++;
   const n=+lines[i];if(!(n>0&&Number.isInteger(n)))throw new Error('Not an xyz file: line 1 should be the number of atoms.');
@@ -1839,17 +2077,14 @@ function parseXYZ(lines){
     const t=lines[j].trim().split(/\s+/);if(t.length<4)throw new Error(`Line ${j+1}: expected an element and x y z.`);
     toks.push(t[col.s]);for(let d=0;d<3;d++){const v=+t[col.x+d];if(!isFinite(v))throw new Error(`Line ${j+1}: could not read the coordinates.`);P[3*k+d]=v}k++}
   if(lines.slice(j).some(l=>l.trim()))warn.push('Only the first frame of the file is used.');
-  return hexAtoms({fmt,box,cell,toks,P,warn})}
+  return cellAtoms({fmt,box,cell,toks,P,warn})}
 function parsePDB(lines){
   const toks=[],P=[],warn=[];let box=null,cell=null;
   for(let i=0;i<lines.length;i++){const l=lines[i],rec=l.slice(0,6).trim().toUpperCase();
     if(rec==='CRYST1'){const v=[l.slice(6,15),l.slice(15,24),l.slice(24,33),l.slice(33,40),l.slice(40,47),l.slice(47,54)].map(Number);
       if(!v.every(isFinite))throw new Error(`Line ${i+1}: could not read the CRYST1 cell.`);
       if(v[0]<=1.5&&v[1]<=1.5&&v[2]<=1.5)continue;   // "CRYST1 1 1 1": no cell
-      const g=v[5]*Math.PI/180,right=x=>Math.abs(x-90)<=0.01;   // PDB axes: a along x, c along z when α = β = 90°
-      if(!right(v[3])||!right(v[4])||!(right(v[5])||Math.abs(Math.abs(Math.cos(g))-0.5)<=1e-3&&Math.abs(v[0]-v[1])<=1e-3*v[0]))
-        throw new Error(`The PDB cell (α ${v[3]}°, β ${v[4]}°, γ ${v[5]}°) is neither rectangular nor hexagonal. Other cells are not supported for now.`);
-      cell=right(v[5])?cellBox([v[0],0,0],[0,v[1],0],[0,0,v[2]]):cellBox([v[0],0,0],[v[1]*Math.cos(g),v[1]*Math.sin(g),0],[0,0,v[2]]);box=cell.L}
+      cell=cellBox(...cellVecs(...v));box=cell.L}
     else if(rec==='ENDMDL'&&P.length){if(lines.slice(i+1).some(x=>/^(ATOM  |HETATM)/.test(x)))warn.push('Only the first model of the file is used.');break}
     else if(rec==='ATOM'||rec==='HETATM'){const x=l.slice(30,38),y=l.slice(38,46),z=l.slice(46,54),v=[x,y,z].map(Number);
       if(l.length<54||!v.every(isFinite)||!x.trim())throw new Error(`Line ${i+1}: could not read the coordinates.`);
@@ -1858,11 +2093,15 @@ function parsePDB(lines){
         e=/^[A-Za-z]{2}$/.test(a)&&!(nm.length===4&&/^H/i.test(nm))&&ZOF[a[0].toUpperCase()+a[1].toLowerCase()]?a:nm.replace(/[^A-Za-z]/g,'').slice(0,1)}
       toks.push(e);P.push(...v)}}
   if(!P.length)throw new Error('No ATOM or HETATM records in the PDB file.');
-  return hexAtoms({fmt:'PDB',box,cell,toks,P:Float64Array.from(P),warn})}
+  return cellAtoms({fmt:'PDB',box,cell,toks,P:Float64Array.from(P),warn})}
 function parseStructure(text,fname){
   fname=fname||'';const lines=text.split(/\r?\n/);
-  const pdb=/\.(pdb|ent)$/i.test(fname)||(!/\.(ext)?xyz$/i.test(fname)&&lines.some(l=>/^(ATOM  |HETATM|CRYST1)/.test(l)));
-  const r=pdb?parsePDB(lines):parseXYZ(lines),N=r.toks.length,el=new Array(N);
+  const known=/\.(ext)?xyz$|\.(pdb|ent)$/i.test(fname),head=lines.slice(0,400).join('\n'),num1=/^\s*\d+\s*$/.test(lines[0]||'');
+  const kind=/\.cif$/i.test(fname)||!known&&/^\s*data_/m.test(head)&&/_atom_site/i.test(text)?'cif'
+    :/\.(lmp|lammps|lmpdat|data)$|(^|[\\/])data\.[^\\/]*$/i.test(fname)||!known&&/^\s*\d+\s+atoms\s*$/m.test(head)&&/xlo\s+xhi/.test(head)?'lammps'
+    :/(^|[\\/])(POSCAR|CONTCAR)[^\\/]*$|\.(vasp|poscar)$/i.test(fname)||!known&&!num1&&/^\s*-?[\d.]+\s*$/.test(lines[1]||'')&&[2,3,4].every(l=>/^\s*(\S+\s+){2}\S+\s*$/.test(lines[l]||''))?'poscar'
+    :/\.(pdb|ent)$/i.test(fname)||(!/\.(ext)?xyz$/i.test(fname)&&lines.some(l=>/^(ATOM  |HETATM|CRYST1)/.test(l)))?'pdb':'xyz';
+  const r=({cif:parseCIF,lammps:parseLAMMPS,poscar:parsePOSCAR,pdb:parsePDB,xyz:parseXYZ})[kind](lines),N=r.toks.length,el=new Array(N);
   const nums=r.toks.every(t=>/^\d+$/.test(t)),kindsTok=new Set(r.toks);
   if(nums&&kindsTok.size===1&&!kindsTok.has('6')){el.fill('C');r.warn.push(`Atom type ${r.toks[0]} is read as carbon (a file with a single numeric atom type).`)}
   else{if(nums&&kindsTok.size>1)r.warn.push('The atom types are numbers, read as atomic numbers.');
@@ -1875,7 +2114,7 @@ function parseStructure(text,fname){
   const zs=Object.keys(counts).map(e=>ZOF[e]).sort((x,y)=>x-y),K=new Uint8Array(N);
   if(zs.length>255)throw new Error('More than 255 elements.');
   for(let i=0;i<N;i++)K[i]=zs.indexOf(ZOF[el[i]]);
-  return {name:fname,fmt:r.fmt,n:N,P:Float64Array.from(r.P),kinds:zs.length>1?K:null,sp:zs,box:r.box,n0:r.n0||N,counts,warn:r.warn}}
+  return {name:fname,fmt:r.fmt,n:N,P:Float64Array.from(r.P),kinds:zs.length>1?K:null,sp:zs,box:r.box||null,n0:r.n0||N,occ:r.occ||null,counts,warn:r.warn}}
 // Pairs closer than d (Å) across the periodic box L, counted up to 1000: a sign of a wrong box (overlapping images).
 function closePairs(P,L,d,per){const n=P.length/3,nc=L.map(v=>Math.max(1,Math.floor(v/d))),cell=new Map();let c=0;
   const key=(a,b,e)=>(a*nc[1]+b)*nc[2]+e,ci=(x,k)=>Math.min(nc[k]-1,Math.max(0,Math.floor((x+L[k]/2)/L[k]*nc[k])));
@@ -1898,13 +2137,16 @@ function boxOrigin(P,L){let s=0,n=0;
   return n&&s/n<0.25?'center':'corner'}
 // The specimen the page uses: atoms centered in [-L/2, L/2) as loadAtoms gives them, the box, and notes for the user.
 function prepareUpload(u,mode,L0,org){
-  if(mode==='iso'&&u.n0<u.n)u=Object.assign({},u,{P:u.P.subarray(0,3*u.n0),n:u.n0,kinds:u.kinds&&u.kinds.subarray(0,u.n0)});   // the file's own atoms, not the converted cell's
+  if(mode==='iso'&&u.n0<u.n)u=Object.assign({},u,{P:u.P.subarray(0,3*u.n0),n:u.n0,kinds:u.kinds&&u.kinds.subarray(0,u.n0),occ:u.occ&&u.occ.subarray(0,u.n0)});   // the file's own atoms, not the converted cell's
   const P=u.P,n=u.n,warn=[];let Q,K=u.kinds,L,iso=mode==='iso',at=null;
   if(!iso){if(!(L0&&L0.length===3&&L0.every(v=>v>0)))throw new Error('Type the box edges Lx, Ly, Lz in Å to use a periodic box.');
     const Ls=L0.slice().sort((a,b)=>a-b);   // the field is the smaller in-plane edge, so the longest edge is only ever the thickness (LT-30)
     if(Ls[1]>UP.MAX_L)throw new Error(`The box is over ${UP.MAX_L/10} nm along two axes: too large for the image grid. Cut a smaller piece.`);
     if(Ls[2]>UP.MAX_T)throw new Error(`The box is over ${UP.MAX_T/10} nm along an axis, more than this page slices. Cut a smaller piece.`);
-    const rep=L0.map(v=>Math.max(1,Math.ceil(UP.MIN_CELL/v)));L=L0.map((v,k)=>v*rep[k]);const N=n*rep[0]*rep[1]*rep[2];
+    // partly occupied sites (CIF) are filled at random in each copy, so the cell is repeated further (to UP.OCC_CELL) to keep the copies from repeating one pattern
+    const reps=m=>L0.map(v=>Math.max(1,Math.ceil(m/v))),cnt=r=>n*r[0]*r[1]*r[2];let rep=reps(UP.MIN_CELL);
+    if(u.occ&&cnt(reps(UP.OCC_CELL))<=UP.MAX_ATOMS)rep=reps(UP.OCC_CELL);
+    L=L0.map((v,k)=>v*rep[k]);const N=cnt(rep);
     if(N>UP.MAX_ATOMS)throw new Error(`${nf.format(N)} atoms is more than this page handles (${nf.format(UP.MAX_ATOMS)}).`);
     // 'auto' centers the box (LT-31) and an object with empty space around it (LT-24); 'corner' and 'center' follow the file exactly
     const auto=!st.raw&&(org||'auto')==='auto';at=st.raw?'center':auto?boxOrigin(P,L0):org;
@@ -1914,7 +2156,7 @@ function prepareUpload(u,mode,L0,org){
     Q=new Float32Array(3*N);let q=0;if(u.kinds){K=new Uint8Array(N);for(let r=0,e=N/n;r<e;r++)K.set(u.kinds,r*n)}
     for(let a=0;a<rep[0];a++)for(let b=0;b<rep[1];b++)for(let c=0;c<rep[2];c++){const o=[a*L0[0],b*L0[1],c*L0[2]];
       for(let i=0;i<n;i++)for(let k=0;k<3;k++){const v=(((P[3*i+k]+mv[k])%L0[k])+L0[k])%L0[k]+o[k];Q[q++]=v>=L[k]/2?v-L[k]:v}}   // wrapped, not shifted: same frame as the built-in specimens
-    if(rep.some(v=>v>1))warn.push(`The cell is small, so it is repeated ${rep.join(' × ')} to ${L.map(v=>(v/10).toFixed(2)).join(' × ')} nm.`)}
+    if(rep.some(v=>v>1)&&!u.occ)warn.push(`The cell is small, so it is repeated ${rep.join(' × ')} to ${L.map(v=>(v/10).toFixed(2)).join(' × ')} nm.`)}
   else{if(n>UP.MAX_ATOMS)throw new Error(`${nf.format(n)} atoms is more than this page handles (${nf.format(UP.MAX_ATOMS)}).`);
     const lo=[Infinity,Infinity,Infinity],hi=[-Infinity,-Infinity,-Infinity];
     for(let i=0;i<n;i++)for(let k=0;k<3;k++){const v=P[3*i+k];if(v<lo[k])lo[k]=v;if(v>hi[k])hi[k]=v}
@@ -1923,6 +2165,13 @@ function prepareUpload(u,mode,L0,org){
     const S=Math.max(UP.ISO_MIN,2*Math.sqrt(r2)+2*UP.MARGIN);   // any rotation stays inside the box
     if(S>UP.MAX_L)throw new Error(`The object is over ${((S-2*UP.MARGIN)/10).toFixed(0)} nm across: too large for the image grid.`);
     L=[S,S,S]}
+  if(u.occ){const N=Q.length/3,rnd=mulberry(UP.OCC_SEED);let w=0;   // a fixed seed: the same file always gives the same specimen
+    if(K)K=K.slice();   // in isolated mode K is still the parsed file's own
+    for(let i=0;i<N;i++)if(rnd()<u.occ[i%n]){if(w<i){Q.copyWithin(3*w,3*i,3*i+3);if(K)K[w]=K[i]}w++}
+    if(!w)throw new Error('No atoms are left: every site has an occupancy of zero.');
+    Q=Q.slice(0,3*w);K=K&&K.slice(0,w);const reps=iso?null:L.map((v,k)=>Math.round(v/L0[k]));
+    warn.push(reps&&reps.some(v=>v>1)?`The cell is repeated ${reps.join(' × ')} to ${L.map(v=>(v/10).toFixed(2)).join(' × ')} nm and its partly occupied sites are filled at random in each copy: ${nf.format(w)} of ${nf.format(N)} atoms are kept.`
+      :`The partly occupied sites are filled at random: ${nf.format(w)} of ${nf.format(N)} atoms are kept.`)}
   const close=closePairs(Q,L,0.6,!iso);
   if(close)warn.push(`${close>=1000?'Over 1000':nf.format(close)} pairs of atoms are closer than 0.6 Å${iso?'':': check the box (periodic copies may overlap)'}.`);
   return {P:Q,K,sp:u.sp,L,iso,at,warn}}
@@ -1935,7 +2184,7 @@ async function useUpload(mode,org){
   upOrg=org||'auto';
   const u=upl,L0=['upLx','upLy','upLz'].map(id=>parseFloat($(id).value));
   let p;try{p=prepareUpload(u,mode,mode==='iso'?null:L0,upOrg)}catch(e){upMsg(upInfo(u),null,e.message);return false}
-  const N=p.P.length/3,V=p.L[0]*p.L[1]*p.L[2];let M=0;for(const e in u.counts)M+=u.counts[e]*MASS[ZOF[e]];M*=N/u.n;
+  const N=p.P.length/3,V=p.L[0]*p.L[1]*p.L[2];let M=0;if(p.K)for(let i=0;i<N;i++)M+=MASS[p.sp[p.K[i]]];else M=N*MASS[p.sp[0]];   // the atoms kept (partly occupied sites)
   meta=meta.filter(m=>m.name!=='upload');
   meta.unshift({name:'upload',label:`Your structure · ${u.name||'file'}`,ref:true,user:true,face:'c',iso:p.iso,n:N,L:p.L,rho:+(M/0.602214/V).toFixed(3),file:u.name,sp:p.sp});
   atoms.upload=p.P;kinds.upload=p.K;fillMenu();press('upmode',mode);press('uporg',upOrg);$('uporg').hidden=p.iso;
@@ -2015,15 +2264,16 @@ async function savePub(img,m0,S){
 $('bPub').onclick=pubRender;
 // ---------- "?" tips ----------
 const TIPS={
-  up:'Load an atomic structure from your computer, or drop the file anywhere on the page. It stays private: the file is read and simulated by this page on your own computer, and nothing is sent to a server or stored (reloading the page forgets it).\n**Formats**: xyz with the periodic box Lx Ly Lz (Å) on line 2, extended xyz with Lattice="…", and PDB with a CRYST1 cell. All elements up to Z = 103 are simulated; an unknown symbol is refused.\n**Box**: without a box the structure is an isolated object in vacuum, imaged as a flake that turns freely; type a box and choose Periodic box if it is really periodic. Small cells are repeated to at least 4 nm. Cells must be rectangular or hexagonal (a = b at 120° or 60°); a hexagonal one is converted to a rectangular one with twice the atoms.\n**Placement**: Automatic puts the middle of the box (coordinates 0 to L, as in most files and other codes, or −L/2 to L/2) at the middle of the field, and centers an object with at least 6 Å of empty space around it; Box from 0 and Box around 0 follow the file as it is. The beam meets the lowest coordinates first. The porous carbons of the menu are placed around 0, so a porous file imaged from 0 shows the same carbon shifted by half a box.',
+  up:'Load an atomic structure from your computer, or drop the file anywhere on the page. It stays private: the file is read and simulated by this page on your own computer, and nothing is sent to a server or stored (reloading the page forgets it).\n**Formats**: xyz with the periodic box Lx Ly Lz (Å) on line 2, extended xyz with Lattice="…", PDB with a CRYST1 cell, CIF (its symmetry operators are applied), VASP POSCAR or CONTCAR, and LAMMPS data files (lengths in Å; elements from the type labels or the masses). All elements up to Z = 103 are simulated; an unknown symbol is refused.\n**Box**: without a box the structure is an isolated object in vacuum, imaged as a flake that turns freely; type a box and choose Periodic box if it is really periodic. Small cells are repeated to at least 4 nm. Any cell can be used: a cell that is not rectangular is replaced by the smallest rectangular supercell of the same crystal (a hexagonal one by a cell with twice the atoms). When no such supercell is exact, one whose angles are within 0.6° of 90° is used, set to 90°, and the page says by how much. Sites of a CIF with an occupancy below 1 are filled at random (the same way every time for a file), independently in each copy of the cell, which is then repeated to at least 8 nm.\n**Placement**: Automatic puts the middle of the box (coordinates 0 to L, as in most files and other codes, or −L/2 to L/2) at the middle of the field, and centers an object with at least 6 Å of empty space around it; Box from 0 and Box around 0 follow the file as it is. The beam meets the lowest coordinates first. The porous carbons of the menu are placed around 0, so a porous file imaged from 0 shows the same carbon shifted by half a box.',
   spec:'**Reference crystals**: graphite, nanotubes; they open side-on, switch the beam to c to look down the layers or tubes.\n**Twisted and curved carbons**: twisted bilayer graphene at commensurate angles, so the moiré repeats in the box; turbostratic graphite, with a slider for how far its layers turn; a six-shell onion; a four-wall nanocone; schwarzites, negatively curved carbons on the Schwarz P surface.\n**Oxidized graphite**: a model after the gold-decoration microscopy of Hennig and of Yang: a pit one layer deep, round as made by O2 or hexagonal as made by atomic oxygen, bare or with gold on its edge; the particle sizes are assumed.\n**Lattice defects after Thrower**: Stone–Thrower–Wales defects in graphene; cross-sections of an interstitial and a vacancy loop in graphite, relaxed with the LCBOP potential.\n**Sulfur chains**: in double-walled nanotubes, after Fujimori.\n**Phthalocyanines**: CoPc on graphene, with the cells measured by STM on graphene/Ir(111) by Hämäläinen and on graphite by Scheffler; a crystallite of α-CuPc seen along its stacking axis; the metal atoms show first as the dose rises.\n**Other materials**: boron nitride, molybdenum disulfide, strontium titanate, gold.\n**Virtual carbons**: the 78 periodic boxes of disordered carbon, each listed with its density.\nUse ‹ › or the arrow keys in the list to step through them.',
   face:'Which edge of the periodic cell points along the beam before any tilt. The film is cut perpendicular to it.',
-  ta:'Rotation of the specimen about the holder axis (x), up to ±90°. A standard double-tilt holder reaches about ±40°, tomography holders ±70° or more; the orange part of the track is beyond a standard holder. The beam path through a film grows as 1/cos(tilt); past ±70° the specimen becomes a finite flake, so at 90° you look along its edge.',
+  view:'**Oblique view**: the stage from the side, the beam coming down from above. Drag to tilt the specimen. Shift-drag (or right-drag) moves your viewpoint around it in any direction, over the top and underneath; that does not change the image.\n**Camera\'s view**: the specimen as the camera sees it, looking up the beam; the screen shows it the same way round.\n**Beam along this view**: tilts the specimen (α and β) so that the beam runs along your line of sight in the oblique view, and the screen shows that image. Only the direction is set, not the turn of the image about the beam; β stops at ±70°.\n**Reset stage**: no tilt, one cell thick, and the first oblique view.\nTop left on the stage, α and β are the tilt axes; bottom right, a, b and c are the axes of the cell, which turn with the specimen.',
+  ta:'Rotation of the specimen about the holder\'s α axis, up to ±90°. The α axis is fixed in the microscope: it runs left to right in the image on the screen, and is drawn top left on the stage. It is not a cell axis (a, b, c are drawn bottom right). A standard double-tilt holder reaches about ±40°, tomography holders ±70° or more; the orange part of the track is beyond a standard holder. The beam path through a film grows as 1/cos(tilt); past ±70° the specimen becomes a finite flake, so at 90° you look along its edge.',
   shape:'**Continuous film**: laterally endless, like a real thin film; the beam path grows as 1/cos(tilt).\n**Flake**: a finite piece the size of the field (the box on the stage), which you can turn fully edge-on.\nTilting α past ±70° switches to the flake on its own.',
   tw:'How far the layers of turbostratic graphite are turned. Each layer gets its own fixed random share of ±θ, about its own random point: 0° is Bernal (AB) graphite, 30° allows any orientation.\n**With the beam along c**: watch the moiré change and the FFT spots spread into rings.\n**Side-on (beam along a)**: the 0.34 nm fringes stay while the in-plane lattice fades.\nA turned layer does not repeat across the box, so it is cut at the image edge, where large tilts can show the seam.',
   ls:'Spacing between graphite layers. Natural graphite has 3.35 Å; turbostratic carbons about 3.44 Å; intercalated graphite and graphite oxide reach 6–9 Å. Watch the 0.34 nm fringes and the FFT ring move. Below 3.2 Å (orange) takes GPa pressures.',
   pub:'Renders the current view at high resolution (2048² with WebGPU, 1024² on the CPU, 1 Å slices, 0.5 or 0.25 Å for heavy elements on WebGPU) and downloads a PNG of about 1400 px or more at 300 dpi with a scale bar, the imaging conditions and the copyright line, which are also stored in the file metadata. Takes a few seconds on a GPU, up to a minute on the CPU.',
-  tb:'Rotation about the second, perpendicular axis (y). Double-tilt holders give about ±30° here; the orange part of the track is beyond that, possible only in the simulation.',
+  tb:'Rotation about the holder\'s β axis, at right angles to α. The β axis turns with the α tilt, as on the cradle of a double-tilt holder: at α = 0 it runs bottom to top in the image. It is not the cell axis b. Double-tilt holders give about ±30° here; the orange part of the track is beyond that, possible only in the simulation.',
   th:'Film thickness along its normal. Thicker films stack more atoms in projection, so the image of each layer washes out. It starts at one periodic cell.',
   tk:'Specimen temperature. Carbon atoms vibrate more as it rises (Debye model; the other elements keep the B you set below), which damps the finest image detail through the Debye–Waller factor.\nThe vibrations are tenths of an ångström, so the effect only shows with fine detail: try graphite or diamond with the beam along c and the Corrected 80 kV preset.\nOnly the vibrations change: the structure does not anneal or graphitize, which would need molecular dynamics with a force field.\nCryo holders reach about −180 °C, heating holders about 1300 °C (orange beyond).',
   opt:'The objective lens and illumination: together they decide which spatial frequencies reach the image, shown in the contrast-transfer plot under the screen.',
