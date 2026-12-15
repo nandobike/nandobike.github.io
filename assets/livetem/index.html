@@ -431,7 +431,7 @@ var JA = {
 "atoms/{0}.txt: {1} atoms, {2} expected": "atoms/{0}.txt: 原子数が {1} です（{2} のはずです）",
 "More than 255 elements.": "元素の種類が 255 を超えています。",
 "Lattice defects": "格子欠陥", "Graphene, three Stone–Thrower–Wales defects": "グラフェン（Stone–Thrower–Wales欠陥3個）", "Graphite with an interstitial loop, edge-on": "格子間原子ループをもつ黒鉛（端面方向から観察）", "Graphite with a vacancy loop, edge-on": "空孔ループをもつ黒鉛（端面方向から観察）",
-"Filled nanotubes": "内包ナノチューブ", "Zigzag sulfur chain in a nanotube": "ナノチューブ内のジグザグ硫黄鎖", "Linear sulfur chain in a nanotube": "ナノチューブ内の直線状硫黄鎖",
+"Filled nanotubes": "内包ナノチューブ", "Zigzag sulfur chain in a nanotube": "ナノチューブ内のジグザグ硫黄鎖", "Linear sulfur chain in a nanotube": "ナノチューブ内の直線状硫黄鎖", "Double-walled tube (10,0)@(18,0), linear sulfur chain": "二層ナノチューブ (10,0)@(18,0)、直線状硫黄鎖", "Double-walled chiral tube (10,1)@(16,5), empty": "二層カイラルナノチューブ (10,1)@(16,5)、空",
 "Phthalocyanines": "フタロシアニン", "CoPc monolayer on graphene": "グラフェン上のCoPc単分子層", "CoPc islands on bilayer graphene": "二層グラフェン上のCoPc島状構造", "α-CuPc crystallite, along its stacking axis": "α-CuPc微結晶（積層軸方向）",
 "Oxidized graphite": "酸化された黒鉛", "Graphite with an etch pit, one layer deep": "深さ1層のエッチピットをもつ黒鉛", "The same pit, its edge decorated with gold": "同じピット（縁を金で装飾）", "Hexagonal pit, decorated with gold": "六角形のピット（金で装飾）",
 "Other materials": "その他の物質", "Hexagonal boron nitride, one sheet": "六方晶窒化ホウ素（1層）", "Molybdenum disulfide, one layer": "二硫化モリブデン（1層）", "Strontium titanate, along [001]": "チタン酸ストロンチウム（[001]方向）", "Gold, along [001]": "金（[001]方向）",
@@ -439,6 +439,7 @@ var JA = {
 "B (Å²)": "B (Å²)",
 "Heavy atoms need slices of {0} Å and pixels of {1} Å; this image used {2} Å and {3} Å, so it is approximate.": "重い原子には厚さ {0} Å のスライスと {1} Å のピクセルが必要ですが、この像は {2} Å と {3} Å で計算したため近似的です。",
 "{0} % of the electrons scattered past the limit of the grid, so the image is approximate. A thinner specimen helps.": "電子の {0} % が計算グリッドの限界を超えて散乱したため、この像は近似的です。試料を薄くすると改善します。",
+"Beam divergence: for this view the next order of the coherent modes would add {0} % of their weight, so the image may be off by several per cent of its contrast. Less divergence, or a focus nearer Scherzer focus, helps.": "照射角の広がり: この条件ではコヒーレントモードの次の次数がその重みの {0} % を加えるため、像のコントラストが数パーセントずれている可能性があります。照射角の広がりを小さくするか、焦点をシェルツァーフォーカスに近づけると改善します。",
 "Thick specimen of very heavy atoms: even at the finest setting, expect errors of several per cent of the mean intensity.": "非常に重い原子からなる厚い試料です。最も細かい設定でも、平均強度の数 % の誤差があります。",
 "{0} atoms: {1}": "{0} 原子: {1}",
 "Type the box edges Lx, Ly, Lz in Å to use a periodic box.": "周期セルを使うには、セルの辺 Lx、Ly、Lz を Å 単位で入力してください。",
@@ -586,7 +587,7 @@ document.getElementById("lang").addEventListener("click", function (e) {
 {
 const $ = id => document.getElementById(id);
 const TR = window.__ltT;   // translation; not "T", which is thickness, temperature or a plot margin below
-const VERSION = "1.7.0";
+const VERSION = "1.8.0";
 window.__ltVersion = 'v'+VERSION;
 $('ver').textContent = VERSION;
 const KSHOW = 0.9, MTF = 0.8;
@@ -682,24 +683,28 @@ function cpuCore(){
     c[2]=vr*co;c[3]=vi*co;c[4]=vr*si;c[5]=vi*si;if(nm<6)return;
     const ar=mr*mr-mi*mi+1/nr-1,ai=2*mr*mi-dr/nr,br=1/nt-1,bi=-dt/nt,cc=co*co,ss=si*si,cs=co*si,put=(j,x,y)=>{c[j]=ur*x-ui*y;c[j+1]=ur*y+ui*x};
     put(6,(ar*cc+br*ss)*Math.SQRT1_2,(ai*cc+bi*ss)*Math.SQRT1_2);put(8,(ar*ss+br*cc)*Math.SQRT1_2,(ai*ss+bi*cc)*Math.SQRT1_2);put(10,(ar-br)*cs,(ai-bi)*cs)}
+  // LT-39: sum of |c_mn|^2 over degree 3 (in the frame along and across k: (3,0) and (1,2); the others vanish), from the same closed form.
+  function weight3(G,q,sd){const s2=sd*sd,dr=6*s2*q,dt=2*s2*q,nr=1+dr*dr,nt=1+dt*dt,t=-G*sd/nr,mr=t*dr,mi=t,xr=mr*mr-mi*mi+3/nr-3,xi=2*mr*mi-3*dr/nr,br=1/nt-1,bi=-dt/nt;
+    return Math.exp(-G*G*s2/nr)/Math.sqrt(nr*nt)*(G*G*s2/nr)*((xr*xr+xi*xi)/6+(br*br+bi*bi)/2)}
   function image(o){
     const {n,N2,k2,kmax2,fft,pr,pi}=g,l=lam(o.E),nodes=o.spread>0?GH:{x:[0],w:[1]};
     const I=new Float32Array(N2),br=new Float32Array(N2),bi=new Float32Array(N2),ap2=o.ap>0?(o.ap/l)**2:Infinity;
     // LT-17, coherent modes: see coherence() below. M = order (number of waves 1, 3 or 6 per focus), M < 0: the plain envelope.
-    const M=o.M==null?-1:o.M,nm=M<=0?1:M===1?3:6,sd=o.alpha/l/Math.SQRT2,a4=M<0?0:Math.PI*o.cs*l*l*l,W=g.W,zm=M<0?0:(o.zm||0),c=new Float64Array(12);let bg=0;
+    const M=o.M==null?-1:o.M,nm=M<=0?1:M===1?3:6,sd=o.alpha/l/Math.SQRT2,a4=M<0?0:Math.PI*o.cs*l*l*l,W=g.W,zm=M<0?0:(o.zm||0),c=new Float64Array(12);let bg=0,kept=0,n3=0;
     for(let q=0;q<nodes.x.length;q++){const f=o.df+Math.SQRT2*o.spread*nodes.x[q],w=nodes.w[q];
       for(let m=0;m<nm;m++){
         for(let i=0;i<N2;i++){const K2=k2[i];if(K2>kmax2||K2>ap2){br[i]=0;bi[i]=0;continue}
           const k=Math.sqrt(K2),x=i%n,y=(i/n)|0,co=k>0?(x<n/2?x:x-n)/W/k:1,si=k>0?(y<n/2?y:y-n)/W/k:0;
-          coherence(c,2*Math.PI*(o.cs*l*l*l*K2-(f-zm)*l)*k,a4*K2,sd,co,si,nm);
+          const Gv=2*Math.PI*(o.cs*l*l*l*K2-(f-zm)*l)*k;coherence(c,Gv,a4*K2,sd,co,si,nm);
           const chi=Math.PI*l*K2*(0.5*o.cs*l*l*K2-f),cc=Math.cos(chi),s=-Math.sin(chi),ur=cc*c[2*m]-s*c[2*m+1],ui=cc*c[2*m+1]+s*c[2*m];
           br[i]=pr[i]*ur-pi[i]*ui;bi[i]=pr[i]*ui+pi[i]*ur;
-          if(m===0){let d=1;for(let j=0;j<2*nm;j++)d-=c[j]*c[j];bg+=w*(pr[i]*pr[i]+pi[i]*pi[i])*d}}   // LT-13: what the modes leave out of the diagonal is a uniform term
+          if(m===0){let d=1;for(let j=0;j<2*nm;j++)d-=c[j]*c[j];const p2=w*(pr[i]*pr[i]+pi[i]*pi[i]);bg+=p2*d;if(K2>0){kept+=p2*(1-d);n3+=p2*weight3(Gv,a4*K2,sd)}}}   // LT-13: what the modes leave out of the diagonal is a uniform term
         fft(br,bi,1);
         for(let i=0;i<N2;i++)I[i]+=w*(br[i]*br[i]+bi[i]*bi[i])}
     }
+    const w3=kept>0?n3/kept:0;   // LT-39: what degree 3 would add, over the diffracted intensity in the modes kept
     bg/=N2*N2;for(let i=0;i<N2;i++)I[i]+=bg;
-    g.I=I;
+    g.I=I;return {w3};
   }
   function frame(o){
     const {n,N2,k2,fft,I,dx}=g,br=new Float32Array(N2),bi=new Float32Array(N2),ps=new Float32Array(N2),lamD=o.dose*dx*dx;
@@ -730,7 +735,7 @@ const WORKER = `const core=(${cpuCore.toString()})();
 onmessage=e=>{const d=e.data;try{let r=null;
   if(d.cmd==='grid')core.grid(d.n,d.W);
   else if(d.cmd==='exit')r=core.exitWave(d.xy,d.offs,d.nz,d.dz,d.E,d.B,d.j0,d.j1);
-  else if(d.cmd==='image')core.image(d.o);
+  else if(d.cmd==='image')r=core.image(d.o);
   else if(d.cmd==='frame'){r=core.frame(d.o);postMessage({id:d.id,r},[r.img.buffer,r.dif.buffer]);return}
   postMessage({id:d.id,r})}catch(err){postMessage({id:d.id,err:String(err)})}};`;
 
@@ -833,6 +838,8 @@ fn mode(k:vec2f,q:f32,m:u32)->vec2f{
   let dr=6.0*s2*a;let dt=2.0*s2*a;let nr=1.0+dr*dr;let nt=1.0+dt*dt;let h=G*G*s2/2.0/nr;
   let v=expi(h,h*dr-0.5*(atan(dr)+atan(dt)))/sqrt(sqrt(nr*nt));if(m==0u){return v;}
   let t=-G*sd/nr;let mm=vec2f(t*dr,t);let d=select(vec2f(1.0,0.0),k/max(kk,1e-9),kk>0.0);
+  if(m==6u){let X=vec2f(mm.x*mm.x-mm.y*mm.y+3.0/nr-3.0,2.0*mm.x*mm.y-3.0*dr/nr);let Y=vec2f(1.0/nt-1.0,-dt/nt);   // LT-39: weight of degree 3, as weight3() in the CPU core
+    return vec2f(dot(v,v)*dot(mm,mm)*(dot(X,X)/6.0+dot(Y,Y)/2.0),0.0);}
   if(m==1u){return cmul(v,mm)*d.x;}if(m==2u){return cmul(v,mm)*d.y;}
   let A=vec2f(mm.x*mm.x-mm.y*mm.y+1.0/nr-1.0,2.0*mm.x*mm.y-dr/nr);let Bt=vec2f(1.0/nt-1.0,-dt/nt);
   if(m==3u){return cmul(v,A*d.x*d.x+Bt*d.y*d.y)*0.70710678;}if(m==4u){return cmul(v,A*d.y*d.y+Bt*d.x*d.x)*0.70710678;}
@@ -843,12 +850,13 @@ fn mode(k:vec2f,q:f32,m:u32)->vec2f{
   B[i]=cmul(cmul(PSI[i],cis(-chi)),mode(k,q,u32(u.p0)));}
 // LT-13: the modes (or the envelope) leave out part of the diagonal (k' = k'') terms of the transmission
 // cross-coefficient, |psi(k)|^2 A(k) (1 - sum of |mode|^2), which is uniform over the image. bgk sums them per node
-// into A; a forward FFT of A puts the total in A[0]; addbg adds it to every pixel.
+// into A.x; a forward FFT of A puts the total in A[0]; addbg adds it to every pixel. For LT-39 the same pass puts the diffracted intensity
+// in the modes into A.y and the weight degree 3 would add into B (free by then), whose totals image() reads from A[0] and B[0].
 @compute @workgroup_size(256) fn bgk(@builtin(global_invocation_id) g:vec3u){let i=g.x;if(i>=u.n*u.n){return;}
-  let k=kv(i);let q=dot(k,k);var v=0.0;
+  let k=kv(i);let q=dot(k,k);var v=0.0;var w=0.0;var w3=0.0;
   if(q<=u.kmax2&&q<=u.ap2){var d=1.0;let nm=select(select(6u,3u,u.p2<1.5),1u,u.p2<0.5);
-    for(var m=0u;m<nm;m=m+1u){let c=mode(k,q,m);d=d-dot(c,c);}v=dot(PSI[i],PSI[i])*d*u.wgt;}
-  if(u.mode==1u){A[i]=vec2f(v,0.0);}else{A[i]=vec2f(A[i].x+v,0.0);}}
+    for(var m=0u;m<nm;m=m+1u){let c=mode(k,q,m);d=d-dot(c,c);}v=dot(PSI[i],PSI[i])*d*u.wgt;if(q>0.0){w=dot(PSI[i],PSI[i])*(1.0-d)*u.wgt;w3=dot(PSI[i],PSI[i])*mode(k,q,6u).x*u.wgt;}}
+  if(u.mode==1u){A[i]=vec2f(v,w);B[i]=vec2f(w3,0.0);}else{A[i]=vec2f(A[i].x+v,A[i].y+w);B[i]=vec2f(B[i].x+w3,0.0);}}
 @compute @workgroup_size(256) fn addbg(@builtin(global_invocation_id) g:vec3u){let i=g.x;if(i>=u.n*u.n){return;}
   let n2=f32(u.n*u.n);I[i]=I[i]+A[0].x/n2/n2;}
 @compute @workgroup_size(256) fn accum(@builtin(global_invocation_id) g:vec3u){let i=g.x;if(i>=u.n*u.n){return;}
@@ -980,9 +988,12 @@ class GPUEngine{
     nd.x.forEach((x,a)=>{for(let m=0;m<nm;m++)J.push({lam:l,f:o.df+Math.SQRT2*o.spread*x,cs:o.cs,a2:(Math.PI*o.alpha/l)**2,ap2:o.ap>0?(o.ap/l)**2:1e30,wgt:nd.w[a],mode:J.length?0:1,p0:m,p1:o.zm||0,p2:M})});
     const ab=new ArrayBuffer(256*J.length);J.forEach((x,j)=>this.ue(ab,j,x));
     q.writeBuffer(this.U,0,ab);
-    q.submit([this.pass((run,fft)=>{J.forEach((x,j)=>{run('ctf',j);fft('B',1);run('accum',j)});
-      nd.x.forEach((x,a)=>run('bgk',a*nm));fft('A',-1);run('addbg',0)}).finish()]);   // LT-13 background
-    await q.onSubmittedWorkDone();
+    const enc=this.pass((run,fft)=>{J.forEach((x,j)=>{run('ctf',j);fft('B',1);run('accum',j)});
+      nd.x.forEach((x,a)=>run('bgk',a*nm));fft('A',-1);fft('B',-1);run('addbg',0)});   // LT-13 background
+    enc.copyBufferToBuffer(this.A,0,this.READ,0,8);enc.copyBufferToBuffer(this.B,0,this.READ,8,8);q.submit([enc.finish()]);
+    await this.READ.mapAsync(GPUMapMode.READ,0,16);const t=new Float32Array(this.READ.getMappedRange(0,16).slice(0));this.READ.unmap();
+    if(this.lost||this.err)throw new Error(this.err||'GPU device lost');
+    return {w3:t[1]>0?t[2]/t[1]:0};   // LT-39, as in the CPU engine
   }
   async frame(o){
     const q=this.dev.queue,ab=new ArrayBuffer(256),K=2*o.kk+1,len=o.m*o.m+K*K;
@@ -1106,7 +1117,7 @@ function buildCloud(){
 }
 function beamHalf(){const g=geom(),R=rot(),t=st.T/2;
   return st.flake?g.S/2*(Math.abs(R[6])+Math.abs(R[7]))+t*Math.abs(R[8])+0.5    // half-length of the flake box along the beam
-                 :(t+g.W/2*(Math.abs(R[6])+Math.abs(R[7])))/Math.abs(R[8])}     // beam path half-length through the tilted film
+                 :(t+g.W/2*(Math.abs(R[2])+Math.abs(R[5])))/Math.abs(R[8])}     // beam path half-length through the tilted film: its normal in the lab is R's third column
 function slab(n,dz0,nzMax=1e9){
   const g=geom(),R=rot(),W=g.W,h=W/2,t=st.T/2,c=cloud,N=c.length/3,ns=cloudS?cur.sp.length:1;
   const fs=g.S/2,zm=beamHalf();
@@ -1250,7 +1261,7 @@ async function pump(){
         catch(x){if(!x.superseded)throw x;have.sk=have.ik='';again=true;continue}
         Object.assign(perf,{exit:performance.now()-t0,nz:sl.nz,dz:sl.dz,atoms:sl.count,n,ns:sl.ns,flux});have.sk=sk;have.ik='';fresh=true}
       const o={...optics(),...modes(E,E.kind==='gpu'&&!tilting)},ik=JSON.stringify(o)+have.sk;
-      if(ik!==have.ik){heavy=heavy||performance.now();setStat('busy','Computing the image · contrast transfer');const t0=performance.now();await G(E.image(o),'the image on the GPU');perf.img=performance.now()-t0;have.ik=ik;have.fk=''}
+      if(ik!==have.ik){heavy=heavy||performance.now();setStat('busy','Computing the image · contrast transfer');const t0=performance.now(),ri=await G(E.image(o),'the image on the GPU');perf.img=performance.now()-t0;perf.w3=ri&&ri.w3;perf.w3M=o.M;have.ik=ik;have.fk=''}
       const {fo,m,kk}=frameOpts(g,n),fk=JSON.stringify(fo)+have.ik;
       if(fk!==have.fk){const t0=performance.now(),r=await G(E.frame(fo),'the frame on the GPU');perf.frame=performance.now()-t0;have.fk=fk;showFrame(r,g,n,m,kk,sk)}
       if(coarse)again=true;
@@ -1293,7 +1304,7 @@ async function refine(){
       const flux=await R.exit(sl.xy,sl.offs,sl.nz,sl.dz,st.kv*1e3,species(),stale);Object.assign(perf,{rn:n,rdz:sl.dz,rflux:flux});perf.rexit=performance.now()-t0;have2.sk=sk;have2.ik=''}
     const o={...optics(),...modes(R,true)},ik=JSON.stringify(o)+sk;have2.ikTarget=ik;
     if(stale())return;
-    if(ik!==have2.ik){const t0=performance.now();await R.image(o);perf.rimg=performance.now()-t0;have2.ik=ik;have2.fk=''}
+    if(ik!==have2.ik){const t0=performance.now(),ri=await R.image(o);perf.rimg=performance.now()-t0;perf.rw3=ri&&ri.w3;perf.rw3M=o.M;have2.ik=ik;have2.fk=''}
     if(stale())return;
     const {fo,m,kk}=frameOpts(g,n),fk=JSON.stringify(fo)+have2.ik;
     const r=await R.frame(fo);if(stale())return;
@@ -1302,12 +1313,17 @@ async function refine(){
   finally{refining=false;if(refineAgain&&!busy){refineAgain=false;refine()}else if(!busy)readyStat()}
 }
 // What limits the image now on the screen: too coarse a grid or slices for heavy atoms, electrons scattered past the grid's band limit.
+// LT-39: the coherent modes stop at degree 2 (coherence()). w3 is the weight degree 3 would add, over that of the modes kept, summed with |psi(k)|^2
+// (the paper's appendix). In the 19 cases of validation/coherence.py ("degree-3 weight") the error of degree 2 is at most 0.021 of the contrast for
+// w3 <= 0.05 and 0.04 to 0.34 for w3 >= 0.099 (apart from 80 kV, the aperture's convention, and 3 mrad, the cubic term).
+const W3_MAX=0.07;
 function qualityNote(){const p=$('qnote'),f=frameData;if(!f||!cur||tilting)return;
   const ref=E.kind==='cpu'&&E.ref&&f.q===perf.rn&&have2.fk,dz=ref?perf.rdz:perf.dz,flux=ref?perf.rflux:perf.flux,out=[];
   if(heavy()&&(dz>dzHeavy()*1.1||geom().W/f.q>PX_HEAVY*1.1))out.push(`Heavy atoms need slices of ${dzHeavy()} Å and pixels of ${PX_HEAVY} Å; this image used ${dz.toFixed(1)} Å and ${(geom().W/f.q).toFixed(2)} Å, so it is approximate.`);
   if(flux<0.99)out.push(`${(100*(1-flux)).toFixed(1)} % of the electrons scattered past the limit of the grid, so the image is approximate. A thinner specimen helps.`);
   if(!heavy()&&dz>2.2)out.push(`The beam path is ${(2*beamHalf()/10).toFixed(0)} nm long, so this image used slices of ${dz.toFixed(1)} Å instead of at most 2 Å and is approximate. A thinner specimen or less tilt helps.`);
   if(zMax()>70&&2*beamHalf()>50)out.push('Thick specimen of very heavy atoms: even at the finest setting, expect errors of several per cent of the mean intensity.');
+  const w3=ref?perf.rw3:perf.w3;if((ref?perf.rw3M:perf.w3M)===2&&w3>W3_MAX)out.push(`Beam divergence: for this view the next order of the coherent modes would add ${(100*w3).toFixed(0)} % of their weight, so the image may be off by several per cent of its contrast. Less divergence, or a focus nearer Scherzer focus, helps.`);   // LT-39
   p.hidden=!out.length;p.textContent=out.map(TR).join(' ')}
 function tiltChanged(){$('beamnote').hidden=true;
   if(cur&&!st.flake&&Math.abs(st.a)>FILM_A){st.flake=true;st.autoFlake=true;buildCloud()}
