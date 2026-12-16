@@ -1421,6 +1421,11 @@ ninja.data = [{
           description: "Basic analysis of gas adsorption isotherms in your browser: load an isotherm, run BET with the Rouquerol criterion, and get surface area with the subtracting pore effect (SPE) method (Carbon, 2021)",
           section: "Projects",handler: () => {
               window.location.href = "/projects/7_isotherm/";
+            },},{id: "projects-roastcast",
+          title: 'RoastCast',
+          description: "A meat probe, an ESP32 and a heating model that predicts when to pull the roast",
+          section: "Projects",handler: () => {
+              window.location.href = "/projects/8_roast/";
             },},{id: "teaching-applied-research",
           title: 'Applied Research',
           description: "Graduate course on applying research in industry and transition from academia",
