@@ -608,7 +608,7 @@ document.getElementById("lang").addEventListener("click", function (e) {
 {
 const $ = id => document.getElementById(id);
 const TR = window.__ltT;   // translation; not "T", which is thickness, temperature or a plot margin below
-const VERSION = "1.9.0";
+const VERSION = "1.9.1";
 window.__ltVersion = 'v'+VERSION;
 $('ver').textContent = VERSION;
 const KSHOW = 0.9, MTF = 0.8;
@@ -949,6 +949,10 @@ class GPUEngine{
   label(){const i=this.info,name=[...new Set([i.vendor,i.architecture,i.description].filter(Boolean))].join(' ')||'GPU';
     const q=cur&&E===this?restQuality():{n:this.final,dz:this.dzFinal};return `<b>WebGPU</b> · ${name} · ${q.n}² grid, ${q.dz} Å slices`}
   buf(size,usage){return this.dev.createBuffer({size,usage})}
+  // LT-40: Firefox notices that the GPU has finished only at the next submit or on a timer of about 100 ms (Mozilla bug 1870699),
+  // so empty submits go on while a buffer is being mapped. They cost nothing elsewhere.
+  async map(b,off,len){const q=this.dev.queue,t=setInterval(()=>{if(!this.lost)q.submit([])},4);
+    try{await b.mapAsync(GPUMapMode.READ,off,len)}finally{clearInterval(t)}}
   grid(n,W){
     this.W=W;this.kmax2=(2/3*(n/2-1)/W)**2;
     if(n===this.n)return;
@@ -1000,7 +1004,7 @@ class GPUEngine{
       if(b===nz)enc.copyBufferToBuffer(this.A,0,this.FLX,0,8);
       q.submit([enc.finish()]);j0=j1;
     }
-    await this.FLX.mapAsync(GPUMapMode.READ);const f=new Float32Array(this.FLX.getMappedRange().slice(0))[0]/this.n**4;this.FLX.unmap();
+    await this.map(this.FLX);const f=new Float32Array(this.FLX.getMappedRange().slice(0))[0]/this.n**4;this.FLX.unmap();
     if(this.lost||this.err)throw new Error(this.err||'GPU device lost');
     return f;
   }
@@ -1012,7 +1016,7 @@ class GPUEngine{
     const enc=this.pass((run,fft)=>{J.forEach((x,j)=>{run('ctf',j);fft('B',1);run('accum',j)});
       nd.x.forEach((x,a)=>run('bgk',a*nm));fft('A',-1);fft('B',-1);run('addbg',0)});   // LT-13 background
     enc.copyBufferToBuffer(this.A,0,this.READ,0,8);enc.copyBufferToBuffer(this.B,0,this.READ,8,8);q.submit([enc.finish()]);
-    await this.READ.mapAsync(GPUMapMode.READ,0,16);const t=new Float32Array(this.READ.getMappedRange(0,16).slice(0));this.READ.unmap();
+    await this.map(this.READ,0,16);const t=new Float32Array(this.READ.getMappedRange(0,16).slice(0));this.READ.unmap();
     if(this.lost||this.err)throw new Error(this.err||'GPU device lost');
     return {w3:t[1]>0?t[2]/t[1]:0};   // LT-39, as in the CPU engine
   }
@@ -1023,7 +1027,7 @@ class GPUEngine{
     const enc=this.pass((run,fft)=>{run('psprep',0);fft('B',-1);run('psout',0);run('expose',0);fft('B',-1);run('mtf',0);fft('B',1);run('crop',0,Math.ceil(len/256))});
     enc.copyBufferToBuffer(this.OUT,0,this.READ,0,len*4);
     q.submit([enc.finish()]);
-    await this.READ.mapAsync(GPUMapMode.READ,0,len*4);
+    await this.map(this.READ,0,len*4);
     const a=new Float32Array(this.READ.getMappedRange(0,len*4).slice(0));this.READ.unmap();
     if(this.lost||this.err)throw new Error(this.err||'GPU device lost');
     return {img:a.subarray(0,o.m*o.m),dif:a.subarray(o.m*o.m)};
@@ -2378,11 +2382,16 @@ const msF=x=>x<10?x.toFixed(1):String(Math.round(x));
 const median=a=>{const b=a.slice().sort((x,y)=>x-y),m=b.length>>1;return b.length%2?b[m]:(b[m-1]+b[m])/2};
 // Browser and system in words, from the user agent and, in Chromium, its client hints (which tell Windows 11 from 10 and give the full version).
 function benchWho(ua,h){h=h||{};let br='',os='';const b=(h.brands||[]).filter(x=>!/Not.?A.?Brand|^Chromium /i.test(x));
-  if(b.length)br=b.join(', ');else{const m=/Edg\/([\d.]+)/.exec(ua)||/OPR\/([\d.]+)/.exec(ua)||/Firefox\/([\d.]+)/.exec(ua)||/CriOS\/([\d.]+)/.exec(ua)||/FxiOS\/([\d.]+)/.exec(ua)||/Chrome\/([\d.]+)/.exec(ua);
+  const ios=/iPhone|iPad|iPod/.test(ua),sv=/Version\/([\d.]+)/.exec(ua);
+  // On iOS every browser is WebKit, and names itself only by a token (CriOS, FxiOS, EdgiOS) or, for Brave, a word at the end
+  if(ios){const m=/(CriOS|FxiOS|EdgiOS|OPT)\/([\d.]+)/.exec(ua),nm=m?({CriOS:'Chrome',FxiOS:'Firefox',EdgiOS:'Edge',OPT:'Opera'})[m[1]]+' '+m[2]:/ Brave$/.test(ua)?'Brave':'';
+    br=nm?nm+' (WebKit'+(sv?', as Safari '+sv[1]:'')+')':sv?'Safari '+sv[1]:'unknown browser'}
+  else if(b.length)br=b.join(', ');else{const m=/Edg\/([\d.]+)/.exec(ua)||/OPR\/([\d.]+)/.exec(ua)||/Firefox\/([\d.]+)/.exec(ua)||/CriOS\/([\d.]+)/.exec(ua)||/FxiOS\/([\d.]+)/.exec(ua)||/Chrome\/([\d.]+)/.exec(ua);
     if(m)br=({Edg:'Edge',OPR:'Opera',Firefox:'Firefox',CriOS:'Chrome (iOS)',FxiOS:'Firefox (iOS)',Chrome:'Chrome or Chromium'})[m[0].split('/')[0]]+' '+m[1];
     else{const v=/Version\/([\d.]+).*Safari/.exec(ua);br=v?'Safari '+v[1]:'unknown browser'}}
   const pv=h.platformVersion||'',maj=parseInt(pv,10);
-  if(/iPhone|iPad|iPod/.test(ua)){const v=/OS (\d+[_\d]*)/.exec(ua);os=(/iPad/.test(ua)?'iPadOS ':'iOS ')+(v?v[1].replace(/_/g,'.'):'')}
+  // since iOS 26 the user agent keeps "OS 18_x"; the real version is then Safari's, which follows the system's
+  if(ios){const v=/OS (\d+[_\d]*)/.exec(ua),u=v?v[1].replace(/_/g,'.'):'';os=(/iPad/.test(ua)?'iPadOS ':'iOS ')+(parseInt(u,10)!==18?u:sv&&parseInt(sv[1],10)>=26?sv[1]:u+' or later (the user agent stops at 18)')}
   else if(/Android/.test(ua)){const v=/Android ([\d.]+)/.exec(ua);os='Android '+(v?v[1]:'')+(h.model?' · '+h.model:'')}
   else if(/Windows/.test(ua))os=h.platform==='Windows'&&pv?(maj>=13?'Windows 11':'Windows 10')+' ('+pv+')':'Windows (version not given by the browser)';
   else if(/Macintosh/.test(ua))os=h.platform==='macOS'&&pv?'macOS '+pv:'macOS (version not given by the browser)';
@@ -2394,9 +2403,10 @@ async function benchEnv(){const n=navigator,o={version:VERSION,date:new Date().t
   try{if(n.userAgentData&&n.userAgentData.getHighEntropyValues){const h=await n.userAgentData.getHighEntropyValues(['platformVersion','architecture','bitness','model','fullVersionList']);
     o.hints={platform:h.platform,platformVersion:h.platformVersion,architecture:h.architecture,bitness:h.bitness,model:h.model,brands:(h.fullVersionList||h.brands||[]).map(b=>b.brand+' '+b.version)}}}catch(e){}
   Object.assign(o,benchWho(o.ua,o.hints));
-  if(E.kind==='gpu'){const i=E.info||{};o.gpu=[i.vendor,i.architecture,i.device,i.description].filter(x=>x).join(' · ')||'no adapter name given'}
+  if(E.kind==='gpu'){const i=E.info||{};o.gpu=[i.vendor,i.architecture,i.device,i.description].filter((x,k,a)=>x&&a.indexOf(x)===k).join(' · ')||'no adapter name given'}
   else o.gpu=GPUEngine.why?'WebGPU failed: '+GPUEngine.why:GPUEngine.soft?'only a software GPU':/[?&]cpu\b/.test(location.search)?'turned off by ?cpu':'WebGPU unavailable';
-  try{const x=gl&&gl.getExtension('WEBGL_debug_renderer_info');o.webgl=gl?String(gl.getParameter(x?x.UNMASKED_RENDERER_WEBGL:gl.RENDERER)):null}catch(e){}
+  try{const x=gl&&gl.getExtension('WEBGL_debug_renderer_info');o.webgl=gl?String(gl.getParameter(x?x.UNMASKED_RENDERER_WEBGL:gl.RENDERER)):null;
+    if(/, or similar$/.test(o.webgl||''))o.webgl+=' (a stand-in name that Firefox reports instead of the real GPU)'}catch(e){}
   return o}
 // opts.n: runs per grid; opts.gpuOnly, cpuOnly, max (largest grid): fewer grids, for the tests. say(text): progress. Returns {env, test, rows, stopped, hidden, s}.
 async function benchmark(opts,say){opts=opts||{};say=say||(()=>{});const N=opts.n||BENCH_N,t0=performance.now();
@@ -2435,11 +2445,11 @@ async function benchmark(opts,say){opts=opts||{};say=say||(()=>{});const N=opts.
 // The report: plain text that lines up in a fixed-width font, then the same as one JSON line.
 function benchReport(r){const e=r.env||{},t=r.test||{},row0=r.rows.find(x=>x.atoms)||{},L=[];
   L.push(`TEMPURA speed benchmark · v${e.version||VERSION} · ${(e.date||'').slice(0,16).replace('T',' ')} UTC`);
-  L.push(`System:  ${e.os} · ${e.threads||'?'} threads${e.memory?` · about ${e.memory} GB memory (the browser's rounded figure)`:''} · screen ${e.screen}`);
+  L.push(`System:  ${e.os} · ${e.threads||'?'} threads${/AppleWebKit/.test(e.ua||'')&&!/Chrome\//.test(e.ua||'')?' (WebKit caps this figure)':''}${e.memory?` · about ${e.memory} GB memory (the browser's rounded figure)`:''} · screen ${e.screen}`);
   L.push(`Browser: ${e.browser}`);L.push(`WebGPU:  ${e.gpu}`);if(e.webgl)L.push(`WebGL:   ${e.webgl}`);
   if(t.specimen)L.push(`Test:    porous carbon ${t.specimen}, defaults: ${t.kv} kV, focus ${t.df_nm} nm, Cs ${t.cs_mm} mm, untilted, ${t.T_nm} nm thick, ${t.K} K; ${row0.atoms?nf.format(row0.atoms)+' atoms in the ':''}${(t.window_A/10).toFixed(1)} nm window`);
   L.push(`Times:   ms, median of ${t.runs} runs after one warm-up (fastest–slowest)`);
-  const pad=(x,w)=>{x=String(x);return x.length>=w?x:' '.repeat(w-x.length)+x},cell=v=>v?`${msF(v[0])} (${msF(v[1])}–${msF(v[2])})`:'',W=[8,7,8,19,19,19,19];
+  const pad=(x,w)=>{x=String(x);return x.length>=w?x:' '.repeat(w-x.length)+x},cell=v=>v?`${msF(v[0])} (${msF(v[1])}–${msF(v[2])})`:'',W=[8,7,8,23,23,23,23];
   L.push(['engine','grid','slices','exit wave','image','frame','total'].map((h,i)=>i?pad(h,W[i]):h.padEnd(W[0])).join(''));
   for(const x of r.rows){const head=[(x.engine==='gpu'?'WebGPU':'CPU').padEnd(W[0]),pad(x.n+'²',W[1]),pad(x.slices||'',W[2])].join('');
     L.push(x.error?head+'  failed: '+x.error:head+[x.exit,x.image,x.frame,x.total].map((v,i)=>pad(cell(v),W[3+i])).join('')+(x.runs<t.runs?`  (${x.runs} runs)`:''))}
