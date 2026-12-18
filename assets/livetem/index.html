@@ -100,6 +100,11 @@ select{font-size:16px;width:100%}
 .tip:hover,.tip[aria-expanded=true]{color:var(--ink);border-color:var(--dim)}
 h2 .tip{margin-left:6px;vertical-align:1px}
 #tipbox p{margin:0}#tipbox p+p{margin-top:.45em}#tipbox b{font-weight:650}
+/* speed benchmark: a dialog over the page while it runs, so that no control changes the test */
+.bench{position:fixed;top:0;left:0;right:0;bottom:0;z-index:20;background:rgba(0,0,0,.45);overflow-y:auto;padding:5vh 12px}
+.bench>div{max-width:860px;margin:auto;padding:14px 20px 16px;border:1px solid var(--line);border-radius:10px;background:var(--panel);font-size:14px;box-shadow:0 8px 32px rgba(0,0,0,.3)}
+.bench h2{margin:0 0 6px}.bench p{margin:6px 0;color:var(--dim)}.bench pre{font:12px/1.45 var(--mono);background:var(--panel2);border:1px solid var(--line);border-radius:7px;padding:10px 12px;margin:8px 0;overflow-x:auto;white-space:pre}
+.bench .bctl{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.bench #bmsg{color:var(--ink);font:13px/1.45 var(--mono)}
 #tipbox{position:fixed;z-index:10;max-width:min(340px,calc(100vw - 16px));padding:9px 12px;border-radius:8px;background:var(--panel2);color:var(--ink);border:1px solid var(--hover);box-shadow:0 6px 24px rgba(0,0,0,.25);font-size:13.5px;line-height:1.45;pointer-events:none}
 output.over{color:var(--hot)}
 .lim{--zone:color-mix(in srgb,var(--hot) 55%,var(--line))}
@@ -246,7 +251,7 @@ input[type=range]::-moz-range-thumb{width:13px;height:13px;border-radius:50%;bac
     <div class="ctfbox" id="measbox" hidden><div class="ctfhead"><h2><span id="mtitle" data-raw></span><button class="tip" type="button" data-k="prof" aria-label="What is this?">?</button></h2><span id="mread" role="status" data-raw></span></div>
       <div class="fig prof"><canvas id="prof" tabindex="0" role="group" aria-label="Profile with markers A and B"></canvas></div>
       <div class="mctl"><div class="seg" id="pkind" hidden><button data-v="line">Line</button><button data-v="rad">Radial average</button></div><button id="bSnap" aria-pressed="true">Snap to peaks</button><button id="bLog" aria-pressed="true" hidden>Log scale</button><label class="lw" id="lwrow"><span>Line width</span><span class="sl"><button class="stp" type="button" data-d="-1" aria-label="Step down">‹</button><input type="range" id="lw" min="0" max="2" step="0.1" value="0.5"><button class="stp" type="button" data-d="1" aria-label="Step up">›</button></span><output id="lwv"></output></label><button id="bCSV">Save CSV</button><button id="bNoLine">Remove line</button></div></div>
-    <div class="bar"><button id="bPub">Publication image</button><button class="tip" type="button" data-k="pub" aria-label="What is this?">?</button><span class="perf" style="margin-left:auto" id="perf"></span></div>
+    <div class="bar"><button id="bPub">Publication image</button><button class="tip" type="button" data-k="pub" aria-label="What is this?">?</button><button id="bBench">Benchmark</button><button class="tip" type="button" data-k="bench" aria-label="What is this?">?</button><span class="perf" style="margin-left:auto" id="perf"></span></div>
     <p class="note" id="qnote" hidden></p>
     <div class="ctfbox"><div class="ctfhead"><h2>Contrast transfer function<button class="tip" type="button" data-k="ctf" aria-label="What is this?">?</button></h2><span id="res"></span></div><div class="fig"><canvas id="ctf"></canvas></div></div>
   </section>
@@ -282,6 +287,14 @@ input[type=range]::-moz-range-thumb{width:13px;height:13px;border-radius:50%;bac
     <span>Code: BSD 3-Clause License · structures: CC BY 4.0 · <a href="LICENSE.txt">LICENSE.txt</a> · <a href="https://doi.org/10.5281/zenodo.24748139">doi:10.5281/zenodo.24748139</a> · <a href="https://vallejos.cl/">vallejos.cl</a></span></p>
 </footer>
 <div id="tipbox" role="tooltip" hidden></div>
+<div class="bench" id="benchbox" role="dialog" aria-modal="true" aria-labelledby="benchh" hidden><div>
+  <h2 id="benchh">Speed benchmark</h2>
+  <p>Times the calculation on this device with a fixed test: porous carbon 040 with the default settings, untilted. Each engine and grid that the page uses is computed once to warm up and then five times; the report gives the median and the range in milliseconds.</p>
+  <p>WebGPU takes under a minute on most devices. The CPU part can take several minutes on a phone or an old computer. Close other programs and keep this tab in front. Your view comes back afterwards.</p>
+  <p id="bmsg" role="status" aria-live="polite" data-raw></p>
+  <pre id="bout" data-raw hidden></pre>
+  <div class="bctl"><button id="bGo">Start</button><button id="bCopy" hidden>Copy report</button><button id="bSave" hidden>Save report</button><button id="bClose">Close</button></div>
+</div></div>
 
 <script>
 // ---------- languages ----------
@@ -376,7 +389,14 @@ var JA = {
 "Reset stage": "ステージを初期位置に戻す", "Beam along this view": "この視線方向から電子線を入射", "β stops at ±70°: the beam runs along the nearest direction it can reach.": "βは±70°までです。電子線は、届く範囲で最も近い方向から入射します。", "Step down": "1目盛り下げる", "Step up": "1目盛り上げる",
 // screen
 "Computing the exit wave…": "出射波を計算しています…", "Computing…": "計算中…", "Live FFT": "ライブFFT", "Phosphor screen": "蛍光板", "Starting…": "起動中…",
-"Publication image": "論文掲載用画像", "Contrast transfer function": "コントラスト伝達関数（CTF）",
+"Publication image": "論文掲載用画像", "Benchmark": "ベンチマーク", "Speed benchmark": "計算速度のベンチマーク",
+"Times the calculation on this device with a fixed test: porous carbon 040 with the default settings, untilted. Each engine and grid that the page uses is computed once to warm up and then five times; the report gives the median and the range in milliseconds.": "決まった条件（多孔性炭素 040、初期設定、傾斜なし）で、この端末の計算時間を測ります。このページが使う各エンジンと各グリッドについて、予備計算を 1 回行ったあと 5 回計算し、中央値と範囲をミリ秒で報告します。",
+"WebGPU takes under a minute on most devices. The CPU part can take several minutes on a phone or an old computer. Close other programs and keep this tab in front. Your view comes back afterwards.": "WebGPU の部分はほとんどの端末で 1 分以内に終わります。CPU の部分は、スマートフォンや古いコンピューターでは数分かかることがあります。ほかのプログラムを閉じ、このタブを前面に出したままにしてください。終了後、元の表示に戻ります。",
+"Start": "開始", "Stop": "中止", "Copy report": "結果をコピー", "Save report": "結果を保存", "Close": "閉じる", "Copied": "コピーしました",
+"Loading porous carbon 040": "多孔性炭素 040 を読み込み中", "Timing {0} at {1}²: warm-up": "{0}、{1}² の時間を計測中: 予備計算", "Timing {0} at {1}²: run {2} of {3}": "{0}、{1}² の時間を計測中: {3} 回中 {2} 回目",
+"Done in {0} s. Copy the report or save it, and send it with a note of the device.": "{0} 秒で終了しました。結果をコピーまたは保存し、端末の説明を添えて送ってください。", "Stopped. The report has the grids timed so far.": "中止しました。結果には、それまでに計測したグリッドが含まれます。",
+"The benchmark could not run: {0}": "ベンチマークを実行できませんでした: {0}", "Restoring your view": "元の表示に戻しています", "WebGPU": "WebGPU", "CPU": "CPU",
+"Contrast transfer function": "コントラスト伝達関数（CTF）",
 // optics
 "Optics": "光学系", "High tension (kV)": "加速電圧(kV)",
 "Above 300 kV: only a handful of high-voltage microscopes exist (1–1.25 MV); Osaka's reached 3 MV.": "300 kV超: 1〜1.25 MV級の超高圧電子顕微鏡はわずかしか存在しません。（大阪大学の超高圧電子顕微鏡：3 MV）",
@@ -523,6 +543,7 @@ var JA = {
 "tip:meas": "「像」と「FFT」で、スクリーンに大きく表示するものを入れ替えます（小さい図をクリックしても切り替わります）。「画像移動」: 拡大時にドラッグして動かします。「ラインプロファイル」: 線をドラッグして引くと、像またはFFTの線上の強度を示します。端や線自体をドラッグして調整でき、Shiftを押すと15°刻みになります。「正方形のFFT」: 像の上に正方形を描くと、記録したフレームのその部分だけのFFTを、ノイズを含めて表示します（平均を引き、Hann窓をかけ、8 nm以上になるまで0で埋めます）。内側をドラッグすると正方形が移動します。正方形が小さいほどスポットは広がり、qの差が「2 ÷ 正方形の一辺の長さ」より小さい二つの間隔（格子間隔）は区別できません。視野全体のFFTは、ノイズのない像のものです。",
 "tip:prof": "線の下のプロファイルを、線の幅方向に平均したものです。\n**像**: 入射強度で割った強度で、真空が1です。\n**FFT**: パワースペクトル密度（Å²）です。ショットノイズだけなら1/線量で、カメラの応答により減衰します。横軸は、通常は線上の位置、動径平均ではqです。\n**マーカーA・B**: ドラッグして動かします。AまたはBのキーを押してから、矢印キーで動かすこともできます。\n**ピークにスナップ（初期状態はオン）**: マーカーが、最も近い極大または極小（FFTでは極大のみ）に吸い付きます。対象は、値の範囲の1割以上際立つピークで、0.03 nmの平滑化をかけて探します。オフにすると、自由に置けます。AとBの両方がピーク上にあるときは、間の縞の数と平均間隔が表示されます。\n**コントラスト**: AとBの間で(最大−最小)/(最大 + 最小)を計算します。描かれた曲線から求めるため、ノイズがあると大きめに出ます。その場合は、線の幅を広げて平均するか、ショットノイズをオフにしてください。\n**FFTの読み方**: qは中心からの距離、1/qは間隔です。精度はFFTの画素（1/窓の幅）で決まり、鋭いスポット1つなら画素の約1/10です。\n**注意**: フリンジは、必ずしも原子層の位置を表しません。フリンジの位置と明暗は、フォーカスと厚さによって変わります。フリンジから読み取ったナノチューブの直径は、見かけの値です。",
 "tip:ctf": "現在の光学条件で、各空間周波数がどの程度像のコントラストに伝わるかを示します。\n**緑**: 伝達関数。\n**破線**: 焦点の広がりと照射角の広がりによる減衰包絡線。\n**オレンジ色の線**: 黒鉛の層間隔0.34 nm。\n**網掛け**: 絞りで遮られる範囲。",
+"tip:bench": "決まった条件で計算時間を測り、端末、ブラウザー、GPU の情報とともに短い報告を表示します。GPU やブラウザーの比較用です。報告はこのページの中だけで作られ、どこにも送信されません。",
 "tip:pre": "代表的な条件を、まとめて設定できます。電圧を設定するプリセットは、フォーカスもシェルツァーフォーカスに戻します。"
 };
 var lang = "en", pats = [], k, missing = {};
@@ -587,7 +608,7 @@ document.getElementById("lang").addEventListener("click", function (e) {
 {
 const $ = id => document.getElementById(id);
 const TR = window.__ltT;   // translation; not "T", which is thickness, temperature or a plot margin below
-const VERSION = "1.8.0";
+const VERSION = "1.9.0";
 window.__ltVersion = 'v'+VERSION;
 $('ver').textContent = VERSION;
 const KSHOW = 0.9, MTF = 0.8;
@@ -1017,6 +1038,7 @@ const FACE={c:[1,0,0,0,1,0,0,0,1],a:[0,1,0,0,0,1,1,0,0],b:[0,0,1,1,0,0,0,1,0]};
 const AXIS={c:[0,1,2],a:[1,2,0],b:[2,0,1]};
 
 const st={name:'040',face:'c',a:0,b:0,T:50,kv:120,cs:0.5,df:50,spread:2.8,div:1,ap:0,dose:10000,noise:true,live:true,fft:true,phos:false,zoom:1,pan:[0,0],seed:1,det:false,yaw:-0.62,pitch:0.42,K:293,flake:false,autoFlake:false,ls:0,tw:0,Bel:{}};
+const ST0=JSON.parse(JSON.stringify(st));   // the default settings, for the benchmark
 // Elements: symbols and standard atomic weights, index = Z. kinds[name] gives each atom's index in cur.sp (null: one element).
 const SYM=['','H','He','Li','Be','B','C','N','O','F','Ne','Na','Mg','Al','Si','P','S','Cl','Ar','K','Ca','Sc','Ti','V','Cr','Mn','Fe','Co','Ni','Cu','Zn','Ga','Ge','As','Se','Br','Kr','Rb','Sr','Y','Zr','Nb','Mo','Tc','Ru','Rh','Pd','Ag','Cd','In','Sn','Sb','Te','I','Xe','Cs','Ba','La','Ce','Pr','Nd','Pm','Sm','Eu','Gd','Tb','Dy','Ho','Er','Tm','Yb','Lu','Hf','Ta','W','Re','Os','Ir','Pt','Au','Hg','Tl','Pb','Bi','Po','At','Rn','Fr','Ra','Ac','Th','Pa','U','Np','Pu','Am','Cm','Bk','Cf','Es','Fm','Md','No','Lr'],MASS=[0,1.008,4.0026,6.94,9.01218,10.81,12.011,14.007,15.999,18.9984,20.1797,22.9898,24.305,26.9815,28.085,30.9738,32.06,35.45,39.948,39.0983,40.078,44.9559,47.867,50.9415,51.9961,54.938,55.845,58.9332,58.6934,63.546,65.38,69.723,72.63,74.9216,78.971,79.904,83.798,85.4678,87.62,88.9058,91.224,92.9064,95.95,97.9072,101.07,102.906,106.42,107.868,112.414,114.818,118.71,121.76,127.6,126.904,131.293,132.905,137.327,138.905,140.116,140.908,144.242,144.913,150.36,151.964,157.25,158.925,162.5,164.93,167.259,168.934,173.054,174.967,178.49,180.948,183.84,186.207,190.23,192.217,195.084,196.967,200.592,204.38,207.2,208.98,208.982,209.987,222.018,223.02,226.025,227.028,232.038,231.036,238.029,237.048,244.064,243.061,247.07,247.07,251.08,252.083,257.095,258.098,259.101,262.11];
 const ZOF={};SYM.forEach((x,z)=>{if(z)ZOF[x]=z});
@@ -2305,6 +2327,7 @@ const TIPS={
   meas:'Image and FFT swap places on the screen (or click the inset). Move: drag the picture when it is zoomed. Line profile: drag a line and read the intensity along it, in the image or in the FFT; drag an end or the line itself to adjust it, with Shift for steps of 15°. FFT of a square: drag a square on the image and the FFT shows only that part of the recorded frame, with its noise (mean removed, Hann window, padded with zeros to at least 8 nm); drag inside it to move it. A small square gives broad spots: two spacings closer than about 2/side in q cannot be told apart. The FFT of the whole field is the one of the noise-free image.',
   prof:'The profile under the line, averaged across its width.\n**Image**: intensity divided by the incident intensity, so vacuum is 1.\n**FFT**: power spectral density in Å² (shot noise alone gives 1/dose, damped by the camera), against the position along the line or, for the radial average, against q.\n**Markers A and B**: drag them, or press A or B and use the arrow keys.\n**Snap to peaks (on at first)**: puts each marker on the nearest maximum or minimum (in the FFT, maximum) that stands out by a tenth of the range, found after smoothing by 0.03 nm; turn it off to place them freely. With both on peaks, the fringes between A and B are counted and their mean spacing is given.\n**Contrast**: (max − min)/(max + min) between A and B on the curve as drawn, so noise raises it: average over a wider line or turn the shot noise off.\n**Reading the FFT**: q is the distance from the center and 1/q the spacing; the FFT pixel (1/window) limits its precision, for a single sharp spot to about a tenth of a pixel.\n**Caution**: a fringe is not always a layer of atoms: its position and sign change with focus and thickness, so the diameter of a nanotube read from its fringes is an apparent one.',
   ctf:'How strongly each spatial frequency is passed to image contrast with the current optics.\n**Green**: transfer function.\n**Dashed**: damping envelopes from focus spread and divergence.\n**Orange line**: the 0.34 nm graphite layer spacing.\n**Shaded**: blocked by the aperture.',
+  bench:'Times the calculation with a fixed test and shows a short report with the device, browser and GPU, for comparing GPUs and browsers. The report is made in this page and sent nowhere.',
   pre:'Starting points that set several controls at once. Presets that set the voltage also reset the focus to Scherzer.',
 };
 // a tip's text: one paragraph per line, **bold**; built as nodes, never as HTML
@@ -2330,7 +2353,7 @@ addEventListener('storage',e=>{if(e.key==='theme')retheme()});
 // Hooks for the test suite (tests/) and the console: state, the last frame, and the functions that act on them.
 window.__lt={st,core,get cur(){return cur},get meta(){return meta},get frame(){return frameData},get frames(){return nFrames},get engine(){return E},get perf(){return perf},
   busy:()=>busy||want!==null||again||refining,choose,setFace,buildCloud,sync,request,tiltChanged,geom,parse:parseStructure,prepare:prepareUpload,readUpload,redo:()=>{have.fk='';have2.fk=''},
-  gpuHelp,elements:()=>cur.sp.map(Z=>SYM[Z]),kinds:()=>kinds[st.name]?Array.from(kinds[st.name]):null,atoms:()=>Array.from(curAtoms()),cell:()=>cur.L.slice(),rot:()=>rot(),
+  gpuHelp,bench:o=>benchmark(o),benchReport,benchWho,elements:()=>cur.sp.map(Z=>SYM[Z]),kinds:()=>kinds[st.name]?Array.from(kinds[st.name]):null,atoms:()=>Array.from(curAtoms()),cell:()=>cur.L.slice(),rot:()=>rot(),
   // atoms as the beam meets them: laboratory frame (beam along +z), inside the simulated window, as slab() selects them
   ms,profile:()=>prof,measure:()=>{drawScreen();return prof},csv:profileCSV,spec:()=>frameData&&spec(),screenMap,labAtoms:()=>{const g=geom(),R=rot(),h=g.W/2,t=st.T/2,c=cloud,fs=g.S/2,out=[];
     for(let a=0;a<c.length/3;a++){const x=c[3*a],y=c[3*a+1],z=c[3*a+2];if(z<-t||z>=t||(st.flake&&(Math.abs(x)>=fs||Math.abs(y)>=fs)))continue;
@@ -2341,6 +2364,108 @@ window.__ltRelabel=()=>{fillMenu();showPresets();showEng();showPerf();if(cur)syn
   if(statNow!==null)$('chip').textContent=TR(statNow.split(' · ')[0])+'…';
   if(statNow!==null)$('statt').textContent=TR($('stat').classList.contains('ready')?readyText():statNow);if(glMsg)glFail(glMsg);dirty3D=true};
 window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h!==(want||st.name)&&meta.some(m=>m.name===h))choose(h)});
+
+// ---------- speed benchmark ----------
+// A fixed test for comparing devices and browsers (paper, LT-6): porous carbon 040 with the default settings, untilted (Scherzer focus, full thickness), on
+// each engine and grid the page uses: WebGPU 512² (2 Å slices, no divergence modes: while dragging), 1024² and 2048² (1 Å, modes to second order: at rest);
+// CPU 512² (2 Å, no modes: the first answer) and 1024² (2 Å, second order: the refinement), the CPU in a worker of its own. Each grid: one warm-up, then
+// BENCH_N runs (fewer, but at least 3, once a grid has taken BENCH_S); median and range. Timers as on the page line: the exit wave includes slab() (the
+// atoms sorted into slices on the CPU), the image is the focal integration, the frame adds the shot noise and reads the picture back; each step ends with
+// a read-back, so the GPU has finished. The user's view is put aside and restored. The report is English (for the paper), with a JSON line for scripts.
+const BENCH_N=5,BENCH_S=20000;
+let benchStop=false,benchOn=false;
+const msF=x=>x<10?x.toFixed(1):String(Math.round(x));
+const median=a=>{const b=a.slice().sort((x,y)=>x-y),m=b.length>>1;return b.length%2?b[m]:(b[m-1]+b[m])/2};
+// Browser and system in words, from the user agent and, in Chromium, its client hints (which tell Windows 11 from 10 and give the full version).
+function benchWho(ua,h){h=h||{};let br='',os='';const b=(h.brands||[]).filter(x=>!/Not.?A.?Brand|^Chromium /i.test(x));
+  if(b.length)br=b.join(', ');else{const m=/Edg\/([\d.]+)/.exec(ua)||/OPR\/([\d.]+)/.exec(ua)||/Firefox\/([\d.]+)/.exec(ua)||/CriOS\/([\d.]+)/.exec(ua)||/FxiOS\/([\d.]+)/.exec(ua)||/Chrome\/([\d.]+)/.exec(ua);
+    if(m)br=({Edg:'Edge',OPR:'Opera',Firefox:'Firefox',CriOS:'Chrome (iOS)',FxiOS:'Firefox (iOS)',Chrome:'Chrome or Chromium'})[m[0].split('/')[0]]+' '+m[1];
+    else{const v=/Version\/([\d.]+).*Safari/.exec(ua);br=v?'Safari '+v[1]:'unknown browser'}}
+  const pv=h.platformVersion||'',maj=parseInt(pv,10);
+  if(/iPhone|iPad|iPod/.test(ua)){const v=/OS (\d+[_\d]*)/.exec(ua);os=(/iPad/.test(ua)?'iPadOS ':'iOS ')+(v?v[1].replace(/_/g,'.'):'')}
+  else if(/Android/.test(ua)){const v=/Android ([\d.]+)/.exec(ua);os='Android '+(v?v[1]:'')+(h.model?' · '+h.model:'')}
+  else if(/Windows/.test(ua))os=h.platform==='Windows'&&pv?(maj>=13?'Windows 11':'Windows 10')+' ('+pv+')':'Windows (version not given by the browser)';
+  else if(/Macintosh/.test(ua))os=h.platform==='macOS'&&pv?'macOS '+pv:'macOS (version not given by the browser)';
+  else if(/CrOS/.test(ua))os='ChromeOS';else if(/Linux/.test(ua))os='Linux';else os='unknown system';
+  if(h.architecture)os+=' · '+h.architecture+(h.bitness?' '+h.bitness+'-bit':'');
+  return {browser:br.trim(),os:os.trim()}}
+async function benchEnv(){const n=navigator,o={version:VERSION,date:new Date().toISOString(),ua:n.userAgent,threads:n.hardwareConcurrency||null,memory:n.deviceMemory||null,
+    screen:screen.width+'×'+screen.height+' at '+(window.devicePixelRatio||1)+'×',engine:E.kind};
+  try{if(n.userAgentData&&n.userAgentData.getHighEntropyValues){const h=await n.userAgentData.getHighEntropyValues(['platformVersion','architecture','bitness','model','fullVersionList']);
+    o.hints={platform:h.platform,platformVersion:h.platformVersion,architecture:h.architecture,bitness:h.bitness,model:h.model,brands:(h.fullVersionList||h.brands||[]).map(b=>b.brand+' '+b.version)}}}catch(e){}
+  Object.assign(o,benchWho(o.ua,o.hints));
+  if(E.kind==='gpu'){const i=E.info||{};o.gpu=[i.vendor,i.architecture,i.device,i.description].filter(x=>x).join(' · ')||'no adapter name given'}
+  else o.gpu=GPUEngine.why?'WebGPU failed: '+GPUEngine.why:GPUEngine.soft?'only a software GPU':/[?&]cpu\b/.test(location.search)?'turned off by ?cpu':'WebGPU unavailable';
+  try{const x=gl&&gl.getExtension('WEBGL_debug_renderer_info');o.webgl=gl?String(gl.getParameter(x?x.UNMASKED_RENDERER_WEBGL:gl.RENDERER)):null}catch(e){}
+  return o}
+// opts.n: runs per grid; opts.gpuOnly, cpuOnly, max (largest grid): fewer grids, for the tests. say(text): progress. Returns {env, test, rows, stopped, hidden, s}.
+async function benchmark(opts,say){opts=opts||{};say=say||(()=>{});const N=opts.n||BENCH_N,t0=performance.now();
+  while(busy||refining||want!==null)await new Promise(r=>setTimeout(r,100));
+  busy=true;benchOn=true;benchStop=false;
+  const keep={st:JSON.parse(JSON.stringify(st)),cur,cloud,cloudS,cloudW,cloudTilt:cloudTilt.slice()},out={rows:[]};let C=null,gpuUsed=false;
+  let hidden=document.hidden;const vis=()=>{if(document.hidden)hidden=true};document.addEventListener('visibilitychange',vis);
+  try{out.env=await benchEnv();
+    say(TR('Loading porous carbon 040'));const m=meta.find(m=>m.name==='040');await loadAtoms('040');
+    for(const k in st)delete st[k];Object.assign(st,JSON.parse(JSON.stringify(ST0)));
+    cur={...m};cur.sp=spOf(cur);cur.L0=cur.L.slice();st.ls=cur.layer||0;st.df=+scherzer().toFixed(1);st.T=geom().Lb;buildCloud();
+    const g=geom();out.test={specimen:'040',kv:st.kv,df_nm:st.df,cs_mm:st.cs,spread_nm:st.spread,div_mrad:st.div,T_nm:+(st.T/10).toFixed(2),K:st.K,dose:st.dose,window_A:+g.W.toFixed(1),runs:N};
+    const runs=(E.kind==='gpu'&&!opts.cpuOnly?[['gpu',512,2,0],['gpu',1024,1,2],['gpu',2048,1,2]]:[]).concat(opts.gpuOnly?[]:[['cpu',512,2,0],['cpu',1024,2,2]]).filter(x=>!opts.max||x[1]<=opts.max);
+    for(const [kind,n,dz,M] of runs){if(benchStop)break;
+      const row={engine:kind,n,dz,modes:M},name=kind==='gpu'?'WebGPU':'CPU';out.rows.push(row);
+      try{let eng=E;if(kind==='cpu'){if(!C){C=new CPUEngine();await C.init()}eng=C;row.thread=C.w?'worker':'main thread'}else gpuUsed=true;
+        const G=(p,w)=>kind==='gpu'?withTimeout(p,GPU_TIMEOUT,w):p,o={...optics(),M,zm:0},{fo}=frameOpts(g,n),T={exit:[],image:[],frame:[],total:[]};let tg=0;
+        await G(eng.grid(n,g.W),'setting up the GPU grid');
+        for(let i=0;i<=N&&!benchStop;i++){say(TR(i?`Timing ${name} at ${n}²: run ${i} of ${N}`:`Timing ${name} at ${n}²: warm-up`));await new Promise(r=>setTimeout(r,30));   // lets the page draw the progress
+          const a=performance.now(),sl=slab(n,dz);o.zm=sl.nz*sl.dz/2;
+          await G(eng.exit(sl.xy,sl.offs,sl.nz,sl.dz,st.kv*1e3,species()),'the exit wave on the GPU');const b=performance.now();
+          await G(eng.image(o),'the image on the GPU');const c=performance.now();
+          const r=await G(eng.frame({...fo,seed:i+1}),'the frame on the GPU');const d=performance.now();checkFrame(r.img);
+          if(!i){Object.assign(row,{slices:sl.nz,atoms:sl.count});tg=d;continue}
+          T.exit.push(b-a);T.image.push(c-b);T.frame.push(d-c);T.total.push(d-a);
+          if(i>=3&&d-tg>BENCH_S)break}
+        row.runs=T.total.length;
+        for(const k in T)if(T[k].length)row[k]=[median(T[k]),Math.min(...T[k]),Math.max(...T[k])].map(x=>+x.toFixed(1));
+      }catch(e){row.error=e.message;console.error(e);if(kind==='gpu')break}}   // a failed GPU may be lost: the page finds out at its next image and hands over to the CPU
+  }catch(e){out.error=e.message;console.error(e)}
+  finally{document.removeEventListener('visibilitychange',vis);say(TR('Restoring your view'));if(C&&C.w)C.w.terminate();
+    for(const k in st)delete st[k];Object.assign(st,keep.st);({cur,cloud,cloudS,cloudW}=keep);cloudTilt=keep.cloudTilt;upload3D();
+    if(gpuUsed)have.gk='';have.sk=have.ik=have.fk='';busy=false;benchOn=false;sync();request()}
+  out.stopped=benchStop;out.hidden=hidden;out.s=+((performance.now()-t0)/1e3).toFixed(1);
+  return out}
+// The report: plain text that lines up in a fixed-width font, then the same as one JSON line.
+function benchReport(r){const e=r.env||{},t=r.test||{},row0=r.rows.find(x=>x.atoms)||{},L=[];
+  L.push(`TEMPURA speed benchmark · v${e.version||VERSION} · ${(e.date||'').slice(0,16).replace('T',' ')} UTC`);
+  L.push(`System:  ${e.os} · ${e.threads||'?'} threads${e.memory?` · about ${e.memory} GB memory (the browser's rounded figure)`:''} · screen ${e.screen}`);
+  L.push(`Browser: ${e.browser}`);L.push(`WebGPU:  ${e.gpu}`);if(e.webgl)L.push(`WebGL:   ${e.webgl}`);
+  if(t.specimen)L.push(`Test:    porous carbon ${t.specimen}, defaults: ${t.kv} kV, focus ${t.df_nm} nm, Cs ${t.cs_mm} mm, untilted, ${t.T_nm} nm thick, ${t.K} K; ${row0.atoms?nf.format(row0.atoms)+' atoms in the ':''}${(t.window_A/10).toFixed(1)} nm window`);
+  L.push(`Times:   ms, median of ${t.runs} runs after one warm-up (fastest–slowest)`);
+  const pad=(x,w)=>{x=String(x);return x.length>=w?x:' '.repeat(w-x.length)+x},cell=v=>v?`${msF(v[0])} (${msF(v[1])}–${msF(v[2])})`:'',W=[8,7,8,19,19,19,19];
+  L.push(['engine','grid','slices','exit wave','image','frame','total'].map((h,i)=>i?pad(h,W[i]):h.padEnd(W[0])).join(''));
+  for(const x of r.rows){const head=[(x.engine==='gpu'?'WebGPU':'CPU').padEnd(W[0]),pad(x.n+'²',W[1]),pad(x.slices||'',W[2])].join('');
+    L.push(x.error?head+'  failed: '+x.error:head+[x.exit,x.image,x.frame,x.total].map((v,i)=>pad(cell(v),W[3+i])).join('')+(x.runs<t.runs?`  (${x.runs} runs)`:''))}
+  L.push('Grids: WebGPU 512² is the preview while a control moves (2 Å slices, no divergence modes), 1024² and 2048² are images at rest (1 Å, modes to');
+  L.push('second order). CPU 512² is its first answer (2 Å, no modes), 1024² its refinement (2 Å, second order)'+(r.rows.some(x=>x.thread==='main thread')?', here on the main thread.':', in a worker.'));
+  L.push('Exit wave includes sorting the atoms into slices; frame = shot noise and reading the picture back.');
+  if(r.hidden)L.push('Note: the tab was in the background during the run, so the times may be too long.');
+  if(r.stopped)L.push('Note: stopped before the end.');if(r.error)L.push('Error: '+r.error);
+  L.push('JSON: '+JSON.stringify({v:1,env:e,test:t,rows:r.rows,s:r.s,hidden:r.hidden,stopped:r.stopped}));
+  return L.join('\n')}
+{const box=$('benchbox'),msg=t=>{$('bmsg').textContent=t};let text='';
+  const open=()=>{if(!frameData||benchOn)return;box.hidden=false;$('bGo').textContent=TR('Start');$('bGo').hidden=false;$('bGo').focus()};
+  const close=()=>{if(benchOn)return;box.hidden=true;$('bBench').focus()};
+  $('bBench').onclick=open;$('bClose').onclick=close;
+  box.addEventListener('keydown',e=>{if(e.key==='Escape')close();
+    if(e.key==='Tab'){const f=Array.from(box.querySelectorAll('button')).filter(b=>!b.hidden&&!b.disabled),i=f.indexOf(document.activeElement);   // the controls behind stay out of reach
+      if(f.length&&(i<0||e.shiftKey&&i===0||!e.shiftKey&&i===f.length-1)){e.preventDefault();f[e.shiftKey?f.length-1:0].focus()}}});
+  $('bGo').onclick=async()=>{if(benchOn){benchStop=true;return}
+    $('bGo').textContent=TR('Stop');$('bClose').disabled=true;$('bCopy').hidden=$('bSave').hidden=$('bout').hidden=true;
+    const r=await benchmark({},msg);text=benchReport(r);
+    $('bout').textContent=text;$('bout').hidden=false;$('bCopy').hidden=$('bSave').hidden=false;$('bGo').textContent=TR('Start');$('bClose').disabled=false;
+    msg(r.error?TR(`The benchmark could not run: ${r.error}`):r.stopped?TR('Stopped. The report has the grids timed so far.'):TR(`Done in ${Math.round(r.s)} s. Copy the report or save it, and send it with a note of the device.`))};
+  $('bCopy').onclick=async()=>{try{await navigator.clipboard.writeText(text)}catch(e){const g=document.createRange();g.selectNodeContents($('bout'));const s=getSelection();s.removeAllRanges();s.addRange(g);document.execCommand('copy')}
+    $('bCopy').textContent=TR('Copied');setTimeout(()=>{$('bCopy').textContent=TR('Copy report')},2000)};
+  $('bSave').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text+'\n'],{type:'text/plain'}));
+    a.download=`tempura_benchmark_${new Date().toISOString().slice(0,16).replace(/[-:]/g,'').replace('T','_')}.txt`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),10000)}}
 
 async function selftest(){ // compares the GPU and CPU paths on the same specimen (local testing only)
   while(busy||!have.fk)await new Promise(r=>setTimeout(r,100));
