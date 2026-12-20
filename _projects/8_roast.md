@@ -42,7 +42,7 @@ $$
 
 Here $$T_d$$ is the driving temperature, $$\tau$$ a time scale and $$n > 1$$ the lag. Late in the cook the fit works better when $$T_d$$ is well below the oven setting, which would be consistent with evaporative cooling at the surface.
 
-To test it, I replayed a tri tip cook that I had logged by hand. The pull was at about 6:04 PM.
+To test it, before the thermometer existed, I replayed a tri tip cook from December 11 that I had logged by hand. The pull was at about 6:04 PM.
 
 | Data up to | Predicted pull |
 | ---------- | -------------- |
@@ -53,9 +53,36 @@ To test it, I replayed a tri tip cook that I had logged by hand. The pull was at
 
 {% include figure.liquid path="assets/img/roast/convergence.png" title="Top: fits using the data up to each time in the table. Bottom: the predicted pull as the cook went on, against the actual pull. The jump near 5:22 PM is where the fit starts treating the driving temperature as free" class="img-fluid rounded z-depth-1" zoomable=true %}
 
-This is encouraging, but it is one cook, and the fitting rules were chosen knowing how it ended. The late-cook $$T_d$$ also sits at the lowest value the fit allows, so it is not a measurement of anything yet.
+This was encouraging, but it was one cook, and the fitting rules were chosen knowing how it ended. The late-cook $$T_d$$ also sits at the lowest value the fit allows, so it is not a measurement of anything yet.
 
 {% include figure.liquid path="assets/img/roast/replay.png" title="Replay of the logged cook (interpolated between hand readings), shown in °C" class="img-fluid rounded z-depth-1" max-width="360px" zoomable=true %}
+
+## First cook with the thermometer
+
+On December 18 RoastCast logged its first roast: a large tri tip, trimmed, dry-brined overnight in the refrigerator, in a 275 °F oven. It took about an hour and a half to reach 128 °F, at about 6:53 PM. The trend is clear, but the readings were very noisy.
+
+{% include figure.liquid path="assets/img/roast/cook-2.png" title="Top: the logged probe temperature. Bottom: the predicted pull time, replaying the log with the same fit the page uses" class="img-fluid rounded z-depth-1" zoomable=true %}
+
+The page showed me no predicted time during the cook, and I have not been able to reproduce that. The bottom panel is a replay afterwards. From about 6:00 to 6:20 it says about 6:40, some 15 minutes early. Once the fit lets the driving temperature float, it jumps to between 6:55 and 7:07, up to 14 minutes late, and closes in at the end.
+
+## The noise puzzle
+
+On my office desk, powered by the computer, the readings were steady to about 0.1 mV. In the kitchen, during the cook, they scattered by about 24 mV, or 1.5 °F. Same board, same probe. What changed?
+
+My first suspects were the missing filter capacitor and the Wi-Fi radio. Short captures at the desk showed that the probe does pick up 60 Hz mains hum, but that Wi-Fi adds little beyond brief spikes. A 0.1 µF capacitor would cut the hum by only 20 to 40 %.
+
+So the next day I replaced the tri tip with a cup of water, put the probe in it, and ran it in the oven three ways: oven off and oven on, powered by a two-prong USB wall adapter, then oven on, powered by a battery.
+
+{% include figure.liquid path="assets/img/roast/noise.png" title="Scatter of the readings around a smooth local fit, for the three water runs and part of the cook" class="img-fluid rounded z-depth-1" zoomable=true %}
+
+Here the noise is the rms scatter around a smooth fit over about a minute. The signal is how much the roast warmed in one minute of the Dec 18 cook, on average 0.85 °F, and the same value is used for every run. A ratio below 1 means a minute of cooking is buried in the scatter.
+
+- **The oven was not the main cause.** With the oven off, the kitchen was still far noisier than the desk. Switching the oven on mostly added noise in the first couple of minutes of preheating.
+- **The power supply was.** On battery the noise in the oven dropped about seven times, from 0.76 to 0.11 °F.
+
+My explanation, which I have not proven: the two-prong adapter leaves the board floating with some mains voltage relative to earth, and the probe's braided metal cable, next to a grounded metal oven, completes a path through the measurement. In other words, an antenna. A computer would ground the board, which would explain the quiet desk. The firmware also samples every 50 ms, exactly three mains cycles, so its averaging probably does not cancel the hum.
+
+One piece is still missing: the cook was twice as noisy as the water run on the same adapter. Meat instead of water, or a different cable position, could be why, but I have not tested it.
 
 ## Carrier board
 
@@ -65,6 +92,8 @@ To replace the breadboard I made a small two-layer carrier board in KiCad. The N
 
 ## Next
 
+- Cook on battery power
+- Add the filter capacitors, and average over whole mains cycles in the firmware
 - Assemble the board and print a case
 - Check the calibration against a reference thermometer
-- Cook with it, then fit a two-stage physical model that uses the measured oven temperature
+- Fit a two-stage physical model that uses the measured oven temperature
