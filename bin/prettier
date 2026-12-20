@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# Run the same Prettier as CI (versions pinned in package-lock.json), through Docker: no local Node needed.
+#
+#   bin/prettier          check, like the CI job
+#   bin/prettier --write  fix the files in place
+set -euo pipefail
+SITE="$(cd "$(dirname "$0")/.." && pwd)"
+mode="${1:---check}"
+exec docker run --rm -u "$(id -u):$(id -g)" -e HOME=/tmp -v "$SITE":/w -w /w node:lts \
+  sh -c "[ -d node_modules/prettier ] || npm ci --silent --no-audit --no-fund; npx prettier . $mode"

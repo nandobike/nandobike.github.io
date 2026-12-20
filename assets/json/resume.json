@@ -177,52 +177,27 @@
     {
       "name": "Lab instrumentation & equipment design",
       "icon": "fa-solid fa-screwdriver-wrench",
-      "keywords": [
-        "Custom test rigs",
-        "High-pressure multiphase reactors",
-        "Vacuum adsorption apparatus",
-        "3D printing, CNC, lathe, milling"
-      ]
+      "keywords": ["Custom test rigs", "High-pressure multiphase reactors", "Vacuum adsorption apparatus", "3D printing, CNC, lathe, milling"]
     },
     {
       "name": "Materials characterization",
       "icon": "fa-solid fa-microscope",
-      "keywords": [
-        "Gas adsorption",
-        "XRD, XPS, IR/Raman",
-        "SEM, HRTEM, AFM",
-        "Mass spectrometry"
-      ]
+      "keywords": ["Gas adsorption", "XRD, XPS, IR/Raman", "SEM, HRTEM, AFM", "Mass spectrometry"]
     },
     {
       "name": "Simulation & modeling",
       "icon": "fa-solid fa-atom",
-      "keywords": [
-        "Molecular dynamics and GCMC (LAMMPS)",
-        "Pore size analysis (DFT methods)",
-        "HRTEM multislice simulation (WebGPU)",
-        "COMSOL"
-      ]
+      "keywords": ["Molecular dynamics and GCMC (LAMMPS)", "Pore size analysis (DFT methods)", "HRTEM multislice simulation (WebGPU)", "COMSOL"]
     },
     {
       "name": "Programming & data",
       "icon": "fa-solid fa-code",
-      "keywords": [
-        "Python, Fortran, C++",
-        "MATLAB/Octave, LabVIEW",
-        "Arduino",
-        "Data analysis and machine learning"
-      ]
+      "keywords": ["Python, Fortran, C++", "MATLAB/Octave, LabVIEW", "Arduino", "Data analysis and machine learning"]
     },
     {
       "name": "IT & security",
       "icon": "fa-solid fa-shield-halved",
-      "keywords": [
-        "Linux",
-        "Networking",
-        "Cybersecurity of lab systems",
-        "Home lab"
-      ]
+      "keywords": ["Linux", "Networking", "Cybersecurity of lab systems", "Home lab"]
     }
   ],
   "awards": [
