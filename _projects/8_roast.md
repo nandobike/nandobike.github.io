@@ -30,7 +30,7 @@ Temperature then follows from the beta model of a thermistor, calibrated with ic
 
 The board does everything. It reads the probe, keeps the history in memory, joins the home network (or starts its own hotspot), and serves the page, which draws the plot and fits the model in the browser. There is no app and no cloud service.
 
-{% include figure.liquid path="assets/img/roast/web-page.jpg" title="The page on a phone, during a bench test at room temperature" class="img-fluid rounded z-depth-1" max-width="360px" zoomable=true %}
+{% include figure.liquid path="assets/img/roast/web-page.jpg" title="The thermometer page replaying the December 18 cook, 01:05 in" class="img-fluid rounded z-depth-1" max-width="360px" zoomable=true %}
 
 ## Predicting the finish
 
@@ -42,28 +42,28 @@ $$
 
 Here $$T_d$$ is the driving temperature, $$\tau$$ a time scale and $$n > 1$$ the lag. Late in the cook the fit works better when $$T_d$$ is well below the oven setting, which would be consistent with evaporative cooling at the surface.
 
-To test it, before the thermometer existed, I replayed a tri tip cook from December 11 that I had logged by hand. The pull was at about 6:04 PM.
+To test it, before the thermometer existed, I replayed a tri tip cook from December 11 that I had logged by hand. Times are hours and minutes (hh:mm) from when the meat went in the oven. The pull was at 01:27.
 
 | Data up to | Predicted pull |
 | ---------- | -------------- |
-| 4:57 PM    | 5:32 PM        |
-| 5:18 PM    | 5:37 PM        |
-| 5:32 PM    | 5:58 PM        |
-| 5:45 PM    | 6:03 PM        |
+| 00:20      | 00:55          |
+| 00:41      | 01:00          |
+| 00:55      | 01:21          |
+| 01:08      | 01:26          |
 
-{% include figure.liquid path="assets/img/roast/convergence.png" title="Top: fits using the data up to each time in the table. Bottom: the predicted pull as the cook went on, against the actual pull. The jump near 5:22 PM is where the fit starts treating the driving temperature as free" class="img-fluid rounded z-depth-1" zoomable=true %}
+{% include figure.liquid path="assets/img/roast/convergence.png" title="Top: fits using the data up to each time in the table. Bottom: the predicted pull as the cook went on, against the actual pull. The jump near 00:45 is where the fit starts treating the driving temperature as free" class="img-fluid rounded z-depth-1" zoomable=true %}
 
 This was encouraging, but it was one cook, and the fitting rules were chosen knowing how it ended. The late-cook $$T_d$$ also sits at the lowest value the fit allows, so it is not a measurement of anything yet.
 
-{% include figure.liquid path="assets/img/roast/replay.png" title="Replay of the logged cook (interpolated between hand readings), shown in °C" class="img-fluid rounded z-depth-1" max-width="360px" zoomable=true %}
+{% include figure.liquid path="assets/img/roast/replay.png" title="The thermometer page replaying the December 11 cook (interpolated between hand readings)" class="img-fluid rounded z-depth-1" max-width="360px" zoomable=true %}
 
 ## First cook with the thermometer
 
-On December 18 RoastCast logged its first roast: a large tri tip, trimmed, dry-brined overnight in the refrigerator, in a 275 °F oven. It took about an hour and a half to reach 128 °F, at about 6:53 PM. The trend is clear, but the readings were very noisy.
+On December 18 RoastCast logged its first roast: a large tri tip, trimmed, dry-brined overnight in the refrigerator, in a 275 °F oven. It reached 128 °F at about 01:31. The trend is clear, but the readings were very noisy.
 
 {% include figure.liquid path="assets/img/roast/cook-2.png" title="Top: the logged probe temperature. Bottom: the predicted pull time, replaying the log with the same fit the page uses" class="img-fluid rounded z-depth-1" zoomable=true %}
 
-The page showed me no predicted time during the cook, and I have not been able to reproduce that. The bottom panel is a replay afterwards. From about 6:00 to 6:20 it says about 6:40, some 15 minutes early. Once the fit lets the driving temperature float, it jumps to between 6:55 and 7:07, up to 14 minutes late, and closes in at the end.
+The page showed me no predicted time during the cook, and I have not been able to reproduce that. The bottom panel is a replay afterwards. From about 00:38 to 00:58 it says about 01:18, some 13 minutes early. Once the fit lets the driving temperature float, it jumps to between 01:33 and 01:45, up to 14 minutes late, and closes in at the end.
 
 ## The noise puzzle
 
