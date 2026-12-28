@@ -43,12 +43,14 @@ To set up the cellar, I took every bottle out. The app proposed a full map, and 
 - SQLite, so the whole database is one file
 - One Docker container, inside a small Linux container on my Proxmox server, using under 200 MB of memory
 
-It only works on my home network, at a local name, with no account and no cloud service. The code was written by Claude, Anthropic's AI model, while I described what I wanted, tested it and moved bottles.
+The app only works on my home network, at a local name, with no account and no cloud service. The code was written by Claude, Anthropic's AI model, while I described what I wanted, tested it and moved bottles.
 
 ## A menu for guests
 
-Guests can also choose the wine. They pick what is for dinner and see the bottles that go with it, without prices.
+Guests can also choose the wine. They scan a QR code, pick what is for dinner and see the bottles that go with it, without prices. [Here is the live menu](https://vallejos.cl/wine/).
 
 {% include figure.liquid path="assets/img/cellar/menu.jpg" title="The guest menu, with made-up bottles" class="img-fluid rounded z-depth-1" max-width="360px" zoomable=true %}
 
 The pairings are simple rules based on type, grape and strength: bold reds with steak, light reds with chicken, aromatic whites with spicy food.
+
+The menu is a single static page. When a bottle comes or goes, the server at home sends a new copy to its own small repository, and GitHub Pages shows it here. Nothing on the internet can reach the cellar, and the cellar cannot change the rest of this website.
