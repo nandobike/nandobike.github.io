@@ -1426,6 +1426,11 @@ ninja.data = [{
           description: "A meat probe, an ESP32 and a heating model that predicts when to pull the roast",
           section: "Projects",handler: () => {
               window.location.href = "/projects/8_roast/";
+            },},{id: "projects-wine-cellar",
+          title: 'Wine Cellar',
+          description: "A home web app that knows what is in my 64-bottle cellar, where each bottle is, and where the next one should go",
+          section: "Projects",handler: () => {
+              window.location.href = "/projects/9_cellar/";
             },},{id: "teaching-applied-research",
           title: 'Applied Research',
           description: "Graduate course on applying research in industry and transition from academia",
