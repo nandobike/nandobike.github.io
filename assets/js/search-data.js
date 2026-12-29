@@ -1415,7 +1415,7 @@ ninja.data = [{
           title: '3D-VIS',
           description: "Our flagship method: fit a gas adsorption isotherm with a kernel of realistic 3D carbon models to get pore size distribution, surface area and plausible 3D nanostructures (Carbon, 2023)",
           section: "Projects",handler: () => {
-              window.location.href = "/projects/6_3dvis/";
+              window.location.href = "/3d-vis/";
             },},{id: "projects-isotherm-analysis",
           title: 'Isotherm analysis',
           description: "Basic analysis of gas adsorption isotherms in your browser: load an isotherm, run BET with the Rouquerol criterion, and get surface area with the subtracting pore effect (SPE) method (Carbon, 2021)",
